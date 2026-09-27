@@ -1,0 +1,2 @@
+// PROVISÓRIO — jogador (D18). inventorySlots = espaços do inventário do traje no começo (cresce com módulos depois).
+{ "inventorySlots": 12 }

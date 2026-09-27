@@ -17,6 +17,9 @@ namespace Marte.Player
         [SerializeField] float flySpeed = 80f;
         [SerializeField] float flyFastSpeed = 400f;
 
+        /// <summary>False while a menu (the tablet) is open: no look, no movement input, no cursor locking.</summary>
+        public bool InputEnabled { get; set; } = true;
+
         CharacterController controller;
         float verticalVelocity;
         float pitch;
@@ -33,6 +36,12 @@ namespace Marte.Player
             var keyboard = Keyboard.current;
             var mouse = Mouse.current;
             if (keyboard == null || mouse == null) return;
+
+            if (!InputEnabled)
+            {
+                ApplyGravityOnly();
+                return;
+            }
 
             if (keyboard.escapeKey.wasPressedThisFrame) LockCursor(false);
             else if (mouse.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked) LockCursor(true);
@@ -75,7 +84,15 @@ namespace Marte.Player
             controller.Move(move * Time.deltaTime);
         }
 
-        static void LockCursor(bool locked)
+        void ApplyGravityOnly()
+        {
+            if (flying) return;
+            if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
+            verticalVelocity -= gravity * Time.deltaTime;
+            controller.Move(Vector3.up * verticalVelocity * Time.deltaTime);
+        }
+
+        public static void LockCursor(bool locked)
         {
             Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !locked;

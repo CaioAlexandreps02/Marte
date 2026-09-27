@@ -113,3 +113,18 @@
 - **Correção:** a montagem da cena por script não marcava a cena como alterada, então "salvar" era ignorado e a cena
   no Git estava desatualizada desde 24/09 22:50. `JezeroSceneSetup` agora marca a cena; cena salva de novo.
 - Pendente: cavernas, destroços, estação, drone etc. ainda são só marcadores (precisam de modelo); ver ROADMAP.
+- **Mesas ~2× mais altas** (pedido do Caio): as 11 mesas com `multiplicar_relevo` 2 e `paredao` 0,7 (paredão + topo
+  plano + talude); as 6 reais usam a própria forma (`forma_propria`). Mesa do Terraço: cume −2448,8 → −2320,3 m
+  (~+420 m sobre a base no jogo); Grande Mesa do Leste +249 m (~880 m no jogo). Marcadores registrados como
+  **provisórios** (D16).
+- **Mudança de foco (Caio):** o mapa fica "bom o suficiente" com ajustes contínuos; próximo marco é a
+  **Fatia 1 — primeira fábrica funcionando** (ROADMAP).
+- **D18** (tablet, inventário, coleta a laser, satélite) e **D19** (Fabricador com fila, base inicial dos robôs) decididos.
+- **Começo do jogo em si (Fatia 1, passos 3 e 4):**
+  - Simulação: **jogador** (entidade com ID) e **inventário de espaços com pilhas** (`Simulation/Inventory.cs`), comandos
+    `AddPlayer`, `MoveSlot`, `GiveItems` (teste); `PickUpDrop` agora põe no inventário. `Data/items.json` ganhou nome e
+    pilha; `Data/player.json` (12 espaços). 14 testes passando.
+  - `dotnet build` copia a simulação para o Unity (`Plugins/Marte`, com System.Text.Json e dependências; o Unsafe
+    precisa ir junto) e os dados para `StreamingAssets/Data`.
+  - Unity: `SimulationHost` (tick 20/s, jogador local) e **tablet** em UI Toolkit (Tab; abas Inventário/Mapa/Traje/
+    Construção; mover/juntar pilhas por clique; F2 = itens de teste). Testado em Play.

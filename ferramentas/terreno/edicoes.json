@@ -30,29 +30,59 @@
       "nome": "mesa_do_terraco",
       "_comentario": "D16 - reforco da mesa real (13,05; 13,17) em +45 m reais (~+160 m sobre a base no jogo), forma da Kodiak (stamp do mosaico CTX 20 m, com topo plano). Marco 36.",
       "x_km": 13.05, "z_km": 13.17, "somar_m": 45, "base_raio_m": 480, "rotacao_graus": 0,
-      "fonte_km": [9.81, 4.51], "fonte_raio_m": 300, "topo_plano": 0.5
+      "fonte_km": [9.81, 4.51], "fonte_raio_m": 300, "topo_plano": 0.5, "multiplicar_relevo": 2.0, "paredao": 0.7
     },
     {
       "nome": "pico_farol",
       "_comentario": "D15 - marco 11: marco alto de orientacao (~230 m no jogo). Forma da Kodiak ampliada; trocar por um stamp de mesa de Gale quando houver.",
       "x_km": 11.0, "z_km": 15.8, "somar_m": 115, "base_raio_m": 550, "rotacao_graus": 35,
-      "fonte_km": [9.81, 4.51], "fonte_raio_m": 300, "topo_plano": 0.55
+      "fonte_km": [9.81, 4.51], "fonte_raio_m": 300, "topo_plano": 0.55, "multiplicar_relevo": 2.0, "paredao": 0.7
     },
     {
       "nome": "mesa_estratificada_1",
       "_comentario": "D15 - marco 13 (Mesas Estratificadas): 3 mesas pequenas ao norte da planicie, forma da Kodiak.",
       "x_km": 16.5, "z_km": 19.2, "somar_m": 45, "base_raio_m": 300, "rotacao_graus": 110,
-      "fonte_km": [9.81, 4.51], "fonte_raio_m": 300, "topo_plano": 0.6
+      "fonte_km": [9.81, 4.51], "fonte_raio_m": 300, "topo_plano": 0.6, "multiplicar_relevo": 2.0, "paredao": 0.7
     },
     {
       "nome": "mesa_estratificada_2",
       "x_km": 17.1, "z_km": 19.6, "somar_m": 30, "base_raio_m": 300, "rotacao_graus": 200,
-      "fonte_km": [9.81, 4.51], "fonte_raio_m": 300, "topo_plano": 0.6
+      "fonte_km": [9.81, 4.51], "fonte_raio_m": 300, "topo_plano": 0.6, "multiplicar_relevo": 2.0, "paredao": 0.7
     },
     {
       "nome": "mesa_estratificada_3",
       "x_km": 16.9, "z_km": 18.9, "somar_m": 22, "base_raio_m": 300, "rotacao_graus": 290,
-      "fonte_km": [9.81, 4.51], "fonte_raio_m": 300, "topo_plano": 0.6
+      "fonte_km": [9.81, 4.51], "fonte_raio_m": 300, "topo_plano": 0.6, "multiplicar_relevo": 2.0, "paredao": 0.7
+    },
+    {
+      "nome": "mesa_kodiak", "_comentario": "Mesa real (Marco 1) com a propria forma: relevo x2, paredao e topo plano (Caio, 26/09/2026).",
+      "x_km": 9.8, "z_km": 4.55, "somar_m": 0, "base_raio_m": 450, "forma_propria": true,
+      "topo_plano": 0.6, "multiplicar_relevo": 2.0, "paredao": 0.7
+    },
+    {
+      "nome": "mesa_santa_cruz", "_comentario": "Marco 27",
+      "x_km": 11.34, "z_km": 7.07, "somar_m": 0, "base_raio_m": 660, "forma_propria": true,
+      "topo_plano": 0.6, "multiplicar_relevo": 2.0, "paredao": 0.7
+    },
+    {
+      "nome": "mesa_proa", "_comentario": "Marco 28",
+      "x_km": 11.13, "z_km": 8.91, "somar_m": 0, "base_raio_m": 550, "forma_propria": true,
+      "topo_plano": 0.6, "multiplicar_relevo": 2.0, "paredao": 0.7
+    },
+    {
+      "nome": "mesa_ancora", "_comentario": "Marco 29",
+      "x_km": 10.58, "z_km": 10.97, "somar_m": 0, "base_raio_m": 820, "forma_propria": true,
+      "topo_plano": 0.6, "multiplicar_relevo": 2.0, "paredao": 0.7
+    },
+    {
+      "nome": "grande_mesa_leste", "_comentario": "Marco 30 (ja era a maior: ~880 m no jogo com 2x)",
+      "x_km": 25.22, "z_km": 19.47, "somar_m": 0, "base_raio_m": 1800, "forma_propria": true,
+      "topo_plano": 0.6, "multiplicar_relevo": 2.0, "paredao": 0.7
+    },
+    {
+      "nome": "mesa_ilha_leste", "_comentario": "Marco 31",
+      "x_km": 26.09, "z_km": 10.79, "somar_m": 0, "base_raio_m": 450, "forma_propria": true,
+      "topo_plano": 0.6, "multiplicar_relevo": 2.0, "paredao": 0.7
     }
   ],
   "pocos": [

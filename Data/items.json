@@ -1,7 +1,8 @@
 // PROVISÓRIO — placeholder até a sessão de design "Recursos de Marte" (D13).
 // Atenção: o save guarda itens pelo ÍNDICE nesta lista. Só adicione no fim.
+// name = nome mostrado no jogo; stack = tamanho da pilha num espaço do inventário (D18).
 [
-  { "id": "regolith" },
-  { "id": "iron_ore" },
-  { "id": "iron_ingot" }
+  { "id": "regolith",   "name": "Regolito",        "stack": 50 },
+  { "id": "iron_ore",   "name": "Minério de ferro", "stack": 50 },
+  { "id": "iron_ingot", "name": "Lingote de ferro", "stack": 50 }
 ]

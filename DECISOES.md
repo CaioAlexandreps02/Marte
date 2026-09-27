@@ -190,6 +190,26 @@ Detalhes: [design/mecanica-nivelamento-terreno.md](design/mecanica-nivelamento-t
 - **Ordem:** fundações → overlay → ferramenta manual → drone.
 - **Técnico (D5):** alterar terreno é comando; ajustes de altura ficam no estado da simulação (inteiros, só onde houve edição) e são reaplicados quando um tile carrega no streaming.
 
+## D18 — Ferramentas do jogador: tablet, inventário, coleta e prospecção (26/09/2026)
+
+Detalhes: [design/ferramentas-do-jogador.md](design/ferramentas-do-jogador.md). Referências: Subnautica, Satisfactory, Surviving Mars — meio-termo entre real e jogo.
+
+- **Tablet no antebraço esquerdo** (PDA do Subnautica): inventário, mapa, traje, construção; depois colônia, pesquisa, registros. MVP em tela cheia (Tab); animação de olhar o braço depois.
+- **Inventário por espaços com pilhas** (Satisfactory): começa pequeno (~12), cresce com módulos do traje, rover e caixas; "compactador" do traje justifica. É estado da simulação (D5).
+- **Coleta à mão = laser + coletor magnético** (base real: ChemCam): segurar para fragmentar e sugar; **lenta de propósito**; nós infinitos com teor (D17); gasta energia do traje.
+- **Prospecção por satélite** em setores de ~2×2 km, escolhidos no tablet (Surviving Mars; base real: CRISM/MRO); setor da base já varrido no início.
+- **Scanner de mão** (pulso ~150 m, radar de subsolo) só **junto com as cavernas**.
+
+## D19 — Fabricação de peças e base inicial (26/09/2026)
+
+Detalhes: [design/fabricacao-e-base-inicial.md](design/fabricacao-e-base-inicial.md).
+
+- **Traje não fabrica nada** (só coleta, D18).
+- **Fabricador** (impressora 3D industrial) na base inicial: **fila que roda sozinha**, uma peça por vez, com tempo por receita e gasto de energia; muitas receitas, devagar → automação (montadora etc., D17) vale a pena. É máquina da simulação (D5).
+- **Base inicial montada pelos robôs** antes do jogador: módulo habitat (recarga do traje), Fabricador, painéis solares + bateria, caixa de armazenamento e os **robôs com rodas estacionados** (ajudam a construir depois, D17).
+- **Primeiro domo:** o jogador **escolhe onde e quando** (continua sendo o objetivo do MVP, D13).
+- **Impressão em lotes (Caio, 26/09/2026):** pedido pelo tablet de qualquer lugar, **material sai do inventário na hora do pedido**; cada receita tem **máximo por impressão** (20 pedidos com máximo 10 = 2 lotes); **tempo = base + um pouco por peça**; lote pronto vai para a **bandeja** (recolher **só indo até a impressora**); **bandeja cheia → caixa da base**. Animação da impressão depois.
+
 ## Notas de design — Recursos (em aberto, 24/09/2026)
 
 > Base: [referencias/recursos-marte-pesquisa.md](referencias/recursos-marte-pesquisa.md). Sessão de recursos ainda vai fechar a lista.
@@ -231,6 +251,8 @@ Detalhes: seção 8 de [design/proposta-marcos-e-cavernas.md](design/proposta-ma
 - **Início do jogador** no pad da base (14,25; 13,50). **Caverna-tutorial nova:** Abrigo do Terraço, face sul da mesa (12,90; 12,80). Grupo do sul (Kodiak, Perseverance, Séítah) vira a primeira expedição de rover.
 - **Novo tipo de edição `nivelamentos`** no pipeline do terreno (plano inclinado ajustado à área + ondulação residual + transição suave).
 - **Base antiga (9,1; 12,05)** vira **local de pouso de uma missão anterior**: algo pra encontrar no futuro (foguete, peças, destroços). Diferente do pouso do Perseverance (sítio real, ao sul).
+- **Atualização (Caio, 26/09/2026) — mesas mais altas e com cara de mesa:** as mesas pareciam baixas no jogo. **Todas** (as 5 criadas e as 6 reais: Kodiak, Santa Cruz, Proa, Âncora, Grande Mesa do Leste, Mesa-ilha) ficam com **~2× o relevo** e forma de **mesa: paredão íngreme + topo plano + talude curto** (`edicoes.json → mesas`: `multiplicar_relevo`, `paredao`; as reais usam a própria forma, `forma_propria`). Mesa do Terraço passa de ~+160 para ~+420 m sobre a base no jogo. A **Grande Mesa do Leste** vira ~880 m (quase montanha) — primeira candidata a ajuste.
+- **Marcadores de marcos (Caio, 26/09/2026):** os postes e nomes na tela são **só provisórios**, para se localizar no mapa enquanto as estruturas não existem. O jogo final **não terá marcador** nos lugares: cada marco vira a estrutura em si (caverna, destroço, estação etc.).
 
 ## D17 — Escopo de funcionalidades validado (25/09/2026)
 

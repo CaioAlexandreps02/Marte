@@ -47,9 +47,10 @@ namespace Marte.Simulation
         public List<ResourceNode> Nodes = new List<ResourceNode>();
         public List<Building> Buildings = new List<Building>(); // sempre ordenada por Id (Ids só crescem)
         public List<ItemDrop> Drops = new List<ItemDrop>();     // idem
+        public List<Player> Players = new List<Player>();       // idem
     }
 
-    public enum CommandKind { Place, Remove, Rotate, PickUpDrop }
+    public enum CommandKind { Place, Remove, Rotate, PickUpDrop, AddPlayer, MoveSlot, GiveItems }
 
     /// <summary>Comando = dado puro e serializável. Única forma de mudar o estado. No co-op vai pela rede.</summary>
     public sealed class Command
@@ -57,12 +58,18 @@ namespace Marte.Simulation
         public CommandKind Kind;
         public BuildingType Type;
         public int X, Y, Rotation, Id;
+        public int PlayerId, Item, Count, From, To;
 
         public static Command Place(BuildingType type, int x, int y, int rotation) =>
             new Command { Kind = CommandKind.Place, Type = type, X = x, Y = y, Rotation = rotation };
         public static Command Remove(int id) => new Command { Kind = CommandKind.Remove, Id = id };
         public static Command Rotate(int id) => new Command { Kind = CommandKind.Rotate, Id = id };
-        public static Command PickUpDrop(int dropId) => new Command { Kind = CommandKind.PickUpDrop, Id = dropId };
+        public static Command PickUpDrop(int playerId, int dropId) => new Command { Kind = CommandKind.PickUpDrop, PlayerId = playerId, Id = dropId };
+        /// <summary>Entra um jogador (inventário vazio com os espaços de Data/player.json). EntityId = id do jogador.</summary>
+        public static Command AddPlayer() => new Command { Kind = CommandKind.AddPlayer };
+        public static Command MoveSlot(int playerId, int from, int to) => new Command { Kind = CommandKind.MoveSlot, PlayerId = playerId, From = from, To = to };
+        /// <summary>Teste/depuração: põe itens no inventário (o que não couber é perdido). Items do resultado = quanto entrou.</summary>
+        public static Command GiveItems(int playerId, int item, int count) => new Command { Kind = CommandKind.GiveItems, PlayerId = playerId, Item = item, Count = count };
     }
 
     public readonly struct CommandResult
@@ -102,6 +109,8 @@ namespace Marte.Simulation
         public IReadOnlyList<ItemDrop> Drops => s.Drops;
         // ponytail: busca linear nas pilhas; indexar por célula quando houver muitas
         public ItemDrop? DropAt(int x, int y) => s.Drops.FirstOrDefault(d => d.X == x && d.Y == y);
+        public IReadOnlyList<Player> Players => s.Players;
+        public Player? GetPlayer(int id) => s.Players.FirstOrDefault(p => p.Id == id);
         public Building? Get(int id) => byId.TryGetValue(id, out var b) ? b : null;
         public Building? At(int x, int y) => grid.TryGetValue((x, y), out var b) ? b : null;
 
@@ -113,14 +122,14 @@ namespace Marte.Simulation
         public CommandResult Apply(Command c)
         {
             if (c.Kind == CommandKind.Place) return Place(c);
-            if (c.Kind == CommandKind.PickUpDrop)
+            if (c.Kind == CommandKind.AddPlayer)
             {
-                // Sem inventário ainda: só tira a pilha do mundo e devolve os itens no resultado.
-                var d = s.Drops.FirstOrDefault(x => x.Id == c.Id);
-                if (d == null) return CommandResult.Fail("unknown_entity");
-                s.Drops.Remove(d);
-                return CommandResult.Success(d.Id, d.Items);
+                var p = new Player { Id = s.NextId++, Inventory = Inventory.Create(Data.Player.InventorySlots) };
+                s.Players.Add(p);
+                return CommandResult.Success(p.Id);
             }
+            if (c.Kind == CommandKind.PickUpDrop || c.Kind == CommandKind.MoveSlot || c.Kind == CommandKind.GiveItems)
+                return ApplyPlayer(c);
             var b = Get(c.Id);
             if (b == null) return CommandResult.Fail("unknown_entity");
             if (c.Kind == CommandKind.Rotate)
@@ -135,6 +144,39 @@ namespace Marte.Simulation
                 return CommandResult.Success(b.Id);
             }
             return CommandResult.Fail("unknown_command");
+        }
+
+        CommandResult ApplyPlayer(Command c)
+        {
+            var p = GetPlayer(c.PlayerId);
+            if (p == null) return CommandResult.Fail("unknown_player");
+            switch (c.Kind)
+            {
+                case CommandKind.MoveSlot:
+                    if (c.From < 0 || c.From >= p.Inventory.Length || c.To < 0 || c.To >= p.Inventory.Length) return CommandResult.Fail("invalid_slot");
+                    Inventory.Move(p.Inventory, Data, c.From, c.To);
+                    return CommandResult.Success(p.Id);
+
+                case CommandKind.GiveItems:
+                    if (c.Item < 0 || c.Item >= Data.Items.Count || c.Count <= 0) return CommandResult.Fail("invalid_item");
+                    var given = new int[Data.Items.Count];
+                    given[c.Item] = c.Count - Inventory.Add(p.Inventory, Data, c.Item, c.Count);
+                    return CommandResult.Success(p.Id, given);
+
+                default: // PickUpDrop: o que cabe vai para o inventário; o resto continua no chão
+                    var d = s.Drops.FirstOrDefault(x => x.Id == c.Id);
+                    if (d == null) return CommandResult.Fail("unknown_entity");
+                    var picked = new int[Data.Items.Count];
+                    for (int i = 0; i < d.Items.Length; i++)
+                    {
+                        if (d.Items[i] == 0) continue;
+                        int left = Inventory.Add(p.Inventory, Data, i, d.Items[i]);
+                        picked[i] = d.Items[i] - left;
+                        d.Items[i] = left;
+                    }
+                    if (d.Items.Sum() == 0) s.Drops.Remove(d);
+                    return CommandResult.Success(d.Id, picked);
+            }
         }
 
         CommandResult Place(Command c)

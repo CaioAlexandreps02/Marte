@@ -16,6 +16,9 @@ namespace Marte.World
         [SerializeField] float poleHeight = 14f;
         [SerializeField] float nearDistance = 3000f;
 
+        /// <summary>Set while a full-screen menu (the tablet) is open.</summary>
+        public bool LabelsHidden { get; set; }
+
         enum LabelMode { Near, All, Off }
         LabelMode mode = LabelMode.Near;
         GameObject poles;
@@ -61,7 +64,7 @@ namespace Marte.World
         void OnGUI()
         {
             var cam = Camera.main;
-            if (world == null || world.landmarks == null || cam == null || mode == LabelMode.Off) return;
+            if (world == null || world.landmarks == null || cam == null || mode == LabelMode.Off || LabelsHidden) return;
             style ??= new GUIStyle(GUI.skin.box) { fontSize = 13, alignment = TextAnchor.MiddleCenter };
             Vector3 camTrue = transform.InverseTransformPoint(cam.transform.position);
 

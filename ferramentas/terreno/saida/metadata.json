@@ -1578,7 +1578,9 @@
           4.51
         ],
         "fonte_raio_m": 300,
-        "topo_plano": 0.5
+        "topo_plano": 0.5,
+        "multiplicar_relevo": 2.0,
+        "paredao": 0.7
       },
       {
         "nome": "pico_farol",
@@ -1593,7 +1595,9 @@
           4.51
         ],
         "fonte_raio_m": 300,
-        "topo_plano": 0.55
+        "topo_plano": 0.55,
+        "multiplicar_relevo": 2.0,
+        "paredao": 0.7
       },
       {
         "nome": "mesa_estratificada_1",
@@ -1608,7 +1612,9 @@
           4.51
         ],
         "fonte_raio_m": 300,
-        "topo_plano": 0.6
+        "topo_plano": 0.6,
+        "multiplicar_relevo": 2.0,
+        "paredao": 0.7
       },
       {
         "nome": "mesa_estratificada_2",
@@ -1622,7 +1628,9 @@
           4.51
         ],
         "fonte_raio_m": 300,
-        "topo_plano": 0.6
+        "topo_plano": 0.6,
+        "multiplicar_relevo": 2.0,
+        "paredao": 0.7
       },
       {
         "nome": "mesa_estratificada_3",
@@ -1636,7 +1644,81 @@
           4.51
         ],
         "fonte_raio_m": 300,
-        "topo_plano": 0.6
+        "topo_plano": 0.6,
+        "multiplicar_relevo": 2.0,
+        "paredao": 0.7
+      },
+      {
+        "nome": "mesa_kodiak",
+        "_comentario": "Mesa real (Marco 1) com a propria forma: relevo x2, paredao e topo plano (Caio, 26/09/2026).",
+        "x_km": 9.8,
+        "z_km": 4.55,
+        "somar_m": 0,
+        "base_raio_m": 450,
+        "forma_propria": true,
+        "topo_plano": 0.6,
+        "multiplicar_relevo": 2.0,
+        "paredao": 0.7
+      },
+      {
+        "nome": "mesa_santa_cruz",
+        "_comentario": "Marco 27",
+        "x_km": 11.34,
+        "z_km": 7.07,
+        "somar_m": 0,
+        "base_raio_m": 660,
+        "forma_propria": true,
+        "topo_plano": 0.6,
+        "multiplicar_relevo": 2.0,
+        "paredao": 0.7
+      },
+      {
+        "nome": "mesa_proa",
+        "_comentario": "Marco 28",
+        "x_km": 11.13,
+        "z_km": 8.91,
+        "somar_m": 0,
+        "base_raio_m": 550,
+        "forma_propria": true,
+        "topo_plano": 0.6,
+        "multiplicar_relevo": 2.0,
+        "paredao": 0.7
+      },
+      {
+        "nome": "mesa_ancora",
+        "_comentario": "Marco 29",
+        "x_km": 10.58,
+        "z_km": 10.97,
+        "somar_m": 0,
+        "base_raio_m": 820,
+        "forma_propria": true,
+        "topo_plano": 0.6,
+        "multiplicar_relevo": 2.0,
+        "paredao": 0.7
+      },
+      {
+        "nome": "grande_mesa_leste",
+        "_comentario": "Marco 30 (ja era a maior: ~880 m no jogo com 2x)",
+        "x_km": 25.22,
+        "z_km": 19.47,
+        "somar_m": 0,
+        "base_raio_m": 1800,
+        "forma_propria": true,
+        "topo_plano": 0.6,
+        "multiplicar_relevo": 2.0,
+        "paredao": 0.7
+      },
+      {
+        "nome": "mesa_ilha_leste",
+        "_comentario": "Marco 31",
+        "x_km": 26.09,
+        "z_km": 10.79,
+        "somar_m": 0,
+        "base_raio_m": 450,
+        "forma_propria": true,
+        "topo_plano": 0.6,
+        "multiplicar_relevo": 2.0,
+        "paredao": 0.7
       }
     ],
     "pocos": [
@@ -1843,32 +1925,79 @@
     "mesas": {
       "mesa_do_terraco": {
         "topo_antes_m": -2448.8,
-        "topo_depois_m": -2403.8,
-        "somado_m": 45.0,
+        "topo_depois_m": -2320.3,
+        "somado_m": 128.5,
+        "somar_efetivo_m": 128.5,
         "ok": true
       },
       "pico_farol": {
         "topo_antes_m": -2417.9,
-        "topo_depois_m": -2302.9,
-        "somado_m": 115.0,
+        "topo_depois_m": -2156.7,
+        "somado_m": 261.2,
+        "somar_efetivo_m": 261.2,
         "ok": true
       },
       "mesa_estratificada_1": {
         "topo_antes_m": -2391.3,
-        "topo_depois_m": -2346.3,
-        "somado_m": 45.0,
+        "topo_depois_m": -2291.9,
+        "somado_m": 99.4,
+        "somar_efetivo_m": 99.4,
         "ok": true
       },
       "mesa_estratificada_2": {
         "topo_antes_m": -2352.9,
-        "topo_depois_m": -2328.3,
-        "somado_m": 24.5,
+        "topo_depois_m": -2258.4,
+        "somado_m": 94.4,
+        "somar_efetivo_m": 99.9,
         "ok": true
       },
       "mesa_estratificada_3": {
         "topo_antes_m": -2395.4,
-        "topo_depois_m": -2382.0,
-        "somado_m": 13.4,
+        "topo_depois_m": -2344.9,
+        "somado_m": 50.4,
+        "somar_efetivo_m": 59.0,
+        "ok": true
+      },
+      "mesa_kodiak": {
+        "topo_antes_m": -2475.3,
+        "topo_depois_m": -2400.3,
+        "somado_m": 75.0,
+        "somar_efetivo_m": 75.0,
+        "ok": true
+      },
+      "mesa_santa_cruz": {
+        "topo_antes_m": -2470.2,
+        "topo_depois_m": -2396.6,
+        "somado_m": 73.6,
+        "somar_efetivo_m": 73.6,
+        "ok": true
+      },
+      "mesa_proa": {
+        "topo_antes_m": -2454.8,
+        "topo_depois_m": -2380.9,
+        "somado_m": 74.0,
+        "somar_efetivo_m": 74.0,
+        "ok": true
+      },
+      "mesa_ancora": {
+        "topo_antes_m": -2422.4,
+        "topo_depois_m": -2379.4,
+        "somado_m": 42.9,
+        "somar_efetivo_m": 42.9,
+        "ok": true
+      },
+      "grande_mesa_leste": {
+        "topo_antes_m": -2149.5,
+        "topo_depois_m": -1900.1,
+        "somado_m": 249.4,
+        "somar_efetivo_m": 249.4,
+        "ok": true
+      },
+      "mesa_ilha_leste": {
+        "topo_antes_m": -2539.2,
+        "topo_depois_m": -2518.8,
+        "somado_m": 20.3,
+        "somar_efetivo_m": 20.3,
         "ok": true
       }
     },

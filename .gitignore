@@ -40,3 +40,9 @@ Unity/Assets/Screenshots.meta
 
 # Python
 __pycache__/
+
+# Copiados pelo dotnet build do Simulation (Simulation.csproj -> CopyToUnity)
+Unity/Assets/Plugins/Marte/
+Unity/Assets/Plugins/Marte.meta
+Unity/Assets/StreamingAssets/Data/
+Unity/Assets/StreamingAssets/Data.meta

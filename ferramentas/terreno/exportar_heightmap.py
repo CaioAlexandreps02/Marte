@@ -251,44 +251,80 @@ def stamp_mesa_ctx(caminho_ctx, g, m, res=10.0):
     lin, col = np.meshgrid((Y - t.f) / t.e - 0.5, (X - t.c) / t.a - 0.5, indexing="ij")
     src = map_coordinates(a, [lin, col], order=1)
     assert (src > -30000).all(), f"stamp '{m['nome']}' fora do mosaico CTX"
+    return forma_de_relevo(src, u, R, m), res
+
+
+def forma_de_relevo(src, u, R, m):
+    """Relevo `src` (grade quadrada de coordenadas `u` m, centro no morro) -> forma 0..1: acima do plano do anel
+    externo, normalizada pelo pico e zerada na borda. `topo_plano` corta o pico (topo plano); `paredao` (0..1) troca a
+    encosta arredondada por parede ingreme (entre 12% e 40% da forma) com talude curto."""
     uu, vv = np.meshgrid(u, u)                               # x (colunas), z (linhas)
     r = np.hypot(uu, vv)
     anel = (r > 0.85 * R) & (r < R)
     c = np.linalg.lstsq(np.c_[uu[anel], vv[anel], np.ones(anel.sum())], src[anel], rcond=None)[0]
     rel = np.clip(src - (c[0] * uu + c[1] * vv + c[2]), 0, None)
     forma = rel / rel[r < R / 2].max() * (1 - suave(np.clip((r - 0.8 * R) / (0.2 * R), 0, 1)))
-    return np.minimum(forma / m.get("topo_plano", 1.0), 1.0), res
+    topo = np.minimum(forma / m.get("topo_plano", 1.0), 1.0)
+    p = m.get("paredao", 0.0)
+    return (1 - p) * topo + p * suave(np.clip((forma - 0.12) / 0.28, 0, 1))
+
+
+def stamp_da_grade(z, d, cx, cz, R, m, res=10.0):
+    """Como stamp_mesa_ctx, mas lendo a forma do proprio terreno (grade do jogo) em volta de (cx, cz) m da grade."""
+    from scipy.ndimage import map_coordinates
+    u = np.arange(-R, R + res / 2, res)
+    jan = janela(z, d, cx - R - d, cz - R - d, cx + R + d, cz + R + d)
+    r0, r1, c0, c1 = jan
+    uu, vv = np.meshgrid(u, u)
+    src = map_coordinates(np.array(z[r0:r1, c0:c1], dtype=np.float32),
+                          [(cz + vv) / d - r0, (cx + uu) / d - c0], order=1, mode="nearest")
+    return forma_de_relevo(src, u, R, m), res
 
 
 def aplicar_mesas(z, d, mesas, carregar_stamp, x_origem=0.0, z_origem=0.0):
     """Soma relevo com a forma de um morro real (stamp): `somar_m` reais no topo, base de `base_raio_m`, girado
-    `rotacao_graus`. `carregar_stamp(mesa) -> (forma, res)` (ver stamp_mesa_ctx). Devolve topo antes/depois."""
+    `rotacao_graus`. `carregar_stamp(mesa) -> (forma, res)` (ver stamp_mesa_ctx). Devolve topo antes/depois.
+    `multiplicar_relevo` k: mede o relevo atual (cume - mediana do anel de 1,05 a 1,35 x base_raio) e soma o que
+    falta para o relevo final ser k x (relevo atual + somar_m) -- serve para mesas reais (somar_m 0) e criadas."""
     from scipy.ndimage import map_coordinates
     res_ = {}
     for m in mesas:
-        forma, res = carregar_stamp(m)
-        R = res * (forma.shape[0] - 1) / 2
         Rb = m["base_raio_m"]
         cx, cz = m["x_km"] * 1000 - x_origem, m["z_km"] * 1000 - z_origem
-        jan = janela(z, d, cx - Rb, cz - Rb, cx + Rb, cz + Rb)
+        if m.get("forma_propria"):                          # mesa real: ampliar com a propria forma
+            if janela(z, d, cx - Rb, cz - Rb, cx + Rb, cz + Rb) is None:
+                continue
+            forma, res = stamp_da_grade(z, d, cx, cz, Rb, m)
+        else:
+            forma, res = carregar_stamp(m)
+        R = res * (forma.shape[0] - 1) / 2
+        Rm = 1.35 * Rb
+        jan = janela(z, d, cx - Rm, cz - Rm, cx + Rm, cz + Rm)
         if jan is None:
             continue
         r0, r1, c0, c1 = jan
         win = np.array(z[r0:r1, c0:c1], dtype=np.float32)
         yy, xx = np.mgrid[r0:r1, c0:c1]
         dx, dz = xx * d - cx, yy * d - cz
+        dist = np.hypot(dx, dz)
         ang = math.radians(m.get("rotacao_graus", 0))
         u = (dx * math.cos(ang) + dz * math.sin(ang)) * R / Rb
         v = (-dx * math.sin(ang) + dz * math.cos(ang)) * R / Rb
         soma = map_coordinates(forma, [(v + R) / res, (u + R) / res], order=1, mode="constant", cval=0.0)
-        topo = np.hypot(dx, dz) < 0.4 * Rb                  # vazio se o centro esta fora desta grade (preview)
+        topo = dist < 0.4 * Rb                              # vazio se o centro esta fora desta grade (preview)
         antes = float(win[topo].max()) if topo.any() else None
-        win += m["somar_m"] * soma
+        somar = m["somar_m"]
+        anel = (dist > 1.05 * Rb) & (dist < Rm)
+        if m.get("multiplicar_relevo") and antes is not None and anel.any():
+            relevo = antes - float(np.median(win[anel]))
+            somar = max(0.0, m["multiplicar_relevo"] * (relevo + m["somar_m"]) - relevo)
+        win += somar * soma
         z[r0:r1, c0:c1] = win
         if antes is not None:                               # ganho visivel do cume (o maximo pode mudar de lugar)
             depois = float(win[topo].max())
-            res_[m["nome"]] = {"topo_antes_m": round(antes, 1), "topo_depois_m": round(depois, 1), "somado_m": round(depois - antes, 1)}
-            print(f"mesa '{m['nome']}': +{m['somar_m']} m, base {Rb} m, topo {antes:.1f} -> {depois:.1f} m")
+            res_[m["nome"]] = {"topo_antes_m": round(antes, 1), "topo_depois_m": round(depois, 1),
+                               "somado_m": round(depois - antes, 1), "somar_efetivo_m": round(somar, 1)}
+            print(f"mesa '{m['nome']}': +{somar:.0f} m, base {Rb} m, topo {antes:.1f} -> {depois:.1f} m")
     return res_
 
 
@@ -404,9 +440,10 @@ def verificar_edicoes(z, d, edicoes, est, nivel_agua, exagero, x_origem=0.0, z_o
     for m in edicoes.get("mesas", []):
         v = est["mesas"].get(m["nome"])
         if v:
-            v["ok"] = v["somado_m"] >= 0.6 * m["somar_m"]    # em encosta o cume antigo pode ficar fora do stamp
+            pedido = v.get("somar_efetivo_m", m["somar_m"])
+            v["ok"] = v["somado_m"] >= 0.6 * pedido         # em encosta o cume antigo pode ficar fora do stamp
             print(f"verificacao mesa '{m['nome']}': {'OK' if v['ok'] else 'AVISO'} cume {v['topo_antes_m']} -> {v['topo_depois_m']} m "
-                  f"(+{v['somado_m']} m, pedido +{m['somar_m']} m)")
+                  f"(+{v['somado_m']} m, pedido +{pedido} m)")
     for t in edicoes.get("trilhas", []):
         pts = perfil_trilha(t, 5.0) - [x_origem, z_origem]
         jan = janela(z, d, *(pts.min(0) - 2 * d), *(pts.max(0) + 2 * d))

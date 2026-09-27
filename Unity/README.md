@@ -7,6 +7,10 @@ Unity **6000.3.25f1 (6.3 LTS)**, URP. Só apresentação, input, câmera, UI e �
 
 Os tiles de terreno, o horizonte, o fundo e os materiais gerados **não estão no Git** (~1,4 GB). Para recriar:
 
+0. **`dotnet build`** na raiz do repositório: compila a simulação (`../Simulation`) e copia `Simulation.dll` + dependências
+   para `Assets/Plugins/Marte/` e os `Data/*.json` para `Assets/StreamingAssets/Data/`. **Sem isso o Unity não compila.**
+   Rodar de novo sempre que mudar `Simulation/` ou `Data/`.
+
 1. Gerar o terreno: `ferramentas/terreno/` → `python exportar_heightmap.py` e depois `python exportar_fundo.py`
    (1ª vez ~25 min, baixa os dados da USGS).
 2. Abrir o projeto no Unity 6.3 e rodar os menus:
@@ -25,6 +29,8 @@ Outros menus: **Import Landmarks Only** (só os marcos, depois de mudar `marcos.
 | Espaço | pular |
 | **F** | liga/desliga **voo**: WASD na direção do olhar, Espaço sobe, Ctrl desce, Shift acelera (80 → 400 m/s) |
 | **M** | nomes dos marcos: próximos (3 km) → todos → esconder |
+| **Tab** | abre/fecha o **tablet** (D18); Esc também fecha. Inventário: clique num espaço e depois em outro para mover/trocar/juntar |
+| **F2** | teste: dá minério de ferro, regolito e lingotes (até existir a coleta) |
 | Esc / clique | solta / prende o mouse |
 
 ## Arquitetura do mundo (`Assets/Scripts/World/`)
@@ -36,7 +42,13 @@ Outros menus: **Import Landmarks Only** (só os marcos, depois de mudar `marcos.
 | `HorizonBuilder` | Gera as malhas do horizonte e do fundo, com "saia" nas bordas e normais contínuas entre pedaços |
 | `FloatingOrigin` | No jogador: a cada 1 km recentraliza todos os objetos raiz. Posição verdadeira = `FloatingOrigin.ToTrueWorld(pos)` |
 | `MapBoundary` | No jogador: mantém dentro do retângulo do mapa (−300 m) e do **polígono jogável**; desliza ao longo do limite; aviso "SINAL DA BASE FRACO" a menos de 900 m (OnGUI provisório), **exceto a menos de 2 km da antena do Mirante** (corredor da trilha, D15) |
-| `LandmarkMarkers` + `Landmark` | Objeto **Landmarks**: um poste colorido por tipo em cada marco de `ferramentas/terreno/marcos.json` (41) e o nome com a distância na tela (tecla M). Na aba Scene os nomes aparecem sempre. Provisório até cavernas, destroços e estações ganharem modelo |
+| `LandmarkMarkers` + `Landmark` | Objeto **Landmarks**: um poste colorido por tipo em cada marco de `ferramentas/terreno/marcos.json` (41) e o nome com a distância na tela (tecla M). Na aba Scene os nomes aparecem sempre. **Só provisório** (D16, Caio): serve para se localizar; o jogo final não terá marcador, cada marco vira a estrutura em si |
+
+### Jogo (`Assets/Scripts/Game/`)
+| Script | O que faz |
+|---|---|
+| `SimulationHost` | Objeto **Simulation**: carrega `StreamingAssets/Data`, cria o mundo da simulação (`Marte.Simulation.World`) com o **jogador local** e roda o tick fixo de 20/s. Tudo muda por `Apply(Command)` (D5); evento `StateChanged` para a UI |
+| `TabletController` | Objeto **UI** (UI Toolkit: `Assets/UI/Tablet/Tablet.uxml` + `.uss`, `Assets/UI/MartePanelSettings.asset`): tablet em tela cheia com abas; a do **inventário** lê o jogador na simulação e manda `MoveSlot`. Enquanto aberto, trava o controle do jogador e esconde os nomes dos marcos |
 
 `Assets/Scripts/Player/FirstPersonController.cs` — controle em 1ª pessoa (Input System). Olhos a **1,75 m** do chão; o jogador nasce no pad de pouso olhando para a Mesa do Terraço (D16, `JezeroWorldInfo.startYaw`).
 `Assets/Shaders/MarsSky.shader` — céu em gradiente (paleta D12); a parte abaixo do horizonte tem a cor da névoa.

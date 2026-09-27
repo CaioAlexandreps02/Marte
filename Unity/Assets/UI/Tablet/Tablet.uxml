@@ -1,0 +1,42 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Tablet.uss" />
+    <ui:VisualElement name="root" class="root" picking-mode="Ignore">
+        <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
+            <ui:Label name="hud-hint" class="hud-hint" text="Tab: tablet   ·   F2: itens de teste" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="tablet" class="tablet">
+            <ui:VisualElement class="tablet-frame">
+                <ui:VisualElement class="tablet-header">
+                    <ui:Label text="PAD · Traje EVA" class="tablet-title" />
+                    <ui:VisualElement name="tabs" class="tabs">
+                        <ui:Button name="tab-inventario" text="Inventário" class="tab" />
+                        <ui:Button name="tab-mapa" text="Mapa" class="tab" />
+                        <ui:Button name="tab-traje" text="Traje" class="tab" />
+                        <ui:Button name="tab-construcao" text="Construção" class="tab" />
+                    </ui:VisualElement>
+                    <ui:Label text="Tab / Esc para fechar" class="tablet-close" />
+                </ui:VisualElement>
+                <ui:VisualElement name="pages" class="pages">
+                    <ui:VisualElement name="page-inventario" class="page">
+                        <ui:Label name="inv-title" class="page-title" text="Inventário do traje" />
+                        <ui:VisualElement name="inv-grid" class="inv-grid" />
+                        <ui:Label name="inv-detail" class="inv-detail" text=" " />
+                        <ui:Label class="page-help" text="Clique num espaço e depois em outro para mover, trocar ou juntar a pilha." />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="page-mapa" class="page">
+                        <ui:Label class="page-title" text="Mapa" />
+                        <ui:Label class="page-soon" text="Mapa da região e satélite de prospecção por setores — em breve (D18)." />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="page-traje" class="page">
+                        <ui:Label class="page-title" text="Traje" />
+                        <ui:Label class="page-soon" text="Oxigênio, energia e carga do traje — em breve (D10, D18)." />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="page-construcao" class="page">
+                        <ui:Label class="page-title" text="Construção" />
+                        <ui:Label class="page-soon" text="Catálogo de plantas para construir — em breve (D17, D19)." />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

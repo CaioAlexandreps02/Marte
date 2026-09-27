@@ -11,8 +11,16 @@ namespace Marte.Simulation
 
     public sealed class ItemDef
     {
-        public ItemDef(string id) { Id = id; }
+        public ItemDef(string id, string? name, int stack) { Id = id; Name = name ?? id; Stack = stack; }
         public string Id { get; }
+        public string Name { get; }   // nome mostrado no jogo
+        public int Stack { get; }     // tamanho da pilha num espaço do inventário
+    }
+
+    public sealed class PlayerDef
+    {
+        public PlayerDef(int inventorySlots) { InventorySlots = inventorySlots; }
+        public int InventorySlots { get; }
     }
 
     public sealed class RecipeDef
@@ -59,9 +67,13 @@ namespace Marte.Simulation
 
         readonly Dictionary<string, int> itemIndex;
 
-        public GameData(IReadOnlyList<ItemDef> items, IEnumerable<RecipeDef> recipes, IEnumerable<BuildingDef> buildings)
+        public GameData(IReadOnlyList<ItemDef> items, IEnumerable<RecipeDef> recipes, IEnumerable<BuildingDef> buildings, PlayerDef player)
         {
             Items = items;
+            Player = player;
+            if (player.InventorySlots <= 0) throw new InvalidDataException("player: inventorySlots must be > 0");
+            foreach (var it in items)
+                if (it.Stack <= 0) throw new InvalidDataException($"item '{it.Id}': stack must be > 0");
             itemIndex = items.Select((it, i) => (it.Id, i)).ToDictionary(p => p.Id, p => p.i);
             Recipes = recipes.ToDictionary(r => r.Id);
             Buildings = buildings.ToDictionary(b => b.Type);
@@ -83,6 +95,7 @@ namespace Marte.Simulation
         public IReadOnlyList<ItemDef> Items { get; }
         public IReadOnlyDictionary<string, RecipeDef> Recipes { get; }
         public IReadOnlyDictionary<BuildingType, BuildingDef> Buildings { get; }
+        public PlayerDef Player { get; }
 
         public int ItemIndex(string id) =>
             itemIndex.TryGetValue(id, out var i) ? i : throw new InvalidDataException($"unknown item '{id}'");
@@ -90,7 +103,8 @@ namespace Marte.Simulation
         public static GameData Load(string dataDir) => new GameData(
             Read<List<ItemDef>>(dataDir, "items.json"),
             Read<List<RecipeDef>>(dataDir, "recipes.json"),
-            Read<List<BuildingDef>>(dataDir, "buildings.json"));
+            Read<List<BuildingDef>>(dataDir, "buildings.json"),
+            Read<PlayerDef>(dataDir, "player.json"));
 
         static T Read<T>(string dir, string file) =>
             JsonSerializer.Deserialize<T>(File.ReadAllText(Path.Combine(dir, file)), JsonOptions)

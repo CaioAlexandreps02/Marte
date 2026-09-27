@@ -1,9 +1,11 @@
 using System.IO;
 using Marte.Player;
+using Marte.Game;
 using Marte.World;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.UIElements;
 
 namespace Marte.EditorTools
 {
@@ -24,6 +26,8 @@ namespace Marte.EditorTools
             Replace("Jezero");
             Replace("World");
             Replace("Landmarks");
+            Replace("Simulation");
+            Replace("UI");
             Replace("Water");
             Replace("Player");
             Replace("Main Camera");
@@ -32,6 +36,7 @@ namespace Marte.EditorTools
             var player = CreatePlayer(meta, info);
             CreateWorld(info, player.transform);
             CreateLandmarks(info);
+            CreateGameSystems(player);
             SetupFog();
             // Objects created from code don't dirty the scene by themselves; without this, saving skips it.
             UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
@@ -51,6 +56,41 @@ namespace Marte.EditorTools
         }
 
         static readonly Color DustColor = new Color(0.89f, 0.77f, 0.60f);   // D12 horizon #E3C49A
+
+        // Simulation host (D5) + tablet/HUD (D18).
+        static void CreateGameSystems(GameObject player)
+        {
+            var host = new GameObject("Simulation").AddComponent<SimulationHost>();
+
+            var ui = new GameObject("UI");
+            ui.SetActive(false);
+            var doc = ui.AddComponent<UIDocument>();
+            doc.panelSettings = EnsurePanelSettings();
+            doc.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Tablet/Tablet.uxml");
+            var so = new SerializedObject(ui.AddComponent<TabletController>());
+            so.FindProperty("host").objectReferenceValue = host;
+            so.FindProperty("playerController").objectReferenceValue = player.GetComponent<FirstPersonController>();
+            so.ApplyModifiedPropertiesWithoutUndo();
+            ui.SetActive(true);
+        }
+
+        static PanelSettings EnsurePanelSettings()
+        {
+            const string path = "Assets/UI/MartePanelSettings.asset";
+            var settings = AssetDatabase.LoadAssetAtPath<PanelSettings>(path);
+            if (settings == null)
+            {
+                settings = ScriptableObject.CreateInstance<PanelSettings>();
+                AssetDatabase.CreateAsset(settings, path);
+            }
+            settings.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>("Assets/UI/MarteTheme.tss");
+            settings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            settings.referenceResolution = new Vector2Int(1920, 1080);
+            settings.match = 0.5f;
+            EditorUtility.SetDirty(settings);
+            AssetDatabase.SaveAssets();
+            return settings;
+        }
 
         static void CreateLandmarks(JezeroWorldInfo info)
         {

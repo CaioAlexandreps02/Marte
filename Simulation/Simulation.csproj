@@ -6,11 +6,28 @@
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <RootNamespace>Marte.Simulation</RootNamespace>
+    <!-- Put NuGet dependency DLLs next to Simulation.dll so they can be copied into Unity. -->
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
 
   <ItemGroup>
     <!-- Único pacote externo. Motivo em GameData.cs (JsonOptions). -->
     <PackageReference Include="System.Text.Json" Version="8.0.5" />
   </ItemGroup>
+
+  <!--
+    Every build refreshes the copy used by Unity (Unity/Assets/Plugins/Marte) and the game data it reads at runtime
+    (Unity/Assets/StreamingAssets/Data). Only the DLLs Unity does not already ship: System.Memory, System.Buffers,
+    System.Numerics.Vectors and System.Threading.Tasks.Extensions come with .NET Standard 2.1. Unsafe is needed
+    (the copy inside the Burst package is hidden from game code).
+  -->
+  <Target Name="CopyToUnity" AfterTargets="Build" Condition="Exists('$(MSBuildThisFileDirectory)..\Unity\Assets')">
+    <ItemGroup>
+      <UnityPlugin Include="$(OutDir)Simulation.dll;$(OutDir)Simulation.pdb;$(OutDir)System.Text.Json.dll;$(OutDir)System.Text.Encodings.Web.dll;$(OutDir)Microsoft.Bcl.AsyncInterfaces.dll;$(OutDir)System.Runtime.CompilerServices.Unsafe.dll" />
+      <UnityData Include="$(MSBuildThisFileDirectory)..\Data\*.json" />
+    </ItemGroup>
+    <Copy SourceFiles="@(UnityPlugin)" DestinationFolder="$(MSBuildThisFileDirectory)..\Unity\Assets\Plugins\Marte" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(UnityData)" DestinationFolder="$(MSBuildThisFileDirectory)..\Unity\Assets\StreamingAssets\Data" SkipUnchangedFiles="true" />
+  </Target>
 
 </Project>

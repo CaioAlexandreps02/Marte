@@ -170,19 +170,22 @@ namespace Marte.Simulation.Tests
         }
 
         [Test]
-        public void PickUpDrop_ReturnsItemsAndRemovesDrop()
+        public void PickUpDrop_MovesItemsToInventoryAndRemovesDrop()
         {
             var (w, storage) = Chain();
+            int player = w.Apply(Command.AddPlayer()).EntityId;
             Run(w, 500);
             int[] stored = (int[])w.Get(storage)!.Stored.Clone();
             w.Apply(Command.Remove(storage));
             int dropId = w.DropAt(7, 0)!.Id;
 
-            var r = w.Apply(Command.PickUpDrop(dropId));
+            var r = w.Apply(Command.PickUpDrop(player, dropId));
             Assert.That(r.Ok);
             Assert.That(r.Items, Is.EqualTo(stored));
+            for (int i = 0; i < stored.Length; i++)
+                Assert.That(Inventory.CountOf(w.GetPlayer(player)!.Inventory, i), Is.EqualTo(stored[i]));
             Assert.That(w.DropAt(7, 0), Is.Null);
-            Assert.That(w.Apply(Command.PickUpDrop(dropId)).Reason, Is.EqualTo("unknown_entity"));
+            Assert.That(w.Apply(Command.PickUpDrop(player, dropId)).Reason, Is.EqualTo("unknown_entity"));
         }
 
         [Test]
