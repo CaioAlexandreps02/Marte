@@ -1,0 +1,5 @@
+// PROVISÓRIO — satélite de prospecção (D18, D20). Setores no sistema de REFERÊNCIA do terreno
+// (ferramentas/terreno/mapa.json): setor (x, z) cobre x*sectorKm..(x+1)*sectorKm km a leste e o mesmo para o norte.
+// columns × rows cobre o mapa do PAD (31 × 25 km). scanTicks: 20 ticks = 1 s.
+// baseSector + initialRadius: setores já varridos no começo (o da base e os vizinhos).
+{ "sectorKm": 2, "columns": 16, "rows": 13, "scanTicks": 2400, "baseSector": [7, 6], "initialRadius": 1 }

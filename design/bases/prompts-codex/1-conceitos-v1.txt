@@ -1,0 +1,20 @@
+Concept art for the MODULAR BASE of a first-person Mars colony game (Unity; semi-realistic STYLIZED look like Subnautica / The Planet Crafter). Use your image generation tool. Save PNGs (1600x900 unless noted) in this directory with the exact filenames. No text/labels in images, no people except where stated.
+
+Design rules (owner decisions, D21):
+- Modular, Subnautica-style snapping: habitat MODULES connected by CORRIDORS (the player picks the corridor shape: straight, L, T, X), an AIRLOCK/hatch entrance, WINDOW wall panels.
+- Module shape: a MIDDLE GROUND between NASA/ISS industrial cylinders (ribbed, bolted panels, handrails, hatch rings) and Subnautica's rounded friendly organic forms (soft capsule ends, curved window bands). Roughly 4 m diameter x 8 m long modules; corridors ~2.5 m diameter.
+- Every piece stands on ADJUSTABLE LANDING-STYLE LEGS over uneven real Martian ground (leveled plateau with some irregularity).
+- Palette: human tech white / light grey panels, dark grey joints, cyan #40D9FF light strips and status lights; Mars is caramel/ochre/rust; caramel butterscotch sky by day; blue around the sun at sunset.
+- Industry is OUTSIDE the base (a small miner and a capsule TUBE line — sealed tube with glass segments where capsules with a small window are visible — can appear in the distance). Small wheeled robots parked near the base. Solar panels nearby.
+- Over time, WIND buries the base: dust and sand drifts pile up against walls and on top surfaces (realistic slow aeolian deposition, accelerated in-game).
+References attached: `ref_base_antiga.png` (an old simple dome test of the same world — only for terrain/sky/scale, the new design replaces it), `ref_paisagem.png` (real Jezero terrain style), `ref_bancada.jpg` (the approved interior workbench style — reuse it inside), `ref_pad.png` (UI style, white/cyan tech language).
+
+Images:
+1. `base_01_exterior_nova.png` — exterior 3/4 aerial-ish view (from ~15 m high, 60 m away): a small brand-new base: 2 habitat modules, a corridor network using a straight + an L + a T piece, an airlock with a small ramp, a few window panels, adjustable legs, 2 wheeled robots, solar panels, the Terrace mesa in the background. Clean white, crisp.
+2. `base_02_exterior_soterrada.png` — the SAME base and same camera after many months: sand/dust drifts piled against the walls, a thin dust layer on top surfaces, lower legs partly buried, the base looks integrated into the landscape (still clearly the same pieces), slight weathering.
+3. `base_03_por_do_sol.png` — same base at Martian sunset (blue glow around the sun on the horizon), windows warmly lit from inside, cyan exterior strip lights on, long shadows.
+4. `base_04_interior_modulo.png` — first-person view inside one habitat module that the player furnished: curved walls with ribs, a window band showing Mars, bunk/bed, lockers, the same lab workbench from ref_bancada, a hydroponic rack with green plants, a wall terminal with a cyan screen, hatch to the corridor at the end. Cozy but technical.
+5. `base_05_kit_modular.png` — a clean KIT SHEET on a neutral light-grey studio background, 3/4 views of each piece separated in a tidy grid: habitat module, straight corridor, L corridor, T corridor, X corridor, airlock module, window wall panel (as a module variant), adjustable leg set, and a larger rounded multipurpose room. Same scale, consistent design language (this will be used as modeling reference).
+6. `base_06_modulos_prontos.png` — three pre-furnished module variants side by side as cutaway views (roof removed, seen from above at an angle): dormitory, laboratory, greenhouse.
+
+Keep all images consistent (same design language, same base layout in 1–3). After finishing, list the files saved. Do not write other files.

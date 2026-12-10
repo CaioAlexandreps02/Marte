@@ -1,0 +1,7 @@
+Edit the existing `index.html` in this directory (keep everything else identical; single self-contained file; Portuguese UI):
+
+1. Inventário: REMOVE the separate locked section entirely (the "Módulo de carga: +6" label and the row of padlocked slots). The grid shows only usable slots: 24 at start (6x4).
+2. Cargo modules now simply grow the same grid: each cargo module equipped in the Traje tab adds 6 more slots to the SAME grid (a new row appended, same style), so 24 → 30 → 36. Unequipping is only allowed if those extra slots are empty (otherwise show a small toast "Esvazie os espaços extras antes de remover o módulo").
+3. Demo: in the Traje tab, clicking the empty "Carga 1" / "Carga 2" socket equips a "Módulo de carga" (shows "+6 espaços"); clicking an equipped one removes it (rule above). The inventory counter (x/24, x/30, x/36) and the Carga bar update accordingly.
+4. Bug fix: the "Inventário" tab label stays highlighted in cyan even when another tab is active — only the active tab should be highlighted.
+Validate at 1600x900. Do not create other files.

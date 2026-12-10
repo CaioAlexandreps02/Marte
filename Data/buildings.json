@@ -3,9 +3,41 @@
 // Conveyor: ticks = ticks pra cruzar 1 célula; capacity = itens por célula.
 // Smelter:  recipe = receita fixa;            capacity = buffer de entrada e de saída (cada).
 // Storage:  capacity = total de itens.
+// Catálogo do PAD (aba Construção, D20): name, category, icon (Images/glyph_<icon>.png), cost (id do item → quantidade),
+// description, locked (= requer pesquisa). Entradas com "id" e sem "type" são só do catálogo (máquinas que ainda não
+// existem na simulação). A ordem do arquivo é a ordem das categorias e cartões no PAD. Nomes, categorias e custos são PROVISÓRIOS.
 [
-  { "type": "Miner",    "ticks": 40, "capacity": 5 },
-  { "type": "Conveyor", "ticks": 10, "capacity": 4 },
-  { "type": "Smelter",  "capacity": 10, "recipe": "smelt_iron" },
-  { "type": "Storage",  "capacity": 100 }
+  { "type": "Miner",    "ticks": 40, "capacity": 5,
+    "name": "Minerador", "category": "Extração", "icon": "drill", "cost": { "iron_ingot": 5 },
+    "description": "Extrai minério de um depósito e o entrega na saída."},
+  { "id": "atmo_collector", "name": "Coletor atmosférico", "category": "Extração", "icon": "collector", "cost": { "iron_ingot": 6 },
+    "description": "Capta e comprime a atmosfera marciana para os processadores."},
+  { "type": "Smelter",  "capacity": 10, "recipe": "smelt_iron",
+    "name": "Forno de redução", "category": "Processamento", "icon": "heat", "cost": { "iron_ingot": 4, "regolith": 10 },
+    "description": "Reduz o óxido de ferro para produzir lingotes."},
+  { "id": "sinterer", "name": "Sinterizadora", "category": "Processamento", "icon": "press", "cost": { "regolith": 20, "iron_ingot": 3 },
+    "description": "Prensa e aquece o regolito para produzir revestimentos."},
+  { "id": "moxie", "name": "MOXIE", "category": "Processamento", "icon": "air", "cost": { "iron_ingot": 6 },
+    "description": "Usa o dióxido de carbono da atmosfera para produzir oxigênio."},
+  { "id": "sabatier", "name": "Reator Sabatier", "category": "Processamento", "icon": "reactor", "cost": { "iron_ingot": 8 },
+    "description": "Combina CO₂ e hidrogênio para produzir metano e água."},
+  { "id": "assembler", "name": "Montadora", "category": "Processamento", "icon": "printer", "cost": { "iron_ingot": 12 },
+    "description": "Monta componentes em lotes para abastecer a colônia."},
+  { "type": "Conveyor", "ticks": 10, "capacity": 4,
+    "name": "Tubo de cápsulas", "category": "Transporte", "icon": "pipe", "cost": { "iron_ingot": 1 },
+    "description": "Estende a rede de cápsulas que leva peças e materiais."},
+  { "id": "tube_connector", "name": "Conector de tubo", "category": "Transporte", "icon": "connector", "cost": { "iron_ingot": 2 },
+    "description": "Une trechos da rede de cápsulas num ponto de conexão."},
+  { "id": "solar_panel", "name": "Painel solar", "category": "Energia", "icon": "solar", "cost": { "iron_ingot": 4 },
+    "description": "Converte luz do Sol em energia para a rede da base."},
+  { "id": "battery", "name": "Bateria", "category": "Energia", "icon": "battery", "cost": { "iron_ingot": 5 },
+    "description": "Armazena energia para a rede à noite."},
+  { "type": "Storage",  "capacity": 100,
+    "name": "Caixa", "category": "Armazenamento", "icon": "cargo", "cost": { "iron_ingot": 2 },
+    "description": "Guarda pilhas de materiais e peças na base."},
+  { "id": "gas_tank", "name": "Tanque de gás", "category": "Armazenamento", "icon": "tank", "cost": { "iron_ingot": 8 },
+    "description": "Armazena gás comprimido para a rede de processamento."},
+  { "id": "regolith_habitat", "name": "Habitat coberto de regolito", "category": "Habitação", "icon": "base",
+    "cost": { "regolith": 60, "iron_ingot": 20 }, "locked": true,
+    "description": "Abrigo pressurizado com cobertura de regolito contra a radiação." }
 ]

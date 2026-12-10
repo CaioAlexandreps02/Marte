@@ -46,6 +46,18 @@ namespace Marte.Game
             if (ticks > 0) Ticked?.Invoke();
         }
 
+        // ponytail: 1 cell = 1 m of true map position until the construction grid on the real terrain is designed
+        // (ROADMAP Fase 2, "célula da simulação ↔ posição no mundo"); change only here.
+        public const float CellSize = 1f;
+
+        /// <summary>Tells the simulation the local player's cell (x = east, y = north). Only sends a command when the cell changed.</summary>
+        public void SyncPlayerCell(Vector3 trueWorldPosition)
+        {
+            int x = Mathf.FloorToInt(trueWorldPosition.x / CellSize), y = Mathf.FloorToInt(trueWorldPosition.z / CellSize);
+            var p = LocalPlayer;
+            if (!p.HasCell || p.X != x || p.Y != y) Apply(Command.SetPlayerCell(LocalPlayerId, x, y));
+        }
+
         public CommandResult Apply(Command command)
         {
             var result = World.Apply(command);

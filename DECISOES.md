@@ -210,9 +210,37 @@ Detalhes: [design/fabricacao-e-base-inicial.md](design/fabricacao-e-base-inicial
 - **Primeiro domo:** o jogador **escolhe onde e quando** (continua sendo o objetivo do MVP, D13).
 - **Impressão em lotes (Caio, 26/09/2026):** pedido pelo tablet de qualquer lugar, **material sai do inventário na hora do pedido**; cada receita tem **máximo por impressão** (20 pedidos com máximo 10 = 2 lotes); **tempo = base + um pouco por peça**; lote pronto vai para a **bandeja** (recolher **só indo até a impressora**); **bandeja cheia → caixa da base**. Animação da impressão depois.
 
+## D20 — PAD aprovado: visual das 4 abas (10/12/2026)
+
+Protótipo aprovado: [design/prototipos/pad/pad.html](design/prototipos/pad/pad.html) (gerado pelo Codex, imagens na mesma pasta). Spec: [design/ui-tablet-traje-inventario.md](design/ui-tablet-traje-inventario.md). **Atualiza a D18:**
+- **Aparelho no antebraço esquerdo** (PDA do Subnautica): ao olhar, a câmera aproxima e a tela enche a visão (animação de zoom já no MVP).
+- **Abas:** Inventário · Traje · Mapa · Construção (teclas 1–4, Tab abre/fecha).
+- **Inventário simples:** **24 espaços no começo** (era ~12), só ícone + quantidade + faixa de categoria; informação só no passar do mouse (nome, total, "usado em"); arrastar move/troca/junta, clique direito divide, arrastar para fora descarta no chão; contador e botão Ordenar.
+- **Módulos de carga:** 2 encaixes no traje; cada módulo **aumenta a mesma grade em +6** (24 → 30 → 36), sem seção separada; só sai se a fileira extra estiver vazia.
+- **Traje:** silhueta com 6 encaixes (capacete, tanque de O₂, bateria, carga 1, carga 2, ferramenta) + barras O₂ (minutos), energia, carga; radiação só em tempestade solar.
+- **Mapa:** relevo real, limite jogável, marcos por tipo, posição do jogador, setores de 2×2 km do satélite (não varridos escuros; cavernas nunca pelo satélite).
+- **Construção:** categorias + cartões com custo em itens + "Colocar planta"; fila do Fabricador (D19) ao lado.
+
+## D21 — Bases modulares (10/12/2026)
+
+Referência: Subnautica (encaixe modular) + projetos reais da NASA (módulos cilíndricos/infláveis em pernas ajustáveis, cobertos de regolito). Base pressurizada = morar, pesquisar, fabricar peças; **indústria fica fora** (fundações + tubos de cápsulas).
+- **Encaixe por pontas** (holograma gruda nas conexões das peças existentes, dá para girar); construção por planta (D17: jogador ou robôs completam).
+- **O jogador escolhe o formato** das peças de ligação (corredor reto, L, T, cruz…) — não é automático.
+- **Interior montado pelo jogador** (encaixes de parede/chão: cama, armário, bancada, hidroponia, terminal) **+ opções pré-montadas** (módulos já mobiliados prontos para colocar).
+- **Formato dos módulos: meio-termo** entre o cilindro industrial da NASA/ISS e o arredondado/orgânico do Subnautica.
+- Peças: pés/fundação ajustável (D14), módulo, corredor(es), escotilha/câmara de ar, janela (variante de parede), domos depois (D17).
+- Ar, energia e água circulam sozinhos dentro da base conectada; circuito fechado + câmara de ar = pressurizado (dentro não gasta O₂ do traje).
+- Janela dá bem-estar mas protege menos da radiação; meteorito causa **vazamento** no módulo atingido (conserta-se), não destruição.
+- **Soterramento por regolito acontece sozinho com o tempo** (vento trazendo poeira/areia, acúmulo nas paredes e montes encostados), visual que muda a base aos poucos e aumenta a proteção. [Base real: deposição de poeira e dunas encostando em obstáculos; no jogo, acelerado.]
+- **Direção visual aprovada (v3, 10/12/2026):** módulos = **domos opacos** (painéis facetados off-white, janelas hexagonais pequenas, faixa de parede, pernas ajustáveis; pequeno ~8 m e grande ~14 m); conexões = **corredores-tubo** com **hubs redondos** (L, T, X); acabamento industrial das referências do Caio (A-07): parafusos, emendas, desgaste leve, **destaques amarelo-laranja** (corrimãos, faixas), plataforma com escada na câmara de ar; ciano só em janelas/status/telas. Conceitos em `design/bases/conceitos-v3/`.
+- **Produção visual (como fazer):** peças com medida exata, **não geradas por IA**; detalhes automáticos por vizinhança; ver seção de pipeline em `design/bases-modulares.md` (a fazer).
+
 ## Notas de design — Recursos (em aberto, 24/09/2026)
 
 > Base: [referencias/recursos-marte-pesquisa.md](referencias/recursos-marte-pesquisa.md). Sessão de recursos ainda vai fechar a lista.
+
+- **Nomes (10/12/2026):** **Solo marciano** (regolito solto) e **Basalto** (rocha dura) são materiais **separados**. "Areia de sílica" → **Sílica**.
+- **Representação visual dos itens (10/12/2026):** sólidos aparecem como o próprio objeto (pedras, lingotes, peças); **gases dentro de um cilindro**; **líquidos dentro de um tanque** (formato parecido com o cilindro, mas com janela/visor maior para ver o conteúdo). Cada item tem 2 imagens: ícone do inventário (estilo do PAD, D20) e objeto 3D em cima da bancada da base. Imagens em `design/materiais/`.
 
 - **Gelo pode existir no jogo** mesmo não havendo gelo raso real em Jezero (licença de jogo, marcar como [JOGO]). Água também de argilas/sulfatos aquecidos e, estilo Perdido em Marte / Mars Direct, de hidrogênio trazido da Terra.
 - **Recursos onipresentes:** alguns recursos aparecem no mapa todo (como o ferro no Satisfactory). Na vida real o regolito tem 15–20% de óxidos de ferro em todo lugar.

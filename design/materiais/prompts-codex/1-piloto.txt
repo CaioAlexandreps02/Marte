@@ -1,0 +1,14 @@
+You are making concept art for a first-person Mars colony + light factory game (Unity, semi-realistic STYLIZED look like Subnautica / The Planet Crafter; palette: Mars ochre/rust/caramel; human tech white/light grey with cyan #40D9FF light accents). Use your image generation tool. For EACH material below generate TWO images and save them as PNG files in this directory with the exact filenames given:
+
+1) `<id>_inventario.png` — square 512x512 INVENTORY ICON, matching the attached reference `ref_inventario_pad.png` (the game's PAD tablet inventory): a single stylized, slightly low-poly 3D-rendered object centered, 3/4 view, soft top light, subtle cyan rim light, on a TRANSPARENT or very dark navy (#0E1A26) plain background, no text, no frame, readable at 64 px.
+2) `<id>_3d.png` — 1024x768 IN-GAME 3D VIEW: the same material as a physical sample/pile resting ON A TABLE (a white/grey lab workbench inside the Mars base module, cyan LED strip, a window showing the caramel Mars sky in the soft-focus background), semi-realistic stylized game render (like the attached `ref_estilo_base.png` style), realistic scale (hand-sized chunks or a small tray/container), no text, no people.
+
+Keep all images consistent with each other (same table, same camera angle and lighting for every `_3d`, same icon style for every `_inventario`).
+
+PILOT materials (do only these 4 now):
+- id `solo_marciano` — Solo marciano (Martian regolith): fine rusty-orange dust and small pebbles; in the 3D view: a small mound in a shallow metal sample tray.
+- id `oxido_de_ferro` — Óxido de ferro (hematite/magnetite ore): dark reddish-grey metallic-lustre rock chunks, with a few small grey spherules ("blueberries"); 3D: a few chunks on the table.
+- id `silica` — Sílica (opaline silica): pale white/milky translucent opal-like rock pieces with faint pastel sheen; 3D: pieces on the table.
+- id `gelo` — Gelo de água (cave water ice): clear-bluish ice chunks with trapped dust layers, slightly frosted; 3D: chunks in an insulated cryo tray with faint vapor.
+
+After generating, list the files you saved. Do not write any other files.

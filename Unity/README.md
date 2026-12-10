@@ -29,8 +29,12 @@ Outros menus: **Import Landmarks Only** (só os marcos, depois de mudar `marcos.
 | Espaço | pular |
 | **F** | liga/desliga **voo**: WASD na direção do olhar, Espaço sobe, Ctrl desce, Shift acelera (80 → 400 m/s) |
 | **M** | nomes dos marcos: próximos (3 km) → todos → esconder |
-| **Tab** | abre/fecha o **tablet** (D18); Esc também fecha. Inventário: clique num espaço e depois em outro para mover/trocar/juntar |
-| **F2** | teste: dá minério de ferro, regolito e lingotes (até existir a coleta) |
+| **Tab** | abre/fecha o **PAD** (tablet do antebraço, D18/D20) com zoom a partir do braço; **Esc** também fecha; **1–4** trocam de aba (Inventário · Traje · Mapa · Construção) |
+| PAD · Inventário | **arrastar** move/troca/junta · **clique direito** divide (metade vai para o 1º espaço vazio) · **arrastar para fora** da tela do PAD descarta no chão · **Ordenar** junta e ordena por categoria · passar o mouse mostra nome, total e "usado em" |
+| PAD · Traje | clicar em **Carga 1/2** encaixa um módulo de carga do inventário (+6 espaços) ou tira (só com a última fileira vazia) |
+| PAD · Mapa | **roda do mouse** = zoom no cursor · **arrastar** = mover · **clique** = escolher setor · **Varrer setor** = satélite (um por vez) |
+| PAD · Construção | categorias e cartões de `Data/buildings.json`; "Colocar planta" ainda só avisa (modo construção = Fatia 1, passo 7) |
+| **F2** | teste: dá minério de ferro, regolito, lingotes e 1 módulo de carga (até existir a coleta) |
 | Esc / clique | solta / prende o mouse |
 
 ## Arquitetura do mundo (`Assets/Scripts/World/`)
@@ -48,7 +52,7 @@ Outros menus: **Import Landmarks Only** (só os marcos, depois de mudar `marcos.
 | Script | O que faz |
 |---|---|
 | `SimulationHost` | Objeto **Simulation**: carrega `StreamingAssets/Data`, cria o mundo da simulação (`Marte.Simulation.World`) com o **jogador local** e roda o tick fixo de 20/s. Tudo muda por `Apply(Command)` (D5); evento `StateChanged` para a UI |
-| `TabletController` | Objeto **UI** (UI Toolkit: `Assets/UI/Tablet/Tablet.uxml` + `.uss`, `Assets/UI/MartePanelSettings.asset`): tablet em tela cheia com abas; a do **inventário** lê o jogador na simulação e manda `MoveSlot`. Enquanto aberto, trava o controle do jogador e esconde os nomes dos marcos |
+| `TabletController` (+ `.Inventory/.Suit/.Map/.Build.cs`, classe parcial) | Objeto **UI** (UI Toolkit: `Assets/UI/Tablet/Tablet.uxml` + `.uss`, `Assets/UI/MartePanelSettings.asset`): **PAD** (D20) com 4 abas; lê o jogador/mundo na simulação e manda comandos (`MoveSlot`, `SplitSlot`, `DropSlot`, `SortInventory`, `Equip/UnequipCargoModule`, `ScanSector`). O mapa lê os marcos e o limite do `JezeroWorldInfo` (`Resources/Terrain/JezeroWorldInfo`). Enquanto aberto, trava o controle do jogador e esconde os nomes dos marcos. Imagens em `Assets/UI/Tablet/Images/`, geradas por `ferramentas/ui/gerar_imagens_pad.py` |
 
 `Assets/Scripts/Player/FirstPersonController.cs` — controle em 1ª pessoa (Input System). Olhos a **1,75 m** do chão; o jogador nasce no pad de pouso olhando para a Mesa do Terraço (D16, `JezeroWorldInfo.startYaw`).
 `Assets/Shaders/MarsSky.shader` — céu em gradiente (paleta D12); a parte abaixo do horizonte tem a cor da névoa.

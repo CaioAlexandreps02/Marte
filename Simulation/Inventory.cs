@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace Marte.Simulation
 {
     /// <summary>Um espaço do inventário: um tipo de item (índice em GameData.Items) e a quantidade. Item -1 = vazio.</summary>
@@ -13,6 +15,11 @@ namespace Marte.Simulation
     {
         public int Id;
         public Slot[] Inventory = new Slot[0];
+        /// <summary>Encaixes de carga do traje (true = módulo encaixado). Cada módulo soma uma fileira no fim do inventário.</summary>
+        public bool[] CargoModules = new bool[0];
+        /// <summary>Última célula conhecida (SetPlayerCell, mandado pelo Unity). Usada para descartar itens no chão.</summary>
+        public bool HasCell;
+        public int X, Y;
     }
 
     /// <summary>Regras do inventário de espaços com pilhas (D18). Só a simulação chama; o Unity manda comandos.</summary>
@@ -84,5 +91,23 @@ namespace Marte.Simulation
             (a.Item, b.Item) = (b.Item, a.Item);
             (a.Count, b.Count) = (b.Count, a.Count);
         }
+
+        /// <summary>Junta as pilhas e reorganiza do começo: por categoria (ItemDef.Categories), depois pela ordem do item.</summary>
+        public static void Sort(Slot[] inv, GameData data)
+        {
+            var totals = new int[data.Items.Count];
+            foreach (var s in inv)
+            {
+                if (!s.Empty) totals[s.Item] += s.Count;
+                s.Item = -1; s.Count = 0;
+            }
+            var order = System.Linq.Enumerable.Range(0, totals.Length)
+                .Where(i => totals[i] > 0).OrderBy(i => data.Items[i].CategoryOrder).ThenBy(i => i);
+            foreach (int i in order) Add(inv, data, i, totals[i]);   // sempre cabe: juntar só libera espaço
+        }
+
+        /// <summary>Cabe pelo menos 1 de `item`?</summary>
+        public static bool HasRoom(Slot[] inv, GameData data, int item) =>
+            inv.Any(s => s.Empty || (s.Item == item && s.Count < data.Items[item].Stack));
     }
 }

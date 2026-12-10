@@ -19,9 +19,9 @@ e consegue salvar e carregar. Tudo com cubos (arte vem depois).
 | 1 | 📝 ~~Ferramentas do jogador~~ → **D18** (tablet, inventário, coleta a laser, satélite) e ~~fabricação~~ → **D19** (Fabricador com fila, base inicial dos robôs) | Define o que o jogador faz antes da fábrica | ✅ 26/09 |
 | 2 | 📝 **Mini-sessão: recursos e receitas da Fatia 1** — 2–3 recursos, 1–2 receitas, custos, a partir do [catálogo de materiais](design/catalogo-materiais.md) e da D17 (forno de redução, teor). Pode começar com os placeholders de `Data/` | Define os `Data/*.json` | ⬜ |
 | 3 | **Ponte Simulação ↔ Unity** com a **entidade do jogador e o inventário** na simulação (`SimulationHost`, tick 20/s, comandos; D5) | Base de tudo; a lógica testada já existe | ✅ 26/09 |
-| 4 | **Tablet** (Tab, tela cheia, aba Inventário) + HUD mínima | Ver o que tem e o que coletou | ✅ 26/09 (abas Mapa/Traje/Construção só com o título; F2 dá itens de teste) |
+| 4 | **Tablet** (Tab, tela cheia, aba Inventário) + HUD mínima | Ver o que tem e o que coletou | ✅ 26/09 · **PAD completo (D20) implementado 10/12** — 4 abas, zoom de abertura, arrastar/dividir/descartar/ordenar, módulos de carga; O₂/energia ainda de exemplo; Fabricador estático. **Testar no Unity (PC Xeon)** |
 | 5 | **Nós de recurso** perto da base (posição e teor em `Data/`) + **coletor a laser** (segurar para coletar) | Primeira ação de jogo "de verdade" | ⬜ |
-| 6 | **Satélite**: setores de ~2×2 km, varredura pelo tablet (aba Mapa), destaque dos depósitos no terreno | Explorar para achar recurso (D11) | ⬜ |
+| 6 | **Satélite**: setores de ~2×2 km, varredura pelo tablet (aba Mapa), destaque dos depósitos no terreno | Explorar para achar recurso (D11) | 🔶 10/12 — `ScanSector` na simulação (tempo em `Data/satellite.json`, base + vizinhos já varridos) e aba Mapa; faltam depósitos e o destaque no terreno |
 | 6b | **Base inicial** (D19) em cubos no pad: habitat (recarga), **Fabricador com fila automática**, painéis + bateria, caixa, robôs parados | Primeiras peças para construir | ⬜ |
 | 7 | 📝 **Mini-sessão: construção por planta, versão MVP** (D17) + **modo construção** (holograma, girar, colocar, remover; gasta itens) | Liga o inventário à fábrica | ⬜ |
 | 8 | **Máquinas e itens visíveis**: minerador → tubo de cápsulas → forno → depósito, com taxa e aviso de gargalo | "Fábricas que você vê e entende" | ⬜ |

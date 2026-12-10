@@ -1,8 +1,19 @@
 // PROVISÓRIO — placeholder até a sessão de design "Recursos de Marte" (D13).
 // Atenção: o save guarda itens pelo ÍNDICE nesta lista. Só adicione no fim.
 // name = nome mostrado no jogo; stack = tamanho da pilha num espaço do inventário (D18).
+// category = bruto|refinado|peca|amostra|equipamento (cor da faixa no inventário e ordem do "Ordenar", D20).
+// description = curiosidade real curta; usedIn = "Usado em" do cartão do inventário.
 [
-  { "id": "regolith",   "name": "Regolito",        "stack": 50 },
-  { "id": "iron_ore",   "name": "Minério de ferro", "stack": 50 },
-  { "id": "iron_ingot", "name": "Lingote de ferro", "stack": 50 }
+  { "id": "regolith",   "name": "Regolito",        "stack": 50, "category": "bruto",
+    "description": "Solo solto que cobre Marte; 15–20% são óxidos de ferro.",
+    "usedIn": "Tijolos e placas de revestimento" },
+  { "id": "iron_ore",   "name": "Minério de ferro", "stack": 50, "category": "bruto",
+    "description": "Óxidos de ferro (hematita) que dão a cor vermelha ao planeta.",
+    "usedIn": "Lingote de ferro (fundição)" },
+  { "id": "iron_ingot", "name": "Lingote de ferro", "stack": 50, "category": "refinado",
+    "description": "Ferro reduzido do óxido; base das peças estruturais.",
+    "usedIn": "Peças e construções" },
+  { "id": "cargo_module", "name": "Módulo de carga", "stack": 1, "category": "equipamento",
+    "description": "Compartimento extra do traje com compactador.",
+    "usedIn": "Encaixe de carga do traje (+6 espaços)" }
 ]

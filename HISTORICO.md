@@ -128,3 +128,18 @@
     precisa ir junto) e os dados para `StreamingAssets/Data`.
   - Unity: `SimulationHost` (tick 20/s, jogador local) e **tablet** em UI Toolkit (Tab; abas Inventário/Mapa/Traje/
     Construção; mover/juntar pilhas por clique; F2 = itens de teste). Testado em Play.
+
+## 10/12/2026 — PAD (D20): protótipo aprovado e implementação no Unity
+
+- **PAD desenhado com o Codex** (3 rodadas, prompts em `design/prototipos/pad/prompts-codex/`) e **aprovado pelo Caio → D20**:
+  aparelho no antebraço com zoom, abas Inventário · Traje · Mapa · Construção, inventário de 24 espaços que cresce +6 por
+  módulo de carga (2 encaixes), satélite por setores de 2×2 km.
+- **Simulação:** comandos novos `SplitSlot`, `DropSlot` (pilha no chão na célula do jogador), `SetPlayerCell` (o Unity
+  informa a célula; 1 célula = 1 m provisório), `EquipCargoModule`/`UnequipCargoModule`, `SortInventory`, `ScanSector`
+  (setores varridos e varredura em andamento no estado salvo). Dados: `player.json` (24 + 6×2), item `cargo_module`,
+  `category`/`description`/`usedIn` nos itens, `satellite.json`, `suit.json`, catálogo do PAD em `buildings.json`
+  (nomes, categorias, custos, máquinas futuras sem `type`). **22 testes passando.**
+- **Unity:** `Tablet.uxml/.uss` refeitos no visual aprovado; `TabletController` dividido em 5 arquivos (um por aba);
+  imagens geradas do protótipo por `ferramentas/ui/gerar_imagens_pad.py` (Chrome headless) em `Assets/UI/Tablet/Images/`.
+- **Não testado no Unity** (este PC não tem Unity): testar no PC Xeon com o checklist de
+  `design/ui-tablet-traje-inventario.md`.
