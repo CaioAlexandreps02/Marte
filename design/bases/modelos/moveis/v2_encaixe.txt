@@ -1,0 +1,6 @@
+[encaixe] armario_pessoal         0.0°  folga -145.3 a +3.9 mm  amostras 186/186 (vão 0)  pior -145.3 mm em Shell x=0.5 z=0.05  r_max 3.876  largura 1.24/2.61 m
+[encaixe] bancada_lab            67.5°  folga -156.0 a +49.0 mm  amostras 185/186 (vão 1)  pior -156.0 mm em Legs x=-0.5 z=0.05  r_max 3.876  largura 3.00/5.57 m
+[encaixe] terminal_parede        90.0°  folga -32.6 a +3.9 mm  amostras 186/186 (vão 0)  pior -32.6 mm em Shell x=0.4 z=1.91  r_max 3.876  largura 1.00/3.05 m
+[encaixe] beliche               157.5°  folga -155.8 a +46.9 mm  amostras 185/186 (vão 1)  pior -155.8 mm em Legs x=1.45 z=0.05  r_max 3.876  largura 3.10/5.00 m
+[encaixe] estacao_traje         225.0°  folga +0.3 a +4.0 mm  amostras 186/186 (vão 0)  pior +4.0 mm em Shell x=0.0 z=0.05  r_max 3.876  largura 1.36/2.43 m
+[encaixe] estante_hidroponia    315.0°  folga -156.0 a +49.7 mm  amostras 182/186 (vão 4)  pior -156.0 mm em Legs x=0.0 z=0.05  r_max 3.876  largura 1.56/2.61 m

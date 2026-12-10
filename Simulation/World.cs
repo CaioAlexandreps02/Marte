@@ -10,6 +10,8 @@ namespace Marte.Simulation
         public int X, Y;
         public string Item = "";
         public Grade Grade = Grade.Medium;
+        /// <summary>Setor do satélite que contém o nó (índice z * columns + x), ou -1 = sempre visível (ex.: Solo Marciano).</summary>
+        public int Sector = -1;
     }
 
     /// <summary>
@@ -42,20 +44,6 @@ namespace Marte.Simulation
         public int[] Items = new int[0];  // quantidade por índice de item
     }
 
-    /// <summary>Setor do mapa (coordenadas de setor, não de célula).</summary>
-    public sealed class Sector
-    {
-        public int X, Y;
-    }
-
-    /// <summary>Satélite de prospecção (D18), compartilhado pela colônia: setores já varridos e fila (índice 0 = varrendo).</summary>
-    public sealed class SatelliteState
-    {
-        public List<Sector> Scanned = new List<Sector>();
-        public List<Sector> Queue = new List<Sector>();
-        public int Progress;   // ticks do setor da frente da fila
-    }
-
     /// <summary>Tudo que é salvo. O mesmo formato serve pro sync de rede no co-op.</summary>
     public sealed class WorldState
     {
@@ -65,11 +53,20 @@ namespace Marte.Simulation
         public List<Building> Buildings = new List<Building>(); // sempre ordenada por Id (Ids só crescem)
         public List<ItemDrop> Drops = new List<ItemDrop>();     // idem
         public List<Player> Players = new List<Player>();       // idem
-        public SatelliteState Satellite = new SatelliteState();
+        // Satélite (D18): setores varridos (índice = z * columns + x, em ordem crescente) e a varredura em andamento.
+        public List<int> ScannedSectors = new List<int>();
+        public int ScanningSector = -1;
+        public int ScanProgress;  // ticks
+        public List<int> ScanQueue = new List<int>();   // setores esperando, na ordem em que foram pedidos
     }
 
-    public enum CommandKind { Place, Remove, Rotate, PickUpDrop, AddPlayer, MoveSlot, GiveItems, StartCollect, StopCollect,
-                              QueueScan, CancelScan, RevealSector, SetRecipe }
+    // Só adicionar no fim (o save/rede guarda o número).
+    public enum CommandKind
+    {
+        Place, Remove, Rotate, PickUpDrop, AddPlayer, MoveSlot, GiveItems,
+        SetPlayerCell, SplitSlot, DropSlot, EquipCargoModule, UnequipCargoModule, SortInventory, ScanSector,
+        StartCollect, StopCollect, CancelScan, SetRecipe,
+    }
 
     /// <summary>Comando = dado puro e serializável. Única forma de mudar o estado. No co-op vai pela rede.</summary>
     public sealed class Command
@@ -77,30 +74,37 @@ namespace Marte.Simulation
         public CommandKind Kind;
         public BuildingType Type;
         public int X, Y, Rotation, Id;
-        public int PlayerId, Item, Count, From, To;
+        public int PlayerId, Item, Count, From, To, Socket;
         public string? Recipe;
 
         public static Command Place(BuildingType type, int x, int y, int rotation) =>
             new Command { Kind = CommandKind.Place, Type = type, X = x, Y = y, Rotation = rotation };
         public static Command Remove(int id) => new Command { Kind = CommandKind.Remove, Id = id };
         public static Command Rotate(int id) => new Command { Kind = CommandKind.Rotate, Id = id };
-        /// <summary>Troca a receita do forno. O que estava dentro vai pro chão (como ao remover).</summary>
-        public static Command SetRecipe(int id, string recipe) => new Command { Kind = CommandKind.SetRecipe, Id = id, Recipe = recipe };
         public static Command PickUpDrop(int playerId, int dropId) => new Command { Kind = CommandKind.PickUpDrop, PlayerId = playerId, Id = dropId };
         /// <summary>Entra um jogador (inventário vazio com os espaços de Data/player.json). EntityId = id do jogador.</summary>
         public static Command AddPlayer() => new Command { Kind = CommandKind.AddPlayer };
         public static Command MoveSlot(int playerId, int from, int to) => new Command { Kind = CommandKind.MoveSlot, PlayerId = playerId, From = from, To = to };
         /// <summary>Teste/depuração: põe itens no inventário (o que não couber é perdido). Items do resultado = quanto entrou.</summary>
         public static Command GiveItems(int playerId, int item, int count) => new Command { Kind = CommandKind.GiveItems, PlayerId = playerId, Item = item, Count = count };
+        /// <summary>Unity informa a célula onde o jogador está (a simulação ainda não move o jogador). Só muda quando a célula muda.</summary>
+        public static Command SetPlayerCell(int playerId, int x, int y) => new Command { Kind = CommandKind.SetPlayerCell, PlayerId = playerId, X = x, Y = y };
+        /// <summary>Metade da pilha de `from` (arredondada pra baixo) vai para `to`, que precisa estar vazio.</summary>
+        public static Command SplitSlot(int playerId, int from, int to) => new Command { Kind = CommandKind.SplitSlot, PlayerId = playerId, From = from, To = to };
+        /// <summary>A pilha do espaço vai pro chão na célula do jogador (ItemDrop, merge se já houver). EntityId = id da pilha.</summary>
+        public static Command DropSlot(int playerId, int slot) => new Command { Kind = CommandKind.DropSlot, PlayerId = playerId, From = slot };
+        public static Command EquipCargoModule(int playerId, int socket) => new Command { Kind = CommandKind.EquipCargoModule, PlayerId = playerId, Socket = socket };
+        public static Command UnequipCargoModule(int playerId, int socket) => new Command { Kind = CommandKind.UnequipCargoModule, PlayerId = playerId, Socket = socket };
+        public static Command SortInventory(int playerId) => new Command { Kind = CommandKind.SortInventory, PlayerId = playerId };
+        /// <summary>Satélite varre o setor (x, z) em Data/satellite.json → scanTicks. Um setor por vez; se ocupado, entra na fila.</summary>
+        public static Command ScanSector(int sectorX, int sectorZ) => new Command { Kind = CommandKind.ScanSector, X = sectorX, Y = sectorZ };
+        /// <summary>Tira o setor da fila ou para a varredura dele (o progresso se perde).</summary>
+        public static Command CancelScan(int sectorX, int sectorZ) => new Command { Kind = CommandKind.CancelScan, X = sectorX, Y = sectorZ };
         /// <summary>Começa a coletar à mão (laser, D18) o nó na célula (x, y); segue a cada tick até StopCollect ou inventário cheio.</summary>
         public static Command StartCollect(int playerId, int x, int y) => new Command { Kind = CommandKind.StartCollect, PlayerId = playerId, X = x, Y = y };
         public static Command StopCollect(int playerId) => new Command { Kind = CommandKind.StopCollect, PlayerId = playerId };
-        /// <summary>Põe o setor (x, y) na fila do satélite (D18). Coordenadas de setor: ver World.SectorOf.</summary>
-        public static Command QueueScan(int sectorX, int sectorY) => new Command { Kind = CommandKind.QueueScan, X = sectorX, Y = sectorY };
-        /// <summary>Tira o setor da fila; se era o que estava sendo varrido, o progresso se perde.</summary>
-        public static Command CancelScan(int sectorX, int sectorY) => new Command { Kind = CommandKind.CancelScan, X = sectorX, Y = sectorY };
-        /// <summary>Marca o setor como varrido na hora (setor da base no início do jogo; depuração).</summary>
-        public static Command RevealSector(int sectorX, int sectorY) => new Command { Kind = CommandKind.RevealSector, X = sectorX, Y = sectorY };
+        /// <summary>Troca a receita do forno. O que estava dentro vai pro chão (como ao remover).</summary>
+        public static Command SetRecipe(int id, string recipe) => new Command { Kind = CommandKind.SetRecipe, Id = id, Recipe = recipe };
     }
 
     public readonly struct CommandResult
@@ -123,9 +127,17 @@ namespace Marte.Simulation
         readonly WorldState s;
         readonly Dictionary<int, Building> byId = new Dictionary<int, Building>();
         readonly Dictionary<(int, int), Building> grid = new Dictionary<(int, int), Building>();
-        readonly HashSet<(int, int)> scanned = new HashSet<(int, int)>();
 
-        public World(GameData data, IEnumerable<ResourceNode> nodes) : this(data, new WorldState { Nodes = nodes.ToList() }) { }
+        public World(GameData data, IEnumerable<ResourceNode> nodes) : this(data, new WorldState { Nodes = nodes.ToList() })
+        {
+            var sat = data.Satellite;
+            for (int dz = -sat.InitialRadius; dz <= sat.InitialRadius; dz++)
+                for (int dx = -sat.InitialRadius; dx <= sat.InitialRadius; dx++)
+                {
+                    int x = sat.BaseSector[0] + dx, z = sat.BaseSector[1] + dz;
+                    if (x >= 0 && x < sat.Columns && z >= 0 && z < sat.Rows) MarkScanned(z * sat.Columns + x);
+                }
+        }
 
         World(GameData data, WorldState state)
         {
@@ -136,7 +148,6 @@ namespace Marte.Simulation
                 byId.Add(b.Id, b); grid.Add((b.X, b.Y), b);
                 if (b.Type == BuildingType.Smelter && b.Recipe == null) b.Recipe = data.Buildings[b.Type].Recipes[0];   // saves antigos
             }
-            foreach (var sec in s.Satellite.Scanned) scanned.Add((sec.X, sec.Y));
         }
 
         public GameData Data { get; }
@@ -146,23 +157,30 @@ namespace Marte.Simulation
         public IReadOnlyList<ItemDrop> Drops => s.Drops;
         // ponytail: busca linear nas pilhas; indexar por célula quando houver muitas
         public ItemDrop? DropAt(int x, int y) => s.Drops.FirstOrDefault(d => d.X == x && d.Y == y);
-        // ponytail: busca linear nos nós; indexar por célula quando houver milhares
-        public ResourceNode? NodeAt(int x, int y) => s.Nodes.FirstOrDefault(n => n.X == x && n.Y == y);
-        public int HandTicks(ResourceNode node) => Data.Collection.HandTicksPerItem[node.Grade];
         public IReadOnlyList<Player> Players => s.Players;
         public Player? GetPlayer(int id) => s.Players.FirstOrDefault(p => p.Id == id);
         public Building? Get(int id) => byId.TryGetValue(id, out var b) ? b : null;
         public Building? At(int x, int y) => grid.TryGetValue((x, y), out var b) ? b : null;
+        // ponytail: busca linear nos nós; indexar por célula quando houver milhares
+        public ResourceNode? NodeAt(int x, int y) => s.Nodes.FirstOrDefault(n => n.X == x && n.Y == y);
+        public int HandTicks(ResourceNode node) => Data.Collection.HandTicksPerItem[node.Grade];
+        /// <summary>O nó aparece no mapa (e destacado no terreno): sempre visível ou setor já varrido pelo satélite.</summary>
+        public bool IsDiscovered(ResourceNode node) =>
+            node.Sector < 0 || s.ScannedSectors.BinarySearch(node.Sector) >= 0;
 
-        /// <summary>Setor que contém a célula (divisão arredondando pra baixo, vale para células negativas).</summary>
-        public (int X, int Y) SectorOf(int cellX, int cellY) =>
-            (FloorDiv(cellX, Data.Satellite.SectorCells), FloorDiv(cellY, Data.Satellite.SectorCells));
-        public bool IsScanned(int sectorX, int sectorY) => scanned.Contains((sectorX, sectorY));
-        /// <summary>O nó aparece no mapa (e destacado no terreno) depois que o satélite varreu o setor dele.</summary>
-        public bool IsDiscovered(ResourceNode node) { var (x, y) = SectorOf(node.X, node.Y); return IsScanned(x, y); }
-        public SatelliteState Satellite => s.Satellite;
+        public bool IsSectorScanned(int x, int z) => s.ScannedSectors.BinarySearch(z * Data.Satellite.Columns + x) >= 0;
+        public int ScannedSectorCount => s.ScannedSectors.Count;
+        /// <summary>Setor sendo varrido (índice z * columns + x) ou -1.</summary>
+        public int ScanningSector => s.ScanningSector;
+        public int ScanProgress => s.ScanProgress;
+        /// <summary>Setores esperando na fila do satélite (índices z * columns + x), na ordem.</summary>
+        public IReadOnlyList<int> ScanQueue => s.ScanQueue;
 
-        static int FloorDiv(int a, int b) => a >= 0 ? a / b : (a - b + 1) / b;
+        void MarkScanned(int index)
+        {
+            int i = s.ScannedSectors.BinarySearch(index);
+            if (i < 0) s.ScannedSectors.Insert(~i, index);
+        }
 
         public string Save() => JsonSerializer.Serialize(s, GameData.JsonOptions);
 
@@ -174,15 +192,15 @@ namespace Marte.Simulation
             if (c.Kind == CommandKind.Place) return Place(c);
             if (c.Kind == CommandKind.AddPlayer)
             {
-                var p = new Player { Id = s.NextId++, Inventory = Inventory.Create(Data.Player.InventorySlots) };
+                var p = new Player
+                {
+                    Id = s.NextId++, Inventory = Inventory.Create(Data.Player.InventorySlots), CargoModules = new bool[Data.Player.CargoModuleSockets],
+                };
                 s.Players.Add(p);
                 return CommandResult.Success(p.Id);
             }
-            if (c.Kind == CommandKind.QueueScan || c.Kind == CommandKind.CancelScan || c.Kind == CommandKind.RevealSector)
-                return ApplySatellite(c);
-            if (c.Kind == CommandKind.PickUpDrop || c.Kind == CommandKind.MoveSlot || c.Kind == CommandKind.GiveItems
-                || c.Kind == CommandKind.StartCollect || c.Kind == CommandKind.StopCollect)
-                return ApplyPlayer(c);
+            if (c.Kind == CommandKind.ScanSector || c.Kind == CommandKind.CancelScan) return Scan(c);
+            if (c.Kind != CommandKind.Remove && c.Kind != CommandKind.Rotate && c.Kind != CommandKind.SetRecipe) return ApplyPlayer(c);
             var b = Get(c.Id);
             if (b == null) return CommandResult.Fail("unknown_entity");
             if (c.Kind == CommandKind.SetRecipe)
@@ -209,52 +227,18 @@ namespace Marte.Simulation
             return CommandResult.Fail("unknown_command");
         }
 
-        CommandResult ApplySatellite(Command c)
-        {
-            var sat = s.Satellite;
-            int queued = sat.Queue.FindIndex(q => q.X == c.X && q.Y == c.Y);
-            switch (c.Kind)
-            {
-                case CommandKind.QueueScan:
-                    if (IsScanned(c.X, c.Y)) return CommandResult.Fail("already_scanned");
-                    if (queued >= 0) return CommandResult.Fail("already_queued");
-                    if (sat.Queue.Count >= Data.Satellite.MaxQueue) return CommandResult.Fail("queue_full");
-                    sat.Queue.Add(new Sector { X = c.X, Y = c.Y });
-                    return CommandResult.Success(0);
-
-                case CommandKind.CancelScan:
-                    if (queued < 0) return CommandResult.Fail("not_queued");
-                    RemoveFromQueue(queued);
-                    return CommandResult.Success(0);
-
-                default: // RevealSector
-                    if (queued >= 0) RemoveFromQueue(queued);
-                    MarkScanned(c.X, c.Y);
-                    return CommandResult.Success(0);
-            }
-        }
-
-        void RemoveFromQueue(int index)
-        {
-            s.Satellite.Queue.RemoveAt(index);
-            if (index == 0) s.Satellite.Progress = 0;
-        }
-
-        void MarkScanned(int x, int y)
-        {
-            if (scanned.Add((x, y))) s.Satellite.Scanned.Add(new Sector { X = x, Y = y });
-        }
-
         CommandResult ApplyPlayer(Command c)
         {
             var p = GetPlayer(c.PlayerId);
             if (p == null) return CommandResult.Fail("unknown_player");
+            var inv = p.Inventory;
+            bool Valid(int slot) => slot >= 0 && slot < inv.Length;
             switch (c.Kind)
             {
                 case CommandKind.StartCollect:
                     var node = NodeAt(c.X, c.Y);
                     if (node == null) return CommandResult.Fail("no_resource_node");
-                    if (!Inventory.CanAdd(p.Inventory, Data, Data.ItemIndex(node.Item))) return CommandResult.Fail("inventory_full");
+                    if (!Inventory.HasRoom(inv, Data, Data.ItemIndex(node.Item))) return CommandResult.Fail("inventory_full");
                     if (!p.Collecting || p.CollectX != c.X || p.CollectY != c.Y) p.CollectProgress = 0;
                     p.Collecting = true; p.CollectX = c.X; p.CollectY = c.Y;
                     return CommandResult.Success(p.Id);
@@ -264,8 +248,54 @@ namespace Marte.Simulation
                     return CommandResult.Success(p.Id);
 
                 case CommandKind.MoveSlot:
-                    if (c.From < 0 || c.From >= p.Inventory.Length || c.To < 0 || c.To >= p.Inventory.Length) return CommandResult.Fail("invalid_slot");
-                    Inventory.Move(p.Inventory, Data, c.From, c.To);
+                    if (!Valid(c.From) || !Valid(c.To)) return CommandResult.Fail("invalid_slot");
+                    Inventory.Move(inv, Data, c.From, c.To);
+                    return CommandResult.Success(p.Id);
+
+                case CommandKind.SplitSlot:
+                    if (!Valid(c.From) || !Valid(c.To) || c.From == c.To) return CommandResult.Fail("invalid_slot");
+                    if (inv[c.From].Count < 2) return CommandResult.Fail("nothing_to_split");
+                    if (!inv[c.To].Empty) return CommandResult.Fail("slot_not_empty");
+                    int half = inv[c.From].Count / 2;
+                    inv[c.To].Item = inv[c.From].Item; inv[c.To].Count = half;
+                    inv[c.From].Count -= half;
+                    return CommandResult.Success(p.Id);
+
+                case CommandKind.DropSlot:
+                    if (!Valid(c.From)) return CommandResult.Fail("invalid_slot");
+                    if (inv[c.From].Empty) return CommandResult.Fail("slot_empty");
+                    if (!p.HasCell) return CommandResult.Fail("player_position_unknown");
+                    var dropped = new int[Data.Items.Count];
+                    dropped[inv[c.From].Item] = inv[c.From].Count;
+                    inv[c.From].Item = -1; inv[c.From].Count = 0;
+                    return CommandResult.Success(AddDrop(p.X, p.Y, dropped), dropped);
+
+                case CommandKind.SetPlayerCell:
+                    p.HasCell = true; p.X = c.X; p.Y = c.Y;
+                    return CommandResult.Success(p.Id);
+
+                case CommandKind.SortInventory:
+                    Inventory.Sort(inv, Data);
+                    return CommandResult.Success(p.Id);
+
+                case CommandKind.EquipCargoModule:
+                    if (c.Socket < 0 || c.Socket >= p.CargoModules.Length) return CommandResult.Fail("invalid_socket");
+                    if (p.CargoModules[c.Socket]) return CommandResult.Fail("socket_occupied");
+                    if (Inventory.Remove(inv, Data.CargoModuleItem, 1) == 0) return CommandResult.Fail("no_cargo_module");
+                    p.CargoModules[c.Socket] = true;
+                    p.Inventory = inv.Concat(Inventory.Create(Data.Player.CargoModuleSlots)).ToArray();
+                    return CommandResult.Success(p.Id);
+
+                case CommandKind.UnequipCargoModule:
+                    // A fileira que sai é sempre a última (a grade só cresce e encolhe pelo fim).
+                    if (c.Socket < 0 || c.Socket >= p.CargoModules.Length) return CommandResult.Fail("invalid_socket");
+                    if (!p.CargoModules[c.Socket]) return CommandResult.Fail("socket_empty");
+                    var kept = inv.Take(inv.Length - Data.Player.CargoModuleSlots).ToArray();
+                    if (inv.Skip(kept.Length).Any(x => !x.Empty)) return CommandResult.Fail("extra_slots_not_empty");
+                    if (!Inventory.HasRoom(kept, Data, Data.CargoModuleItem)) return CommandResult.Fail("inventory_full");
+                    p.CargoModules[c.Socket] = false;
+                    p.Inventory = kept;
+                    Inventory.Add(kept, Data, Data.CargoModuleItem, 1);
                     return CommandResult.Success(p.Id);
 
                 case CommandKind.GiveItems:
@@ -274,7 +304,7 @@ namespace Marte.Simulation
                     given[c.Item] = c.Count - Inventory.Add(p.Inventory, Data, c.Item, c.Count);
                     return CommandResult.Success(p.Id, given);
 
-                default: // PickUpDrop: o que cabe vai para o inventário; o resto continua no chão
+                case CommandKind.PickUpDrop: // o que cabe vai para o inventário; o resto continua no chão
                     var d = s.Drops.FirstOrDefault(x => x.Id == c.Id);
                     if (d == null) return CommandResult.Fail("unknown_entity");
                     var picked = new int[Data.Items.Count];
@@ -287,7 +317,46 @@ namespace Marte.Simulation
                     }
                     if (d.Items.Sum() == 0) s.Drops.Remove(d);
                     return CommandResult.Success(d.Id, picked);
+
+                default:
+                    return CommandResult.Fail("unknown_command");
             }
+        }
+
+        CommandResult Scan(Command c)
+        {
+            var sat = Data.Satellite;
+            if (c.X < 0 || c.X >= sat.Columns || c.Y < 0 || c.Y >= sat.Rows) return CommandResult.Fail("invalid_sector");
+            int index = c.Y * sat.Columns + c.X;
+            int queued = s.ScanQueue.IndexOf(index);
+            if (c.Kind == CommandKind.CancelScan)
+            {
+                if (queued >= 0) { s.ScanQueue.RemoveAt(queued); return CommandResult.Success(index); }
+                if (s.ScanningSector != index) return CommandResult.Fail("not_queued");
+                StartNextScan();
+                return CommandResult.Success(index);
+            }
+            if (IsSectorScanned(c.X, c.Y)) return CommandResult.Fail("already_scanned");
+            if (s.ScanningSector == index || queued >= 0) return CommandResult.Fail("already_queued");
+            if (s.ScanningSector >= 0)
+            {
+                if (s.ScanQueue.Count >= sat.MaxQueue) return CommandResult.Fail("scan_busy");
+                s.ScanQueue.Add(index);
+                return CommandResult.Success(index);
+            }
+            s.ScanningSector = index;
+            s.ScanProgress = 0;
+            return CommandResult.Success(s.ScanningSector);
+        }
+
+        /// <summary>Passa para o próximo setor da fila (ou fica livre).</summary>
+        void StartNextScan()
+        {
+            s.ScanProgress = 0;
+            s.ScanningSector = -1;
+            if (s.ScanQueue.Count == 0) return;
+            s.ScanningSector = s.ScanQueue[0];
+            s.ScanQueue.RemoveAt(0);
         }
 
         CommandResult Place(Command c)
@@ -326,11 +395,16 @@ namespace Marte.Simulation
                 items[Data.ItemIndex(r.Input)] += b.Input;
                 items[Data.ItemIndex(r.Output)] += b.Output;
             }
-            if (items.Sum() == 0) return;
+            if (items.Sum() > 0) AddDrop(b.X, b.Y, items);
+        }
 
-            var d = DropAt(b.X, b.Y);
-            if (d == null) s.Drops.Add(new ItemDrop { Id = s.NextId++, X = b.X, Y = b.Y, Items = items });
+        /// <summary>Põe itens no chão na célula (merge se já houver pilha). Devolve o id da pilha.</summary>
+        int AddDrop(int x, int y, int[] items)
+        {
+            var d = DropAt(x, y);
+            if (d == null) s.Drops.Add(d = new ItemDrop { Id = s.NextId++, X = x, Y = y, Items = (int[])items.Clone() });
             else for (int i = 0; i < items.Length; i++) d.Items[i] += items[i];
+            return d.Id;
         }
 
         /// <summary>Avança 1 tick (1/20 s). Ordem fixa por Id → determinístico.</summary>
@@ -338,19 +412,12 @@ namespace Marte.Simulation
         {
             foreach (var b in s.Buildings) Step(b, Data.Buildings[b.Type]);
             foreach (var p in s.Players) StepCollect(p);
-            StepSatellite();
+            if (s.ScanningSector >= 0 && ++s.ScanProgress >= Data.Satellite.ScanTicks)
+            {
+                MarkScanned(s.ScanningSector);
+                StartNextScan();
+            }
             s.Tick++;
-        }
-
-        /// <summary>Varre o setor da frente da fila; ao terminar, passa pro próximo.</summary>
-        void StepSatellite()
-        {
-            var sat = s.Satellite;
-            if (sat.Queue.Count == 0) return;
-            if (++sat.Progress < Data.Satellite.ScanTicks) return;
-            var done = sat.Queue[0];
-            RemoveFromQueue(0);
-            MarkScanned(done.X, done.Y);
         }
 
         /// <summary>Coleta à mão: 1 item a cada HandTicks do teor; para sozinha se o nó sumir ou o inventário encher.</summary>
@@ -363,7 +430,7 @@ namespace Marte.Simulation
             p.CollectProgress = 0;
             int item = Data.ItemIndex(node.Item);
             Inventory.Add(p.Inventory, Data, item, 1);
-            if (!Inventory.CanAdd(p.Inventory, Data, item)) p.Collecting = false;
+            if (!Inventory.HasRoom(p.Inventory, Data, item)) p.Collecting = false;
         }
 
         void Step(Building b, BuildingDef def)

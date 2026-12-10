@@ -1,0 +1,29 @@
+Continue the material concept art for the Mars colony game. The owner APPROVED the style of the attached references: `solo_marciano_inventario.png` and `oxido_de_ferro_inventario.png` (inventory icons) and `solo_marciano_3d.png` and `oxido_de_ferro_3d.png` (3D view on the base lab workbench). Match them EXACTLY: icons = 512x512 PNG with transparent background, single stylized slightly low-poly 3D-rendered object, 3/4 view, soft top light, subtle cyan rim light, readable at 64 px, no text; 3D views = 1024x768 PNG, SAME white/grey workbench, same cyan LED strip, same window with caramel Mars landscape, same camera angle and lighting as the references, semi-realistic stylized render, no text, no people.
+
+Representation rule (owner decision): solids appear as the object itself (rocks, chunks, pellets, parts); GASES are shown inside a gas CYLINDER (white/light-grey metal pressure cylinder with a colored band near the top and a small valve/gauge; same cylinder model for every gas, only the band color changes; no text); LIQUIDS would go in a tank with a large viewing window (none in this batch); Earth-supplied items appear as the object or its sealed space-grade packaging.
+
+IMPORTANT: a previous run was interrupted. Some files already exist and were approved — DO NOT regenerate or overwrite existing files. Generate ONLY these missing files: pedra_branca_inventario.png, pedra_branca_3d.png, olivina_inventario.png, olivina_3d.png, serpentina_3d.png, carbonato_inventario.png, apatita_inventario.png, apatita_3d.png, areia_pesada_inventario.png, areia_pesada_3d.png, fluorita_inventario.png, fluorita_3d.png, ferro_niquel_inventario.png, ferro_niquel_3d.png, amostras_inventario.png, amostras_3d.png, co2_inventario.png, co2_3d.png, nitrogenio_inventario.png, nitrogenio_3d.png, hidrogenio_inventario.png, hidrogenio_3d.png, eletronicos_inventario.png, catalisador_inventario.png, catalisador_3d.png, sementes_inventario.png, sementes_3d.png, combustivel_nuclear_inventario.png, combustivel_nuclear_3d.png, polimeros_inventario.png, polimeros_3d.png.
+
+Use your image generation tool. For each item save `<id>_inventario.png` and `<id>_3d.png` in this directory. Items:
+1. `gelo` — Gelo de água (REDO: owner disliked the previous one): clearly ICE, not rock — translucent glassy blue-cyan blocks with sharp fractured faces and internal bubbles, only faint thin dust layers, cold glow; must be easy to tell apart from white Sílica at small size. 3D: ice blocks in the insulated cryo tray, faint cold vapor.
+2. `basalto` — Basalto: dark charcoal-grey dense volcanic rock chunks, fine vesicles.
+3. `gipsita` — Gipsita (gypsum/sulfates): pearly white-to-cream fibrous/bladed crystals and veins in pale rock (selenite-like).
+4. `pedra_branca` — Pedra branca (kaolinite): bright chalky white, matte, soft-looking blocky clay rock (distinct from glossy Sílica and from gypsum crystals).
+5. `olivina` — Olivina: olive-green glassy granular crystals in dark basalt matrix.
+6. `serpentina` — Serpentina: mottled dark-to-light green rock with waxy sheen and snake-skin patterns.
+7. `carbonato` — Carbonato (Mg/Fe carbonate): tan-buff and light-brown layered rock, slightly crumbly.
+8. `apatita` — Apatita: hexagonal prismatic crystals, pale blue-green to yellowish, in grey rock.
+9. `areia_pesada` — Areia pesada (ilmenite + chromite + magnetite heavy sand): black glittering heavy sand; 3D: small mound in the same metal sample tray as solo_marciano.
+10. `fluorita` — Fluorita: cubic/octahedral translucent purple-to-green banded crystals (rare, vivid).
+11. `ferro_niquel` — Ferro-níquel meteorítico: iron-nickel meteorite fragment, dark rusty exterior with regmaglypt thumbprints, one cut polished face showing metallic Widmanstätten pattern.
+12. `amostras` — Amostras científicas: a sealed titanium sample tube/vial set (like Perseverance sample tubes) with small rock cores visible through a small window; icon: one or two tubes.
+13. `co2` — CO₂ (from Martian air): gas cylinder, band color ochre/amber.
+14. `nitrogenio` — Nitrogênio (N₂ + argon): gas cylinder, band color blue.
+15. `hidrogenio` — Hidrogênio (from Earth): gas cylinder, band color red, plus a small Earth-shipment crate tag shape (no text).
+16. `eletronicos` — Eletrônicos (from Earth): compact rugged electronics module/circuit board in an anti-static sealed pouch.
+17. `catalisador` — Catalisador (from Earth): small ceramic honeycomb catalyst blocks and metallic pellets in a sealed canister.
+18. `sementes` — Sementes e microrganismos (from Earth): rack of sealed seed vials and a small petri/culture cartridge, slight green tint.
+19. `combustivel_nuclear` — Combustível nuclear (from Earth): small heavy shielded fuel cask (cylindrical, ribbed, radiation trefoil-like symbol shape without text), yellow-black accent stripe.
+20. `polimeros` — Polímeros técnicos (from Earth): rolls of translucent polymer film and a sealed bag of plastic pellets.
+
+Keep the whole set consistent with the references. After finishing, list all files saved. Do not write any other files.

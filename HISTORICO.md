@@ -164,3 +164,42 @@
 - **Recursos e receitas v0** (`design/recursos-e-receitas-v0.md`): itens placa/viga/kit eletrônico, forno com receita
   escolhida (`SetRecipe`: ferro ou concreto), extrator com velocidade por teor, coleta à mão mais lenta, tubo 60/min,
   custos das construções em `buildings.json`, `fabricator.json` e `start.json`, tudo validado; 35 testes.
+
+## 10/12/2026 — PAD (D20): protótipo aprovado e implementação no Unity
+
+- **PAD desenhado com o Codex** (3 rodadas, prompts em `design/prototipos/pad/prompts-codex/`) e **aprovado pelo Caio → D20**:
+  aparelho no antebraço com zoom, abas Inventário · Traje · Mapa · Construção, inventário de 24 espaços que cresce +6 por
+  módulo de carga (2 encaixes), satélite por setores de 2×2 km.
+- **Simulação:** comandos novos `SplitSlot`, `DropSlot` (pilha no chão na célula do jogador), `SetPlayerCell` (o Unity
+  informa a célula; 1 célula = 1 m provisório), `EquipCargoModule`/`UnequipCargoModule`, `SortInventory`, `ScanSector`
+  (setores varridos e varredura em andamento no estado salvo). Dados: `player.json` (24 + 6×2), item `cargo_module`,
+  `category`/`description`/`usedIn` nos itens, `satellite.json`, `suit.json`, catálogo do PAD em `buildings.json`
+  (nomes, categorias, custos, máquinas futuras sem `type`). **22 testes passando.**
+- **Unity:** `Tablet.uxml/.uss` refeitos no visual aprovado; `TabletController` dividido em 5 arquivos (um por aba);
+  imagens geradas do protótipo por `ferramentas/ui/gerar_imagens_pad.py` (Chrome headless) em `Assets/UI/Tablet/Images/`.
+- **Não testado no Unity** (este PC não tem Unity): testar no PC Xeon com o checklist de
+  `design/ui-tablet-traje-inventario.md`.
+
+### Design visual e modelagem (tarde/noite de 10/12/2026)
+- **Materiais:** 23 matérias-primas com ícone de inventário + 3D na bancada (Codex) em `design/materiais/`. Gases em cilindro, líquidos em tanque com visor; Solo marciano e Basalto separados.
+- **D21 — Bases modulares:** encaixe estilo Subnautica; visual v3 = **módulos redondos opacos** (não chamar de "domos" — domos são as estruturas grandes futuras) + **corredores-tubo** com hubs; acabamento industrial amarelo-laranja das referências A-07 do Caio; interior em fatias, mezanino, pré-montados, plantação; corredores com peças fixas, rampa, anteparas.
+- **D22 — Máquinas:** fundações 4×4 (pernas auto-niveladoras no chão), tubo de transporte fino ~0,8 m de metal com janelas e itens flutuando (maglev), portas azul=entrada/laranja=saída, energia por fundações + postes.
+- **D23 — Veículos:** robôs auxiliares, rover aberto (vem no kit), minerador autônomo (ref. MR-01), rover pressurizado com suitport e acoplamento na base, caminhão, trator, poste de recarga; física arcade com 0,38 g.
+- **Blender 5.3.1 instalado** neste PC; regras no CLAUDE.md: render na GPU (OptiX, GTX 1660), FBX para o Unity só na versão final.
+- **Fila de modelagem concluída (itens 1–5):** módulo pequeno (v5), corredores (v4, 8/8 encaixes), móveis (v4, encaixe em fatias com folga de 0,3–4 mm), máquinas (v4, 56 encaixes), veículos (v5, acoplamento exato). FBX em `Unity/Assets/Art/{Base,Fabrica,Veiculos}/`, scripts em `ferramentas/blender/`, renders em `design/*/modelos/` (JPG no repo).
+- **Pendente:** decisões dos móveis (porta sem corredor vira parede; móveis retos na frente com encaixe curvo escondido); ajustes do módulo (pernas/anéis entrando na sala); texturas (item 6); importar os FBX no Unity (PC Xeon: marcar Bake Axis Conversion).
+
+## 10/12/2026 — Junção do PC Xeon (trabalho de 26–27/09) com o GitHub (PAD, D20–D23)
+
+- Os dois PCs tinham trabalhado separados a partir do mesmo commit. **Nada foi descartado**: o trabalho do Xeon ficou
+  salvo na branch `xeon-27-09` e foi juntado ao `main`.
+- **Escolhas da junção:** PAD (D20) é o tablet oficial — o tablet antigo do Xeon (`TabletMap`, `MapaRelevo.png`) saiu
+  do projeto (continua no histórico do Git); dele vieram para o PAD a **fila do satélite** (`CancelScan`, "um setor por
+  vez + fila"), os **depósitos** no mapa (ferro depois da varredura, solo marciano sempre) e o **destino** (botão
+  direito → `Waypoint` na HUD). Satélite com os setores em km de referência do PAD. Inventário de 24 espaços (D20).
+  "Regolito" → **Solo marciano** (`martian_soil`) também no catálogo do PAD. Custos das 4 máquinas da simulação = base
+  v0; catálogo (máquinas futuras) mantido. Forno com duas receitas (lingote, concreto); a Sinterizadora segue no
+  catálogo — decidir depois se o concreto sai dela ou do forno.
+- **D20 do Xeon (barra de ferramentas + projetor) renumerada para D24.**
+- Células da simulação = 4 m (`SimGrid`) também para descartar itens no chão (`SyncPlayerCell`).
+- Testes unidos: **38 passando**.

@@ -1,2 +1,5 @@
-// PROVISÓRIO — jogador (D18). inventorySlots = espaços do inventário do traje no começo (cresce com módulos depois).
-{ "inventorySlots": 12 }
+// PROVISÓRIO — jogador (D18, D20).
+// inventorySlots = espaços do traje no começo; cada módulo de carga encaixado soma cargoModuleSlots espaços
+// (a mesma grade cresce: 24 → 30 → 36); cargoModuleSockets = encaixes de carga no traje;
+// cargoModuleItem = item que é o módulo.
+{ "inventorySlots": 24, "cargoModuleSlots": 6, "cargoModuleSockets": 2, "cargoModuleItem": "cargo_module" }

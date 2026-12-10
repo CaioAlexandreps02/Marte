@@ -14,10 +14,20 @@ namespace Marte.Simulation
 
     public sealed class ItemDef
     {
-        public ItemDef(string id, string? name, int stack) { Id = id; Name = name ?? id; Stack = stack; }
+        /// <summary>Categorias na ordem do "Ordenar" do inventário (D20).</summary>
+        public static readonly string[] Categories = { "bruto", "refinado", "peca", "amostra", "equipamento" };
+
+        public ItemDef(string id, string? name, int stack, string? category = null, string? description = null, string? usedIn = null)
+        {
+            Id = id; Name = name ?? id; Stack = stack; Category = category ?? ""; Description = description ?? ""; UsedIn = usedIn ?? "";
+        }
         public string Id { get; }
         public string Name { get; }   // nome mostrado no jogo
         public int Stack { get; }     // tamanho da pilha num espaço do inventário
+        public string Category { get; }
+        public string Description { get; }
+        public string UsedIn { get; }
+        public int CategoryOrder => Array.IndexOf(Categories, Category);
     }
 
     /// <summary>Coleta à mão com o laser (D18).</summary>
@@ -41,22 +51,59 @@ namespace Marte.Simulation
         public double ZKm { get; }
     }
 
-    /// <summary>Satélite de prospecção (D18): varre um setor por vez, com fila.</summary>
-    public sealed class SatelliteDef
-    {
-        public SatelliteDef(int sectorCells, int scanTicks, int maxQueue)
-        {
-            SectorCells = sectorCells; ScanTicks = scanTicks; MaxQueue = maxQueue;
-        }
-        public int SectorCells { get; }   // lado do setor em células
-        public int ScanTicks { get; }     // ticks para varrer um setor
-        public int MaxQueue { get; }      // setores na fila, contando o que está sendo varrido
-    }
-
     public sealed class PlayerDef
     {
-        public PlayerDef(int inventorySlots) { InventorySlots = inventorySlots; }
+        public PlayerDef(int inventorySlots, int cargoModuleSlots, int cargoModuleSockets, string? cargoModuleItem)
+        {
+            InventorySlots = inventorySlots; CargoModuleSlots = cargoModuleSlots; CargoModuleSockets = cargoModuleSockets;
+            CargoModuleItem = cargoModuleItem;
+        }
         public int InventorySlots { get; }
+        public int CargoModuleSlots { get; }     // espaços que cada módulo de carga soma
+        public int CargoModuleSockets { get; }   // encaixes de carga no traje
+        public string? CargoModuleItem { get; }  // id do item que é o módulo
+    }
+
+    /// <summary>Satélite de prospecção (D18): setores no sistema de referência do terreno, um por vez, com fila.</summary>
+    public sealed class SatelliteDef
+    {
+        public SatelliteDef(int sectorKm, int columns, int rows, int scanTicks, int[] baseSector, int initialRadius, int maxQueue)
+        {
+            SectorKm = sectorKm; Columns = columns; Rows = rows; ScanTicks = scanTicks; BaseSector = baseSector; InitialRadius = initialRadius;
+            MaxQueue = maxQueue;
+        }
+        public int SectorKm { get; }
+        public int Columns { get; }
+        public int Rows { get; }
+        public int ScanTicks { get; }
+        public int[] BaseSector { get; }
+        public int InitialRadius { get; }
+        /// <summary>Setores esperando na fila (sem contar o que está sendo varrido).</summary>
+        public int MaxQueue { get; }
+
+        /// <summary>Setor (índice z * columns + x) que contém o ponto em km de referência, ou -1 fora da grade.</summary>
+        public int SectorAt(double xKm, double zKm)
+        {
+            int x = (int)Math.Floor(xKm / SectorKm), z = (int)Math.Floor(zKm / SectorKm);
+            return x >= 0 && x < Columns && z >= 0 && z < Rows ? z * Columns + x : -1;
+        }
+    }
+
+    /// <summary>Equipamento fixo e valores de exemplo do traje (só apresentação até a simulação do traje, Fatia 3).</summary>
+    public sealed class SuitDef
+    {
+        public SuitDef(string helmet, string tank, string battery, string tool, int oxygenMinutes, int oxygenMaxMinutes, int energyPercent)
+        {
+            Helmet = helmet; Tank = tank; Battery = battery; Tool = tool;
+            OxygenMinutes = oxygenMinutes; OxygenMaxMinutes = oxygenMaxMinutes; EnergyPercent = energyPercent;
+        }
+        public string Helmet { get; }
+        public string Tank { get; }
+        public string Battery { get; }
+        public string Tool { get; }
+        public int OxygenMinutes { get; }
+        public int OxygenMaxMinutes { get; }
+        public int EnergyPercent { get; }
     }
 
     public sealed class RecipeDef
@@ -73,7 +120,7 @@ namespace Marte.Simulation
         public int Ticks { get; }
     }
 
-    /// <summary>Item e quantidade (custos, estoque inicial).</summary>
+    /// <summary>Item e quantidade (estoque inicial).</summary>
     public sealed class ItemCount
     {
         public ItemCount(string item, int count) { Item = item; Count = count; }
@@ -82,25 +129,33 @@ namespace Marte.Simulation
     }
 
     // Significado de Ticks/Capacity por tipo: ver comentário em Data/buildings.json.
+    // Type == null: entrada só do catálogo do PAD (máquina que ainda não existe na simulação).
     public sealed class BuildingDef
     {
-        public BuildingDef(BuildingType type, int ticks, int capacity, Dictionary<Grade, int>? ticksByGrade,
-                           List<string>? recipes, List<ItemCount>? cost)
+        public BuildingDef(BuildingType? type, int ticks, int capacity, Dictionary<Grade, int>? ticksByGrade = null,
+            List<string>? recipes = null, string? id = null, string? name = null, string? category = null, string? icon = null,
+            Dictionary<string, int>? cost = null, string? description = null, bool locked = false)
         {
             Type = type; Ticks = ticks; Capacity = capacity;
             TicksByGrade = ticksByGrade ?? new Dictionary<Grade, int>();
             Recipes = recipes ?? new List<string>();
-            Cost = cost ?? new List<ItemCount>();
+            Id = id ?? type?.ToString() ?? ""; Name = name ?? Id; Category = category ?? ""; Icon = icon ?? "";
+            Cost = cost ?? new Dictionary<string, int>(); Description = description ?? ""; Locked = locked;
         }
-        public BuildingType Type { get; }
+        public BuildingType? Type { get; }
+        public string Id { get; }
+        public string Name { get; }
+        public string Category { get; }
+        public string Icon { get; }
+        public Dictionary<string, int> Cost { get; }   // id do item → quantidade (sai do inventário ao construir)
+        public string Description { get; }
+        public bool Locked { get; }                    // requer pesquisa
         public int Ticks { get; }
         public int Capacity { get; }
         /// <summary>Extrator: ticks por item conforme o teor do depósito (D17).</summary>
         public Dictionary<Grade, int> TicksByGrade { get; }
         /// <summary>Forno: receitas que o jogador pode escolher; a primeira é a padrão.</summary>
         public List<string> Recipes { get; }
-        /// <summary>O que custa construir (sai do inventário).</summary>
-        public List<ItemCount> Cost { get; }
     }
 
     /// <summary>Receita do Fabricador (D19): impressão em lotes.</summary>
@@ -144,25 +199,36 @@ namespace Marte.Simulation
 
         readonly Dictionary<string, int> itemIndex;
 
-        public GameData(IReadOnlyList<ItemDef> items, IEnumerable<RecipeDef> recipes, IEnumerable<BuildingDef> buildings, PlayerDef player,
-                        CollectionDef collection, SatelliteDef satellite,
-                        IEnumerable<FabricatorRecipeDef>? fabricator = null, StartDef? start = null)
+        public GameData(IReadOnlyList<ItemDef> items, IEnumerable<RecipeDef> recipes, IReadOnlyList<BuildingDef> buildings, PlayerDef player,
+            CollectionDef collection, SatelliteDef satellite, SuitDef suit,
+            IEnumerable<FabricatorRecipeDef>? fabricator = null, StartDef? start = null)
         {
             Items = items;
             Player = player;
             Collection = collection;
             Satellite = satellite;
-            if (satellite.SectorCells <= 0 || satellite.ScanTicks <= 0 || satellite.MaxQueue <= 0)
-                throw new InvalidDataException("satellite: sectorCells, scanTicks and maxQueue must be > 0");
+            Suit = suit;
+            if (player.InventorySlots <= 0 || player.CargoModuleSlots < 0 || player.CargoModuleSockets < 0)
+                throw new InvalidDataException("player: inventorySlots must be > 0, cargo module values >= 0");
             foreach (Grade g in Enum.GetValues(typeof(Grade)))
                 if (!collection.HandTicksPerItem.TryGetValue(g, out var t) || t <= 0)
                     throw new InvalidDataException($"collection: handTicksPerItem.{g} must be > 0");
-            if (player.InventorySlots <= 0) throw new InvalidDataException("player: inventorySlots must be > 0");
             foreach (var it in items)
+            {
                 if (it.Stack <= 0) throw new InvalidDataException($"item '{it.Id}': stack must be > 0");
+                if (it.CategoryOrder < 0) throw new InvalidDataException($"item '{it.Id}': unknown category '{it.Category}'");
+            }
             itemIndex = items.Select((it, i) => (it.Id, i)).ToDictionary(p => p.Id, p => p.i);
+            if (player.CargoModuleSockets > 0) CargoModuleItem = ItemIndex(player.CargoModuleItem ?? "");
+            if (satellite.Columns <= 0 || satellite.Rows <= 0 || satellite.ScanTicks <= 0 || satellite.BaseSector.Length != 2
+                || satellite.MaxQueue < 0)
+                throw new InvalidDataException("satellite: columns/rows/scanTicks must be > 0, maxQueue >= 0 and baseSector = [x, z]");
             Recipes = recipes.ToDictionary(r => r.Id);
-            Buildings = buildings.ToDictionary(b => b.Type);
+            Catalog = buildings;
+            Buildings = buildings.Where(b => b.Type != null).ToDictionary(b => b.Type!.Value);
+            foreach (var b in buildings)
+                foreach (var c in b.Cost)
+                    if (ItemIndex(c.Key) < 0 || c.Value <= 0) throw new InvalidDataException($"building '{b.Id}': cost must be > 0");
 
             foreach (var r in Recipes.Values)
             {
@@ -181,7 +247,6 @@ namespace Marte.Simulation
                 if (t == BuildingType.Smelter && b.Recipes.Count == 0) throw new InvalidDataException($"building '{t}': needs at least one recipe");
                 foreach (var r in b.Recipes)
                     if (!Recipes.ContainsKey(r)) throw new InvalidDataException($"building '{t}': unknown recipe '{r}'");
-                CheckCounts(b.Cost, $"building '{t}' cost");
             }
 
             Fabricator = (fabricator ?? Enumerable.Empty<FabricatorRecipeDef>()).ToDictionary(f => f.Id);
@@ -192,17 +257,23 @@ namespace Marte.Simulation
                     throw new InvalidDataException($"fabricator '{f.Id}': counts/ticks must be > 0");
             }
             Start = start ?? new StartDef(null);
-            CheckCounts(Start.BaseBox, "start baseBox");
+            foreach (var c in Start.BaseBox)
+                if (ItemIndex(c.Item) < 0 || c.Count <= 0) throw new InvalidDataException($"start baseBox: count of '{c.Item}' must be > 0");
         }
 
         public IReadOnlyList<ItemDef> Items { get; }
         public IReadOnlyDictionary<string, RecipeDef> Recipes { get; }
         public IReadOnlyDictionary<BuildingType, BuildingDef> Buildings { get; }
-        public IReadOnlyDictionary<string, FabricatorRecipeDef> Fabricator { get; private set; } = new Dictionary<string, FabricatorRecipeDef>();
-        public StartDef Start { get; private set; } = new StartDef(null);
         public PlayerDef Player { get; }
         public CollectionDef Collection { get; }
         public SatelliteDef Satellite { get; }
+        public SuitDef Suit { get; }
+        public IReadOnlyDictionary<string, FabricatorRecipeDef> Fabricator { get; }
+        public StartDef Start { get; }
+        /// <summary>Todas as entradas de buildings.json na ordem do arquivo (catálogo do PAD), inclusive as sem tipo.</summary>
+        public IReadOnlyList<BuildingDef> Catalog { get; }
+        /// <summary>Índice do item "módulo de carga" (-1 se o traje não tem encaixes).</summary>
+        public int CargoModuleItem { get; } = -1;
 
         public int ItemIndex(string id) =>
             itemIndex.TryGetValue(id, out var i) ? i : throw new InvalidDataException($"unknown item '{id}'");
@@ -214,17 +285,9 @@ namespace Marte.Simulation
             Read<PlayerDef>(dataDir, "player.json"),
             Read<CollectionDef>(dataDir, "collection.json"),
             Read<SatelliteDef>(dataDir, "satellite.json"),
+            Read<SuitDef>(dataDir, "suit.json"),
             Read<List<FabricatorRecipeDef>>(dataDir, "fabricator.json"),
             Read<StartDef>(dataDir, "start.json"));
-
-        void CheckCounts(IEnumerable<ItemCount> counts, string where)
-        {
-            foreach (var c in counts)
-            {
-                ItemIndex(c.Item);
-                if (c.Count <= 0) throw new InvalidDataException($"{where}: count of '{c.Item}' must be > 0");
-            }
-        }
 
         /// <summary>Nós de recurso do mapa (conteúdo, não balanceamento). Quem converte km em células é a apresentação.</summary>
         public static List<NodeDef> LoadNodes(string dataDir) => Read<List<NodeDef>>(dataDir, "nodes.json");

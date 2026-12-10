@@ -1,0 +1,16 @@
+Concept art v3 for the MODULAR BASE of a first-person Mars colony game (Unity; semi-realistic stylized, like Subnautica / The Planet Crafter, a bit rugged). Use your image generation tool. Save 1600x900 PNGs here with the exact filenames. No readable text/numbers/logos/flags on surfaces, no people.
+
+SHAPE (owner decision, follow the attached refs `ref_domos_vidro.png`, `ref_mars_base_1_gobi.png`, `ref_modulos_e_hub.png`):
+- Habitat MODULES are DOME-SHAPED buildings — rounded, circular footprint, dome roof — but **NOT glass**: OPAQUE domes made of solid off-white/light-grey insulated panels (like the opaque white shell of the Gobi base, or a panelled faceted dome), with a few small round or hexagonal porthole windows and a short vertical base wall ring. Sizes: small dome ~8 m, large dome ~14 m diameter.
+- CONNECTIONS between modules are TUBE CORRIDORS (cylindrical pressurized tunnels ~2.5 m diameter, ribbed, on small legs), like in the refs. The player picks junction pieces: straight tube, L, T and X junction HUBS (small round hubs/drums).
+FINISH (from the owner's own refs `r_habitat_a07.png`, `r_painel_solar_bateria.png`, `r_rover_minerador_mr01.png`): rugged industrial details — visible bolts and panel seams, slight weathering/dust, YELLOW-ORANGE safety trims, railings, raised metal platforms with stairs at entrances/airlocks, rooftop vents/antennas, adjustable landing-style legs over uneven ground. Cyan light only in windows, status lights and screens. Mars: caramel sky, ochre terrain, Terrace mesa in the background.
+SCENE extras: 2 small wheeled robots, an MR-01-style mining rover, solar+battery units, and in the distance a sealed capsule tube line (glass segments, capsules with small windows) to a miner (industry stays outside).
+
+Images:
+1. `base3_01_exterior_nova.png` — 3/4 view from ~15 m high, ~60 m away: new base with 2 small domes + 1 large dome, tube corridors with an L hub and a T hub, an airlock module with platform and stairs.
+2. `base3_02_exterior_soterrada.png` — SAME base and camera after many months: wind-blown sand drifts against domes, tubes and platforms, dust on dome tops, legs partly buried, lights still on.
+3. `base3_03_por_do_sol.png` — same base at Martian sunset (blue halo around the sun), warm porthole light, cyan status lights.
+4. `base3_04_interior_domo.png` — first-person inside a furnished small dome: circular room, curved panelled dome ceiling with a small central skylight, portholes, bunk, lockers, lab workbench with ore samples, hydroponic shelves with plants, wall terminal with cyan screen, tube-corridor hatch.
+5. `base3_05_kit_modular.png` — KIT SHEET on a neutral light-grey studio background, consistent scale, 3/4 views: small dome, large dome, straight tube corridor, L hub, T hub, X hub, airlock module with platform+stairs, platform section with railing, adjustable leg set, porthole/window panel.
+6. `base3_06_modulos_prontos.png` — three pre-furnished small-dome variants as cutaways (dome roof removed, seen from above at an angle): dormitory, laboratory, greenhouse.
+Keep all images consistent. After finishing, list files saved. Do not write other files.

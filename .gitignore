@@ -46,3 +46,6 @@ Unity/Assets/Plugins/Marte/
 Unity/Assets/Plugins/Marte.meta
 Unity/Assets/StreamingAssets/Data/
 Unity/Assets/StreamingAssets/Data.meta
+
+# Blender: backups automáticos
+ferramentas/blender/saida/*.blend1

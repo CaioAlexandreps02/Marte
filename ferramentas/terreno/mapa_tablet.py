@@ -1,7 +1,7 @@
 """Mapa do tablet (aba Mapa, D18) e depositos provisorios de recursos.
 
 Le a grade de alturas gerada por exportar_heightmap.py (cache/grade_28x25.npy) e:
-  1. grava a imagem de relevo sombreado do mapa inteiro (norte em cima) em Unity/Assets/UI/Tablet/MapaRelevo.png;
+  1. grava uma imagem de relevo sombreado do mapa inteiro (norte em cima) em cache/MapaRelevo.png (conferência);
      a imagem cobre o mapa todo: pixel (0,0) = canto noroeste, largura = tiles_x km, altura = tiles_z km;
   2. com --depositos, sorteia depositos provisorios (ferro e solo marciano, semente fixa) dentro da area jogavel e grava
      Data/nodes.json (km no sistema de REFERENCIA), mantendo os nos feitos a mao perto da base no comeco da lista.
@@ -22,7 +22,7 @@ from scipy.ndimage import gaussian_filter
 AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parent.parent
 PASSO = 14                      # 1 a cada 14 amostras (~13,7 m por pixel): 28 km -> 2048 px
-SAIDA_IMAGEM = RAIZ / "Unity" / "Assets" / "UI" / "Tablet" / "MapaRelevo.png"
+SAIDA_IMAGEM = AQUI / "cache" / "MapaRelevo.png"   # o PAD usa Unity/Assets/UI/Tablet/Images/mapa.png (D20)
 NODES_JSON = RAIZ / "Data" / "nodes.json"
 
 # Depositos provisorios (ate a sessao de recursos, D13): quantidades, teor e regras de lugar.

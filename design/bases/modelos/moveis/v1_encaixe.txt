@@ -1,0 +1,6 @@
+[encaixe] armario_pessoal.001         0.0°  folga -145.3 a +3.9 mm  amostras 186/186 (abertura 0)  r_max 3.8760 (parede 3.880)  largura 1.24/2.61 m
+[encaixe] bancada_lab.001            67.5°  folga -156.0 a +49.0 mm  amostras 185/186 (abertura 1)  r_max 3.8760 (parede 3.880)  largura 3.00/5.57 m
+[encaixe] terminal_parede.001        90.0°  folga -32.6 a +3.9 mm  amostras 186/186 (abertura 0)  r_max 3.8760 (parede 3.880)  largura 1.00/3.05 m
+[encaixe] beliche.001               157.5°  folga -155.8 a +46.9 mm  amostras 185/186 (abertura 1)  r_max 3.8760 (parede 3.880)  largura 3.10/5.00 m
+[encaixe] estacao_traje.001         225.0°  folga +0.3 a +4.0 mm  amostras 186/186 (abertura 0)  r_max 3.8760 (parede 3.880)  largura 1.36/2.43 m
+[encaixe] estante_hidroponia.001    315.0°  folga -156.0 a +49.7 mm  amostras 182/186 (abertura 4)  r_max 3.8760 (parede 3.880)  largura 1.56/2.61 m

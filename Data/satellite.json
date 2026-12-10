@@ -1,4 +1,6 @@
-// PROVISÓRIO — satélite de prospecção (D18). 20 ticks = 1 s.
-// sectorCells = lado do setor em células da grade (500 células de 4 m = 2 km; origem no centro do mapa).
-// scanTicks = tempo de varredura de um setor (2400 = 2 min). maxQueue = setores na fila (inclui o que está varrendo).
-{ "sectorCells": 500, "scanTicks": 2400, "maxQueue": 6 }
+// PROVISÓRIO — satélite de prospecção (D18, D20). Setores no sistema de REFERÊNCIA do terreno
+// (ferramentas/terreno/mapa.json): setor (x, z) cobre x*sectorKm..(x+1)*sectorKm km a leste e o mesmo para o norte.
+// columns × rows cobre o mapa do PAD (31 × 25 km). scanTicks: 20 ticks = 1 s (2400 = 2 min).
+// baseSector + initialRadius: setores já varridos no começo (o da base e os vizinhos).
+// maxQueue: setores que podem esperar na fila enquanto um é varrido (um por vez + fila, Caio 27/09).
+{ "sectorKm": 2, "columns": 16, "rows": 13, "scanTicks": 2400, "baseSector": [7, 6], "initialRadius": 1, "maxQueue": 6 }

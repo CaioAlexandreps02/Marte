@@ -8,55 +8,184 @@
             <ui:Label name="hud-waypoint-text" class="hud-waypoint-text" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
-            <ui:Label name="hud-hint" class="hud-hint" text="Tab: tablet   ·   botão esquerdo: coletar   ·   F2: itens de teste" picking-mode="Ignore" />
+            <ui:Label name="hud-hint" class="hud-hint" text="Tab: PAD   ·   botão esquerdo: coletar   ·   F2: itens de teste" picking-mode="Ignore" />
         </ui:VisualElement>
+
+        <!-- PAD (D20): aparelho no antebraço esquerdo. Abre com zoom a partir do canto inferior esquerdo. -->
         <ui:VisualElement name="tablet" class="tablet">
-            <ui:VisualElement class="tablet-frame">
-                <ui:VisualElement class="tablet-header">
-                    <ui:Label text="PAD · Traje EVA" class="tablet-title" />
-                    <ui:VisualElement name="tabs" class="tabs">
-                        <ui:Button name="tab-inventario" text="Inventário" class="tab" />
-                        <ui:Button name="tab-mapa" text="Mapa" class="tab" />
-                        <ui:Button name="tab-traje" text="Traje" class="tab" />
-                        <ui:Button name="tab-construcao" text="Construção" class="tab" />
+            <ui:VisualElement name="housing" class="housing">
+                <ui:VisualElement class="forearm" picking-mode="Ignore" />
+                <ui:VisualElement class="bumper bumper--left" picking-mode="Ignore" />
+                <ui:VisualElement class="bumper bumper--right" picking-mode="Ignore" />
+                <ui:VisualElement class="screw screw--tl" picking-mode="Ignore" />
+                <ui:VisualElement class="screw screw--tr" picking-mode="Ignore" />
+                <ui:VisualElement class="screw screw--bl" picking-mode="Ignore" />
+                <ui:VisualElement class="screw screw--br" picking-mode="Ignore" />
+                <ui:VisualElement class="vents" picking-mode="Ignore" />
+                <ui:VisualElement class="status-led" picking-mode="Ignore" />
+
+                <ui:VisualElement name="pad" class="pad">
+                    <ui:VisualElement class="header">
+                        <ui:VisualElement class="identity">
+                            <ui:VisualElement class="brand-icon"><ui:VisualElement class="glyph glyph--pad" picking-mode="Ignore" /></ui:VisualElement>
+                            <ui:Label text="PAD" class="brand-name" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="tabs">
+                            <ui:VisualElement name="tab-inventario" class="tab"><ui:VisualElement class="glyph glyph--grid" picking-mode="Ignore" /><ui:Label text="Inventário" class="tab-label" /><ui:VisualElement class="tab-underline" /></ui:VisualElement>
+                            <ui:VisualElement name="tab-traje" class="tab"><ui:VisualElement class="glyph glyph--helmet" picking-mode="Ignore" /><ui:Label text="Traje" class="tab-label" /><ui:VisualElement class="tab-underline" /></ui:VisualElement>
+                            <ui:VisualElement name="tab-mapa" class="tab"><ui:VisualElement class="glyph glyph--map" picking-mode="Ignore" /><ui:Label text="Mapa" class="tab-label" /><ui:VisualElement class="tab-underline" /></ui:VisualElement>
+                            <ui:VisualElement name="tab-construcao" class="tab"><ui:VisualElement class="glyph glyph--build" picking-mode="Ignore" /><ui:Label text="Construção" class="tab-label" /><ui:VisualElement class="tab-underline" /></ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="key-hint">
+                            <ui:Label text="Tab" class="kbd" />
+                            <ui:Label text="para fechar" class="key-hint-text" />
+                        </ui:VisualElement>
                     </ui:VisualElement>
-                    <ui:Label text="Tab / Esc para fechar" class="tablet-close" />
-                </ui:VisualElement>
-                <ui:VisualElement name="pages" class="pages">
-                    <ui:VisualElement name="page-inventario" class="page">
-                        <ui:Label name="inv-title" class="page-title" text="Inventário do traje" />
-                        <ui:VisualElement name="inv-grid" class="inv-grid" />
-                        <ui:Label name="inv-detail" class="inv-detail" text=" " />
-                        <ui:Label class="page-help" text="Clique num espaço e depois em outro para mover, trocar ou juntar a pilha." />
-                    </ui:VisualElement>
-                    <ui:VisualElement name="page-mapa" class="page">
-                        <ui:VisualElement class="map-row">
-                            <ui:VisualElement name="map-view" class="map-view">
-                                <ui:VisualElement name="map-content" class="map-content" picking-mode="Ignore" />
-                            </ui:VisualElement>
-                            <ui:VisualElement class="map-side">
-                                <ui:Label class="page-title" text="Satélite de prospecção" />
-                                <ui:Label name="map-sat" class="map-info" />
-                                <ui:Label name="map-hover" class="map-info map-hover" />
-                                <ui:VisualElement class="map-legend">
-                                    <ui:Label class="map-legend-item legend-iron" text="◆ Minério de ferro" />
-                                    <ui:Label class="map-legend-item legend-soil" text="◆ Solo marciano" />
-                                    <ui:Label class="map-legend-item legend-player" text="▲ Você" />
-                                    <ui:Label class="map-legend-item legend-target" text="◎ Destino" />
+
+                    <ui:VisualElement name="pages" class="pages">
+                        <!-- 1 · Inventário -->
+                        <ui:VisualElement name="page-inventario" class="page page--inventory">
+                            <ui:VisualElement name="inv-panel" class="inv-panel">
+                                <ui:VisualElement class="section-head">
+                                    <ui:Label text="Inventário" class="h1" />
+                                    <ui:VisualElement class="row">
+                                        <ui:VisualElement class="capacity">
+                                            <ui:VisualElement class="glyph glyph--small glyph--grid" picking-mode="Ignore" />
+                                            <ui:Label name="inv-count" text="0/24" class="capacity-text" />
+                                        </ui:VisualElement>
+                                        <ui:Button name="inv-sort" class="control">
+                                            <ui:VisualElement class="glyph glyph--small glyph--sort" picking-mode="Ignore" />
+                                            <ui:Label text="Ordenar" class="control-text" picking-mode="Ignore" />
+                                        </ui:Button>
+                                    </ui:VisualElement>
                                 </ui:VisualElement>
-                                <ui:Label class="page-help" text="Clique num setor: varrer (clique de novo: cancelar) · Botão direito: marcar ou tirar destino · Roda: zoom · Arrastar: mover · C: centralizar em você" />
+                                <ui:VisualElement name="inv-grid" class="inv-grid" />
+                                <ui:Label class="hint" text="Arrastar: mover/juntar · Clique direito: dividir · Arrastar para fora do PAD: descartar no chão" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+
+                        <!-- 2 · Traje -->
+                        <ui:VisualElement name="page-traje" class="page">
+                            <ui:Label text="Traje" class="h1" />
+                            <ui:VisualElement class="suit-layout">
+                                <ui:VisualElement name="schematic" class="schematic">
+                                    <ui:VisualElement name="gear-left" class="equipment-column" />
+                                    <ui:VisualElement name="suit-figure" class="suit-figure" picking-mode="Ignore">
+                                        <ui:VisualElement class="suit-ring" picking-mode="Ignore" />
+                                        <ui:VisualElement class="suit-ring suit-ring--inner" picking-mode="Ignore" />
+                                        <ui:VisualElement name="suit-image" class="suit-image" picking-mode="Ignore" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement name="gear-right" class="equipment-column" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="status-panel">
+                                    <ui:VisualElement class="status-head">
+                                        <ui:VisualElement class="glyph glyph--pulse" picking-mode="Ignore" />
+                                        <ui:Label text="Estado do traje" class="h2" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement name="status-body" class="status-body" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+
+                        <!-- 3 · Mapa -->
+                        <ui:VisualElement name="page-mapa" class="page">
+                            <ui:VisualElement class="section-head">
+                                <ui:Label text="Mapa" class="h1" />
+                                <ui:Button name="map-legend-toggle" class="control">
+                                    <ui:VisualElement class="glyph glyph--small glyph--info" picking-mode="Ignore" />
+                                    <ui:Label text="Legenda" class="control-text" picking-mode="Ignore" />
+                                </ui:Button>
+                            </ui:VisualElement>
+                            <ui:VisualElement class="map-layout">
+                                <ui:VisualElement name="map-viewport" class="map-viewport">
+                                    <ui:VisualElement name="map-content" class="map-content">
+                                        <ui:VisualElement class="map-image" picking-mode="Ignore" />
+                                        <ui:VisualElement name="map-overlay" class="map-fill" picking-mode="Ignore" />
+                                        <ui:Label text="Leito do lago (seco)" class="map-lake" picking-mode="Ignore" />
+                                        <ui:VisualElement name="map-markers" class="map-fill" picking-mode="Ignore" />
+                                        <ui:VisualElement name="map-player" class="map-player" picking-mode="Ignore" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="map-guide compass" picking-mode="Ignore">
+                                        <ui:Label text="N" class="compass-n" />
+                                        <ui:VisualElement class="glyph glyph--small glyph--player" picking-mode="Ignore" />
+                                    </ui:VisualElement>
+                                    <ui:Label name="map-zoom" text="1,0×" class="map-guide map-zoom" picking-mode="Ignore" />
+                                </ui:VisualElement>
+                                <ui:VisualElement class="map-sidebar">
+                                    <ui:VisualElement class="side-panel">
+                                        <ui:Label text="Prospecção orbital" class="h2" />
+                                        <ui:Label name="sector-count" class="muted" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="side-panel">
+                                        <ui:Label name="sector-name" text="Setor" class="h2" />
+                                        <ui:Label name="sector-range" class="data" />
+                                        <ui:Label name="sector-status" class="muted" />
+                                        <ui:VisualElement name="scan-progress" class="meter"><ui:VisualElement name="scan-progress-fill" class="meter-fill" /></ui:VisualElement>
+                                        <ui:Button name="scan-sector" class="control control--primary">
+                                            <ui:VisualElement class="glyph glyph--small glyph--radar" picking-mode="Ignore" />
+                                            <ui:Label text="Varrer setor" class="control-text" picking-mode="Ignore" />
+                                        </ui:Button>
+                                    </ui:VisualElement>
+                                    <ui:VisualElement name="map-legend" class="side-panel">
+                                        <ui:Label text="Legenda" class="h2" />
+                                        <ui:VisualElement name="legend-items" class="legend" />
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="spacer" />
+                                    <ui:Label name="map-coords" class="data" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+
+                        <!-- 4 · Construção -->
+                        <ui:VisualElement name="page-construcao" class="page">
+                            <ui:Label text="Construção" class="h1" />
+                            <ui:VisualElement class="build-layout">
+                                <ui:VisualElement name="build-categories" class="build-categories" />
+                                <ui:VisualElement class="catalog">
+                                    <ui:Label name="catalog-heading" class="h2" />
+                                    <ui:VisualElement name="building-grid" class="building-grid" />
+                                    <ui:VisualElement name="build-detail" class="build-detail">
+                                        <ui:Label name="build-description" class="muted wrap" />
+                                        <ui:Button name="place-plan" class="control control--primary">
+                                            <ui:VisualElement class="glyph glyph--small glyph--build" picking-mode="Ignore" />
+                                            <ui:Label text="Colocar planta" class="control-text" picking-mode="Ignore" />
+                                        </ui:Button>
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
+                                <!-- ponytail: fila do Fabricador estática (D19 ainda não está na simulação). Ligar a QueuePrint/CancelPrint quando existir. -->
+                                <ui:VisualElement class="fabricator">
+                                    <ui:VisualElement class="glyph glyph--printer" picking-mode="Ignore" />
+                                    <ui:Label text="Fabricador" class="h2" />
+                                    <ui:Label text="(impressora 3D)" class="muted" />
+                                    <ui:Button name="print-new" class="control"><ui:Label text="+ Pedido" class="control-text" picking-mode="Ignore" /></ui:Button>
+                                    <ui:VisualElement class="print-order">
+                                        <ui:VisualElement class="print-line"><ui:Label text="Viga de aço ×10 (lote 1/2)" class="print-name" /><ui:Label text="0:22" class="print-time" /></ui:VisualElement>
+                                        <ui:VisualElement class="meter"><ui:VisualElement class="meter-fill" style="width: 68%;" /></ui:VisualElement>
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="print-order">
+                                        <ui:VisualElement class="print-line"><ui:Label text="Tubo ×6" class="print-name" /><ui:Label text="0:53" class="print-time" /></ui:VisualElement>
+                                        <ui:VisualElement class="meter"><ui:VisualElement class="meter-fill" style="width: 0%;" /></ui:VisualElement>
+                                    </ui:VisualElement>
+                                    <ui:VisualElement class="print-order">
+                                        <ui:VisualElement class="print-line"><ui:Label text="Lingote de ferro ×8" class="print-name" /><ui:Label text="1:41" class="print-time" /></ui:VisualElement>
+                                        <ui:VisualElement class="meter"><ui:VisualElement class="meter-fill" style="width: 0%;" /></ui:VisualElement>
+                                    </ui:VisualElement>
+                                    <ui:Label text="Material sai do inventário no pedido · peças prontas ficam na bandeja do Fabricador (exemplo — D19 ainda não implementado)" class="muted wrap small" />
+                                </ui:VisualElement>
                             </ui:VisualElement>
                         </ui:VisualElement>
                     </ui:VisualElement>
-                    <ui:VisualElement name="page-traje" class="page">
-                        <ui:Label class="page-title" text="Traje" />
-                        <ui:Label class="page-soon" text="Oxigênio, energia e carga do traje — em breve (D10, D18)." />
-                    </ui:VisualElement>
-                    <ui:VisualElement name="page-construcao" class="page">
-                        <ui:Label class="page-title" text="Construção" />
-                        <ui:Label class="page-soon" text="Catálogo de plantas para construir — em breve (D17, D19)." />
-                    </ui:VisualElement>
                 </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="drag-ghost" class="drag-ghost" picking-mode="Ignore" />
+            <ui:VisualElement name="tooltip" class="tooltip" picking-mode="Ignore">
+                <ui:Label name="tooltip-title" class="tooltip-title" picking-mode="Ignore" />
+                <ui:Label name="tooltip-body" class="tooltip-body" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="toast" class="toast" picking-mode="Ignore">
+                <ui:VisualElement class="glyph glyph--small glyph--info" picking-mode="Ignore" />
+                <ui:Label name="toast-text" class="toast-text" picking-mode="Ignore" />
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

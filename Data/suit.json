@@ -1,0 +1,11 @@
+// PROVISÓRIO — equipamento fixo do traje mostrado no PAD (D20) até existir a simulação do traje (Fatia 3).
+// oxygenMinutes/oxygenMaxMinutes/energyPercent são valores de EXEMPLO (as barras ainda não mudam).
+{
+  "helmet": "Viseira padrão",
+  "tank": "Tanque Mk1",
+  "battery": "Bateria Mk1",
+  "tool": "Coletor a laser",
+  "oxygenMinutes": 42,
+  "oxygenMaxMinutes": 60,
+  "energyPercent": 68
+}

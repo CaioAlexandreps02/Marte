@@ -63,7 +63,7 @@ namespace Marte.Game
             if (holding && node != null)
             {
                 var cell = new Vector2Int(node.X, node.Y);
-                bool fits = Inventory.CanAdd(host.LocalPlayer.Inventory, host.Data, host.Data.ItemIndex(node.Item));
+                bool fits = Inventory.HasRoom(host.LocalPlayer.Inventory, host.Data, host.Data.ItemIndex(node.Item));
                 if (fits && (!host.LocalPlayer.Collecting || cell != target))
                     host.Apply(Command.StartCollect(host.LocalPlayerId, node.X, node.Y));
                 target = cell;
@@ -165,7 +165,7 @@ namespace Marte.Game
             var item = host.Data.Items[host.Data.ItemIndex(node.Item)];
             var inventory = host.LocalPlayer.Inventory;
             int have = Inventory.CountOf(inventory, host.Data.ItemIndex(node.Item));
-            if (!Inventory.CanAdd(inventory, host.Data, host.Data.ItemIndex(node.Item)))
+            if (!Inventory.HasRoom(inventory, host.Data, host.Data.ItemIndex(node.Item)))
                 actionLabel.text = $"{item.Name} · inventário cheio";
             else if (holding && host.LocalPlayer.Collecting)
             {

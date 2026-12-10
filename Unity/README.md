@@ -29,9 +29,13 @@ Outros menus: **Import Landmarks Only** (só os marcos, depois de mudar `marcos.
 | Espaço | pular |
 | **F** | liga/desliga **voo**: WASD na direção do olhar, Espaço sobe, Ctrl desce, Shift acelera (80 → 400 m/s) |
 | **M** | nomes dos marcos: próximos (3 km) → todos → esconder |
-| **Tab** | abre/fecha o **tablet** (D18); Esc também fecha. Inventário: clique num espaço e depois em outro para mover/trocar/juntar |
-| **Botão esquerdo** (segurar, mirando um nó de recurso a até 8 m) | **coletor a laser** (D18): 1 item a cada 1,25–3 s conforme o teor |
-| **F2** | teste: dá minério de ferro, solo marciano e lingotes |
+| **Tab** | abre/fecha o **PAD** (tablet do antebraço, D18/D20) com zoom a partir do braço; **Esc** também fecha; **1–4** trocam de aba (Inventário · Traje · Mapa · Construção) |
+| PAD · Inventário | **arrastar** move/troca/junta · **clique direito** divide (metade vai para o 1º espaço vazio) · **arrastar para fora** da tela do PAD descarta no chão · **Ordenar** junta e ordena por categoria · passar o mouse mostra nome, total e "usado em" |
+| PAD · Traje | clicar em **Carga 1/2** encaixa um módulo de carga do inventário (+6 espaços) ou tira (só com a última fileira vazia) |
+| PAD · Mapa | **roda do mouse** = zoom no cursor · **arrastar** = mover · **clique** = escolher setor · **Varrer setor** = satélite (um por vez; com ele ocupado, entra na fila; de novo = cancelar) · **botão direito** = marcar/tirar destino (ícone e distância na HUD) · depósitos: ferro aparece depois da varredura, solo marciano sempre |
+| PAD · Construção | categorias e cartões de `Data/buildings.json`; "Colocar planta" ainda só avisa (modo construção = Fatia 1, passo 7) |
+| **Botão esquerdo** (segurar, mirando um nó de recurso a até 8 m) | **coletor a laser** (D18): 1 item a cada 2–4 s conforme o teor |
+| **F2** | teste: dá minério de ferro, solo marciano, lingotes, placas, concreto e 1 módulo de carga |
 | Esc / clique | solta / prende o mouse |
 
 ## Arquitetura do mundo (`Assets/Scripts/World/`)
@@ -53,10 +57,9 @@ Outros menus: **Import Landmarks Only** (só os marcos, depois de mudar `marcos.
 | `ResourceNodeViews` | Objeto **Resources**: nós de `Data/nodes.json` como rochas coloridas (ferro = ferrugem, solo marciano = bege; mais forte = teor mais alto) com colisor |
 | `CollectorTool` | No jogador: mira pelo centro da tela; segurando o botão esquerdo manda `StartCollect`/`StopCollect` e desenha o raio; status na HUD (`hud-action`); efeitos de faíscas e fragmentos voando até a ferramenta |
 | `FirstPersonArms` | No corpo do astronauta (`Player/Body`): alimenta o Animator (velocidade), esconde o capacete (só sombra), IK pro coletor (mão direita), tablet (antebraço esquerdo) e o "bombear" das mãos na corrida. `ToolTip` = origem do raio |
-| `TabletMap` | Aba Mapa do tablet: relevo (`UI/Tablet/MapaRelevo.png`, gerado por `ferramentas/terreno/mapa_tablet.py`), setores do satélite (clique = varrer/cancelar), depósitos achados, marcos, jogador; roda = zoom, arrastar = mover, C = centralizar |
 | `Waypoint` | Destino marcado no mapa (botão direito): ícone e distância na HUD, preso à borda da tela quando fora da vista |
 | Astronauta | `Marte → Characters → Setup Astronaut`: FBX em `Art/Characters/Astronaut/` (fonte `arte/personagem/astronauta.blend`), Humanoid com mapa de ossos explícito (dedos fora de propósito), material URP e `Astronaut.controller`. Animações do Mixamo em `Art/Characters/Animations/Mixamo/` |
-| `TabletController` | Objeto **UI** (UI Toolkit: `Assets/UI/Tablet/Tablet.uxml` + `.uss`, `Assets/UI/MartePanelSettings.asset`): tablet em tela cheia com abas; a do **inventário** lê o jogador na simulação e manda `MoveSlot`. Enquanto aberto, trava o controle do jogador e esconde os nomes dos marcos |
+| `TabletController` (+ `.Inventory/.Suit/.Map/.Build.cs`, classe parcial) | Objeto **UI** (UI Toolkit: `Assets/UI/Tablet/Tablet.uxml` + `.uss`, `Assets/UI/MartePanelSettings.asset`): **PAD** (D20) com 4 abas; lê o jogador/mundo na simulação e manda comandos (`MoveSlot`, `SplitSlot`, `DropSlot`, `SortInventory`, `Equip/UnequipCargoModule`, `ScanSector`, `CancelScan`); depósitos e destino (`Waypoint`) na aba Mapa. O mapa lê os marcos e o limite do `JezeroWorldInfo` (`Resources/Terrain/JezeroWorldInfo`). Enquanto aberto, trava o controle do jogador e esconde os nomes dos marcos. Imagens em `Assets/UI/Tablet/Images/`, geradas por `ferramentas/ui/gerar_imagens_pad.py` |
 
 `Assets/Scripts/Player/FirstPersonController.cs` — controle em 1ª pessoa (Input System). Olhos a **1,75 m** do chão; o jogador nasce no pad de pouso olhando para a Mesa do Terraço (D16, `JezeroWorldInfo.startYaw`).
 `Assets/Shaders/MarsSky.shader` — céu em gradiente (paleta D12); a parte abaixo do horizonte tem a cor da névoa.

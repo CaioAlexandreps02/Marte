@@ -15,8 +15,8 @@ Centro das funções do jogador, preso no **antebraço esquerdo** do traje (como
 
 ## 2. Inventário: espaços com pilhas
 - **Modelo do Satisfactory:** cada espaço guarda uma pilha de um item. Minério empilha mais (ex.: 50), peças menos (ex.: 20).
-- **Começo pequeno de propósito:** ~**12 espaços** no traje.
-- **Crescimento:** **módulos de carga do traje** (pesquisa, +6 cada) · **carga do rover** (bem maior) · **caixas de
+- **Começo:** **24 espaços** no traje (D20, era ~12).
+- **Crescimento:** **módulos de carga do traje** (2 encaixes, +6 cada na mesma grade → até 36, D20) · **carga do rover** (bem maior) · **caixas de
   armazenamento** na base.
 - **Justificativa de jogo:** o traje tem um **compactador** que prensa o material coletado em cartuchos (ficção que
   explica carregar mais do que caberia de verdade).

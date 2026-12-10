@@ -1,16 +1,45 @@
-// PROVISÓRIO — base v0 (design/recursos-e-receitas-v0.md). 20 ticks = 1 s. Nomes no jogo entre parênteses.
+// PROVISÓRIO — base v0 (design/recursos-e-receitas-v0.md) + catálogo do PAD (D20). 20 ticks = 1 s.
 // Miner    (Extrator): ticksByGrade = ticks por item conforme o teor (40/20/10 = 30/60/120 por min); capacity = buffer.
 // Conveyor (Tubo de cápsulas): ticks pra cruzar 1 célula (20 = 60 itens/min); capacity = itens por célula.
 // Smelter  (Forno): recipes = receitas que o jogador escolhe (a 1ª é a padrão); capacity = buffer de entrada e de saída.
 // Storage  (Depósito): capacity = total de itens.
-// cost = o que sai do inventário ao construir.
+// Catálogo do PAD (aba Construção, D20): name, category, icon (Images/glyph_<icon>.png), cost (id do item → quantidade,
+// sai do inventário ao construir), description, locked (= requer pesquisa). Entradas com "id" e sem "type" são só do
+// catálogo (máquinas que ainda não existem na simulação). A ordem do arquivo é a ordem das categorias e cartões no PAD.
 [
-  { "type": "Miner",    "ticksByGrade": { "Low": 40, "Medium": 20, "High": 10 }, "capacity": 5,
-    "cost": [ { "item": "iron_plate", "count": 6 }, { "item": "iron_beam", "count": 2 }, { "item": "electronics_kit", "count": 1 } ] },
+  { "type": "Miner", "ticksByGrade": { "Low": 40, "Medium": 20, "High": 10 }, "capacity": 5,
+    "name": "Extrator", "category": "Extração", "icon": "drill",
+    "cost": { "iron_plate": 6, "iron_beam": 2, "electronics_kit": 1 },
+    "description": "Extrai minério ou solo marciano de um depósito e o entrega na saída."},
+  { "id": "atmo_collector", "name": "Coletor atmosférico", "category": "Extração", "icon": "collector", "cost": { "iron_ingot": 6 },
+    "description": "Capta e comprime a atmosfera marciana para os processadores."},
+  { "type": "Smelter", "capacity": 10, "recipes": [ "smelt_iron", "make_concrete" ],
+    "name": "Forno", "category": "Processamento", "icon": "heat",
+    "cost": { "iron_plate": 4, "concrete": 10, "electronics_kit": 1 },
+    "description": "Reduz minério de ferro a lingotes ou transforma solo marciano em concreto (receita escolhida)."},
+  { "id": "sinterer", "name": "Sinterizadora", "category": "Processamento", "icon": "press", "cost": { "martian_soil": 20, "iron_ingot": 3 },
+    "description": "Prensa e aquece o solo marciano para produzir revestimentos."},
+  { "id": "moxie", "name": "MOXIE", "category": "Processamento", "icon": "air", "cost": { "iron_ingot": 6 },
+    "description": "Usa o dióxido de carbono da atmosfera para produzir oxigênio."},
+  { "id": "sabatier", "name": "Reator Sabatier", "category": "Processamento", "icon": "reactor", "cost": { "iron_ingot": 8 },
+    "description": "Combina CO₂ e hidrogênio para produzir metano e água."},
+  { "id": "assembler", "name": "Montadora", "category": "Processamento", "icon": "printer", "cost": { "iron_ingot": 12 },
+    "description": "Monta componentes em lotes para abastecer a colônia."},
   { "type": "Conveyor", "ticks": 20, "capacity": 4,
-    "cost": [ { "item": "iron_plate", "count": 1 } ] },
-  { "type": "Smelter",  "capacity": 10, "recipes": [ "smelt_iron", "make_concrete" ],
-    "cost": [ { "item": "iron_plate", "count": 4 }, { "item": "concrete", "count": 10 }, { "item": "electronics_kit", "count": 1 } ] },
-  { "type": "Storage",  "capacity": 400,
-    "cost": [ { "item": "iron_plate", "count": 4 }, { "item": "concrete", "count": 6 } ] }
+    "name": "Tubo de cápsulas", "category": "Transporte", "icon": "pipe", "cost": { "iron_plate": 1 },
+    "description": "Estende a rede de cápsulas que leva peças e materiais."},
+  { "id": "tube_connector", "name": "Conector de tubo", "category": "Transporte", "icon": "connector", "cost": { "iron_ingot": 2 },
+    "description": "Une trechos da rede de cápsulas num ponto de conexão."},
+  { "id": "solar_panel", "name": "Painel solar", "category": "Energia", "icon": "solar", "cost": { "iron_ingot": 4 },
+    "description": "Converte luz do Sol em energia para a rede da base."},
+  { "id": "battery", "name": "Bateria", "category": "Energia", "icon": "battery", "cost": { "iron_ingot": 5 },
+    "description": "Armazena energia para a rede à noite."},
+  { "type": "Storage", "capacity": 400,
+    "name": "Depósito", "category": "Armazenamento", "icon": "cargo", "cost": { "iron_plate": 4, "concrete": 6 },
+    "description": "Guarda pilhas de materiais e peças na base."},
+  { "id": "gas_tank", "name": "Tanque de gás", "category": "Armazenamento", "icon": "tank", "cost": { "iron_ingot": 8 },
+    "description": "Armazena gás comprimido para a rede de processamento."},
+  { "id": "regolith_habitat", "name": "Habitat coberto de solo", "category": "Habitação", "icon": "base",
+    "cost": { "martian_soil": 60, "iron_ingot": 20 }, "locked": true,
+    "description": "Abrigo pressurizado com cobertura de solo marciano contra a radiação." }
 ]

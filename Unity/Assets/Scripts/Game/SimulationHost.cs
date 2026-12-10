@@ -32,16 +32,12 @@ namespace Marte.Game
             Data = GameData.Load(dir);
             World = new Simulation.World(Data, LoadNodes(dir));
             LocalPlayerId = World.Apply(Command.AddPlayer()).EntityId;
-            // D18: the base sector starts scanned (the robots mapped it before the player arrived).
-            if (world != null)
-            {
-                var start = SimGrid.ToCell(world.start);
-                var (sx, sy) = World.SectorOf(start.x, start.y);
-                World.Apply(Command.RevealSector(sx, sy));
-            }
+            // The base sector and its neighbours start scanned (Data/satellite.json: baseSector, initialRadius).
         }
 
         // Data/nodes.json positions are reference-frame km (like marcos.json); the simulation works in grid cells.
+        // Iron deposits are hidden until the satellite scans their sector; Martian soil patches are always visible
+        // (decision of 27/09: easy to find, no satellite).
         ResourceNode[] LoadNodes(string dir)
         {
             if (world == null) return Array.Empty<ResourceNode>();
@@ -50,7 +46,8 @@ namespace Marte.Game
             for (int i = 0; i < defs.Count; i++)
             {
                 var cell = SimGrid.ToCell(world.ReferenceToWorld(defs[i].XKm, defs[i].ZKm));
-                nodes[i] = new ResourceNode { X = cell.x, Y = cell.y, Item = defs[i].Item, Grade = defs[i].Grade };
+                int sector = defs[i].Item == "martian_soil" ? -1 : Data.Satellite.SectorAt(defs[i].XKm, defs[i].ZKm);
+                nodes[i] = new ResourceNode { X = cell.x, Y = cell.y, Item = defs[i].Item, Grade = defs[i].Grade, Sector = sector };
             }
             return nodes;
         }
@@ -68,6 +65,15 @@ namespace Marte.Game
             }
             if (ticks == MaxTicksPerFrame) accumulator = 0f;   // don't spiral after a long hitch
             if (ticks > 0) Ticked?.Invoke();
+        }
+
+        /// <summary>Tells the simulation the local player's cell (SimGrid, x = east, y = north). Only sends a command when the cell changed.</summary>
+        public void SyncPlayerCell(Vector3 trueWorldPosition)
+        {
+            var cell = SimGrid.ToCell(trueWorldPosition);
+            int x = cell.x, y = cell.y;
+            var p = LocalPlayer;
+            if (!p.HasCell || p.X != x || p.Y != y) Apply(Command.SetPlayerCell(LocalPlayerId, x, y));
         }
 
         public CommandResult Apply(Command command)

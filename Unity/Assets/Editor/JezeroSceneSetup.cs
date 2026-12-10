@@ -89,16 +89,11 @@ namespace Marte.EditorTools
             var doc = ui.AddComponent<UIDocument>();
             doc.panelSettings = EnsurePanelSettings();
             doc.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Tablet/Tablet.uxml");
-            var so = new SerializedObject(ui.AddComponent<TabletController>());
-            so.FindProperty("host").objectReferenceValue = host;
-            so.FindProperty("playerController").objectReferenceValue = player.GetComponent<FirstPersonController>();
-            so.FindProperty("arms").objectReferenceValue = arms;
-            so.ApplyModifiedPropertiesWithoutUndo();
-            // Map page (D18): relief image from ferramentas/terreno/mapa_tablet.py, satellite sectors and destination.
+            // Destination marked on the PAD map (right click) → icon and distance on the HUD.
             var waypoint = ui.AddComponent<Waypoint>();
             SetRefs(waypoint, ("player", player.transform), ("world", info));
-            SetRefs(ui.AddComponent<TabletMap>(), ("host", host), ("world", info), ("player", player.transform),
-                    ("waypoint", waypoint), ("relief", MapRelief()));
+            SetRefs(ui.AddComponent<TabletController>(), ("host", host),
+                    ("playerController", player.GetComponent<FirstPersonController>()), ("arms", arms), ("waypoint", waypoint));
             ui.SetActive(true);
         }
 
@@ -119,27 +114,6 @@ namespace Marte.EditorTools
             var head = body.transform.Find("AstronautHead").GetComponent<Renderer>();
             SetRefs(arms, ("cameraTransform", cam), ("body", capsule), ("head", head));
             return arms;
-        }
-
-        const string MapReliefPath = "Assets/UI/Tablet/MapaRelevo.png";
-
-        static Texture2D MapRelief()
-        {
-            var importer = (TextureImporter)AssetImporter.GetAtPath(MapReliefPath);
-            if (importer == null)
-            {
-                Debug.LogWarning("[Marte] " + MapReliefPath + " missing: run ferramentas/terreno/mapa_tablet.py");
-                return null;
-            }
-            if (importer.maxTextureSize != 2048 || importer.mipmapEnabled || importer.npotScale != TextureImporterNPOTScale.None)
-            {
-                importer.maxTextureSize = 2048;
-                importer.mipmapEnabled = false;
-                importer.npotScale = TextureImporterNPOTScale.None;
-                importer.wrapMode = TextureWrapMode.Clamp;
-                importer.SaveAndReimport();
-            }
-            return AssetDatabase.LoadAssetAtPath<Texture2D>(MapReliefPath);
         }
 
         static void SetRefs(Object target, params (string field, Object value)[] refs)

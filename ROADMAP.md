@@ -19,9 +19,9 @@ e consegue salvar e carregar. Tudo com cubos (arte vem depois).
 | 1 | 📝 ~~Ferramentas do jogador~~ → **D18** (tablet, inventário, coleta a laser, satélite) e ~~fabricação~~ → **D19** (Fabricador com fila, base inicial dos robôs) | Define o que o jogador faz antes da fábrica | ✅ 26/09 |
 | 2 | 📝 **Mini-sessão: recursos e receitas da Fatia 1** — 2–3 recursos, 1–2 receitas, custos, a partir do [catálogo de materiais](design/catalogo-materiais.md) e da D17 (forno de redução, teor). Pode começar com os placeholders de `Data/` | Define os `Data/*.json` | 🔶 27/09: Solo Marciano (depósitos visíveis, mancha) → forno → Concreto; ferro. Falta fechar a lista |
 | 3 | **Ponte Simulação ↔ Unity** com a **entidade do jogador e o inventário** na simulação (`SimulationHost`, tick 20/s, comandos; D5) | Base de tudo; a lógica testada já existe | ✅ 26/09 |
-| 4 | **Tablet** (Tab, tela cheia, aba Inventário) + HUD mínima | Ver o que tem e o que coletou | ✅ 26/09 (abas Mapa/Traje/Construção só com o título; F2 dá itens de teste) |
-| 5 | **Nós de recurso** perto da base (posição e teor em `Data/`) + **coletor a laser** (segurar para coletar) | Primeira ação de jogo "de verdade" | ✅ 26/09 (sem gasto de energia do traje ainda — entra com o traje) |
-| 6 | **Satélite**: setores de ~2×2 km, varredura pelo tablet (aba Mapa), destaque dos depósitos no terreno | Explorar para achar recurso (D11) | ✅ 27/09 (setores de 2 km, fila, 80 depósitos provisórios, destino na HUD, farol no terreno) |
+| 4 | **Tablet** (Tab, tela cheia, aba Inventário) + HUD mínima | Ver o que tem e o que coletou | ✅ 26/09 · **PAD completo (D20) implementado 10/12** — 4 abas, zoom de abertura, arrastar/dividir/descartar/ordenar, módulos de carga; O₂/energia ainda de exemplo; Fabricador estático. **Testar no Unity (PC Xeon)** · tablet antigo do PC Xeon substituído pelo PAD na junção de 10/12 |
+| 5 | **Nós de recurso** perto da base (posição e teor em `Data/`) + **coletor a laser** (segurar para coletar) | Primeira ação de jogo "de verdade" | ✅ 26/09 (PC Xeon; laser com efeitos, teor; sem gasto de energia do traje ainda) |
+| 6 | **Satélite**: setores de ~2×2 km, varredura pelo tablet (aba Mapa), destaque dos depósitos no terreno | Explorar para achar recurso (D11) | ✅ 10/12 (junção): `ScanSector` + **fila** (`CancelScan`), 84 depósitos (`Data/nodes.json`; ferro aparece depois da varredura, solo marciano sempre), destino com botão direito → HUD, farol no terreno |
 | 6b | **Base inicial** (D19) em cubos no pad: habitat (recarga), **Fabricador com fila automática**, painéis + bateria, caixa, robôs parados | Primeiras peças para construir | ⬜ |
 | 7 | 📝 **Mini-sessão: construção por planta, versão MVP** (D17) + **modo construção** (holograma, girar, colocar, remover; gasta itens) | Liga o inventário à fábrica | ⬜ |
 | 8 | **Máquinas e itens visíveis**: minerador → tubo de cápsulas → forno → depósito, com taxa e aviso de gargalo | "Fábricas que você vê e entende" | ⬜ |
@@ -123,6 +123,18 @@ Ordem sugerida pelo que bloqueia a implementação primeiro:
 - 📝 **Colônia leve** (indicador 🟢🟡🔴 por domo, bônus em vez de punição).
 - 📝 **Revisão da D10** (morte/volta pra Terra mais sutil ou sem).
 - 📝 **Cruzar** lista de desejos + validação (D17) com o [catálogo de materiais](design/catalogo-materiais.md) → lista final de materiais.
+
+## Fila de modelagem (Blender, 10/12/2026)
+| Ordem | O que | Status |
+|---|---|---|
+| 1 | Módulo pequeno da base (v5 aceita, melhorias no backlog) | ✅ |
+| 2 | Kit de corredores (tubos, rampa, hubs, antepara, câmara de ar) + montagem de teste | ✅ v4 (8/8 encaixes) |
+| 3 | Móveis modulares (1º conjunto de 8) | ✅ v4 (pendente: decisões porta→parede e costas retas) |
+| 4 | **Máquinas do MVP** (minerador, sinterizadora, forno de redução, montadora, MOXIE, Sabatier) + fundação 4×4, poste, **tubo de transporte fino ~0,8 m** com janelas e itens flutuando — conceitos `design/fabrica/conceitos-v2/` | ✅ v4 (56 encaixes no pátio) |
+| 5 | **Veículos** (D23, conceitos aprovados `design/veiculos/conceitos-v1/`): robôs auxiliares, rover aberto, minerador autônomo, rover pressurizado (suitport + acoplamento), caminhão, trator, poste de recarga | ✅ v5 (acoplamento 0,000 mm) |
+| 6 | Texturas de todas as peças juntas (desgaste, poeira) — etapa separada, depois da modelagem | ⬜ |
+
+> **Autorização do Caio (10/12/2026):** quando a **última modelagem da fila (item 5, veículos)** terminar, o Claude **commita e dá push de tudo** no GitHub (atualizações, imagens, renders, modelos, scripts e documentos) **sem precisar pedir de novo**. Vale só para esse momento (fim da fila); fora disso continua a regra do CLAUDE.md (pedir antes).
 
 ## Pendências técnicas soltas
 - CPU-Z no PC Xeon (D6) → decidir upgrade de RAM.
