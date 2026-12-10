@@ -13,6 +13,8 @@ namespace Marte.Game
     {
         const int MaxTicksPerFrame = 5;
 
+        [SerializeField] Marte.World.JezeroWorldInfo world;
+
         public GameData Data { get; private set; }
         public Simulation.World World { get; private set; }
         public int LocalPlayerId { get; private set; }
@@ -26,9 +28,31 @@ namespace Marte.Game
 
         void Awake()
         {
-            Data = GameData.Load(Path.Combine(Application.streamingAssetsPath, "Data"));
-            World = new Simulation.World(Data, Array.Empty<ResourceNode>());
+            string dir = Path.Combine(Application.streamingAssetsPath, "Data");
+            Data = GameData.Load(dir);
+            World = new Simulation.World(Data, LoadNodes(dir));
             LocalPlayerId = World.Apply(Command.AddPlayer()).EntityId;
+            // D18: the base sector starts scanned (the robots mapped it before the player arrived).
+            if (world != null)
+            {
+                var start = SimGrid.ToCell(world.start);
+                var (sx, sy) = World.SectorOf(start.x, start.y);
+                World.Apply(Command.RevealSector(sx, sy));
+            }
+        }
+
+        // Data/nodes.json positions are reference-frame km (like marcos.json); the simulation works in grid cells.
+        ResourceNode[] LoadNodes(string dir)
+        {
+            if (world == null) return Array.Empty<ResourceNode>();
+            var defs = GameData.LoadNodes(dir);
+            var nodes = new ResourceNode[defs.Count];
+            for (int i = 0; i < defs.Count; i++)
+            {
+                var cell = SimGrid.ToCell(world.ReferenceToWorld(defs[i].XKm, defs[i].ZKm));
+                nodes[i] = new ResourceNode { X = cell.x, Y = cell.y, Item = defs[i].Item, Grade = defs[i].Grade };
+            }
+            return nodes;
         }
 
         void Update()

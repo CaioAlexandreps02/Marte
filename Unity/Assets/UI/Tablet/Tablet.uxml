@@ -1,8 +1,14 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="Tablet.uss" />
     <ui:VisualElement name="root" class="root" picking-mode="Ignore">
+        <ui:VisualElement name="crosshair" class="crosshair" picking-mode="Ignore" />
+        <ui:Label name="hud-action" class="hud-action" text="" picking-mode="Ignore" />
+        <ui:VisualElement name="hud-waypoint" class="hud-waypoint" picking-mode="Ignore">
+            <ui:Label text="◎" class="hud-waypoint-icon" picking-mode="Ignore" />
+            <ui:Label name="hud-waypoint-text" class="hud-waypoint-text" picking-mode="Ignore" />
+        </ui:VisualElement>
         <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
-            <ui:Label name="hud-hint" class="hud-hint" text="Tab: tablet   ·   F2: itens de teste" picking-mode="Ignore" />
+            <ui:Label name="hud-hint" class="hud-hint" text="Tab: tablet   ·   botão esquerdo: coletar   ·   F2: itens de teste" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="tablet" class="tablet">
             <ui:VisualElement class="tablet-frame">
@@ -24,8 +30,23 @@
                         <ui:Label class="page-help" text="Clique num espaço e depois em outro para mover, trocar ou juntar a pilha." />
                     </ui:VisualElement>
                     <ui:VisualElement name="page-mapa" class="page">
-                        <ui:Label class="page-title" text="Mapa" />
-                        <ui:Label class="page-soon" text="Mapa da região e satélite de prospecção por setores — em breve (D18)." />
+                        <ui:VisualElement class="map-row">
+                            <ui:VisualElement name="map-view" class="map-view">
+                                <ui:VisualElement name="map-content" class="map-content" picking-mode="Ignore" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="map-side">
+                                <ui:Label class="page-title" text="Satélite de prospecção" />
+                                <ui:Label name="map-sat" class="map-info" />
+                                <ui:Label name="map-hover" class="map-info map-hover" />
+                                <ui:VisualElement class="map-legend">
+                                    <ui:Label class="map-legend-item legend-iron" text="◆ Minério de ferro" />
+                                    <ui:Label class="map-legend-item legend-soil" text="◆ Solo marciano" />
+                                    <ui:Label class="map-legend-item legend-player" text="▲ Você" />
+                                    <ui:Label class="map-legend-item legend-target" text="◎ Destino" />
+                                </ui:VisualElement>
+                                <ui:Label class="page-help" text="Clique num setor: varrer (clique de novo: cancelar) · Botão direito: marcar ou tirar destino · Roda: zoom · Arrastar: mover · C: centralizar em você" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement name="page-traje" class="page">
                         <ui:Label class="page-title" text="Traje" />

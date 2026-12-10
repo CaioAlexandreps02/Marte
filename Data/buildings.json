@@ -1,11 +1,16 @@
-// PROVISÓRIO — stats placeholder, sem balanceamento. 20 ticks = 1 s.
-// Miner:    ticks = ticks por item;          capacity = buffer de saída.
-// Conveyor: ticks = ticks pra cruzar 1 célula; capacity = itens por célula.
-// Smelter:  recipe = receita fixa;            capacity = buffer de entrada e de saída (cada).
-// Storage:  capacity = total de itens.
+// PROVISÓRIO — base v0 (design/recursos-e-receitas-v0.md). 20 ticks = 1 s. Nomes no jogo entre parênteses.
+// Miner    (Extrator): ticksByGrade = ticks por item conforme o teor (40/20/10 = 30/60/120 por min); capacity = buffer.
+// Conveyor (Tubo de cápsulas): ticks pra cruzar 1 célula (20 = 60 itens/min); capacity = itens por célula.
+// Smelter  (Forno): recipes = receitas que o jogador escolhe (a 1ª é a padrão); capacity = buffer de entrada e de saída.
+// Storage  (Depósito): capacity = total de itens.
+// cost = o que sai do inventário ao construir.
 [
-  { "type": "Miner",    "ticks": 40, "capacity": 5 },
-  { "type": "Conveyor", "ticks": 10, "capacity": 4 },
-  { "type": "Smelter",  "capacity": 10, "recipe": "smelt_iron" },
-  { "type": "Storage",  "capacity": 100 }
+  { "type": "Miner",    "ticksByGrade": { "Low": 40, "Medium": 20, "High": 10 }, "capacity": 5,
+    "cost": [ { "item": "iron_plate", "count": 6 }, { "item": "iron_beam", "count": 2 }, { "item": "electronics_kit", "count": 1 } ] },
+  { "type": "Conveyor", "ticks": 20, "capacity": 4,
+    "cost": [ { "item": "iron_plate", "count": 1 } ] },
+  { "type": "Smelter",  "capacity": 10, "recipes": [ "smelt_iron", "make_concrete" ],
+    "cost": [ { "item": "iron_plate", "count": 4 }, { "item": "concrete", "count": 10 }, { "item": "electronics_kit", "count": 1 } ] },
+  { "type": "Storage",  "capacity": 400,
+    "cost": [ { "item": "iron_plate", "count": 4 }, { "item": "concrete", "count": 6 } ] }
 ]

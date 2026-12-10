@@ -128,3 +128,39 @@
     precisa ir junto) e os dados para `StreamingAssets/Data`.
   - Unity: `SimulationHost` (tick 20/s, jogador local) e **tablet** em UI Toolkit (Tab; abas Inventário/Mapa/Traje/
     Construção; mover/juntar pilhas por clique; F2 = itens de teste). Testado em Play.
+- **Coleta à mão (Fatia 1, passo 5):** simulação com teor (`Grade`), `StartCollect`/`StopCollect` e coleta por tick
+  (`Data/collection.json`: 3 s / 2 s / 1,25 s por item para teor baixo/médio/alto; alcance 8 m), para ao encher o
+  inventário; 23 testes. `Data/nodes.json` com 4 nós perto da base (coordenadas de referência). Unity: nós como rochas
+  coloridas, **coletor a laser** (segurar o botão esquerdo), mira e status na HUD. `Run In Background` ligado no projeto.
+- **Braços em 1ª pessoa (D7, provisórios):** `FirstPersonArms` monta os antebraços do traje com primitivas nas cores da
+  D12 (luvas, faixa ciano, tablet no antebraço esquerdo, coletor na mão direita) e anima por código: balanço ao andar,
+  respiração parada, braço direito mirando/tranco ao disparar, braço esquerdo levantando o tablet antes da tela abrir.
+  Coleta mais bonita: raio pulsando, faíscas no ponto atingido e fragmentos da rocha voando até o coletor (coletor
+  magnético, D18). Nós de recurso agora têm colisor no formato de cada pedra (o laser não "acerta o ar" mais).
+- **Personagem 3D (astronauta):** imagem gerada por IA (4 vistas, prompt em `referencias/personagem/`) → modelo no
+  Meshy (10,4 mil triângulos, texturas cor/normal/metal-rugosidade) → **rig feito no Blender** via Blender MCP
+  (esqueleto humanoide de 30 ossos posicionado por análise da malha; pesos calculados numa cópia remalhada em voxels e
+  transferidos, porque a malha da IA não é fechada) → FBX em `Unity/Assets/Art/Characters/Astronaut/`. Fonte em
+  `arte/personagem/astronauta.blend`. Unity: `Marte → Characters → Setup Astronaut` configura Humanoid com mapa de ossos
+  explícito, texturas e material URP Lit. Avatar válido. Blender 5.2 + MCP for Blender instalados neste PC.
+- **Corpo inteiro em 1ª pessoa (D7 revista):** astronauta animado sob a câmera (`Player/Body`), capacete separado no
+  Blender e desenhado só como sombra pro próprio jogador. Animator `Astronaut.controller` (parado → andar → correr por
+  velocidade; pose parada tirada do 1º quadro de "Start Walking" até baixar um idle de verdade). 31 animações do Mixamo
+  em `Art/Characters/Animations/Mixamo/` (importadas como Humanoid por `MixamoAnimationPostprocessor`). `FirstPersonArms`
+  reescrito: IK leva a mão direita com o coletor à frente (dedos fechados no cabo), levanta o antebraço esquerdo com a
+  placa do tablet virada pros olhos (cabeça inclina 30°), e na corrida as mãos "bombeiam" até a borda de baixo da tela.
+  Olhando pra baixo, o corpo recua 12 cm pra gola não tapar a vista. Gravidade continua 9,81 (correção pra 3,71 depois).
+- **Aba Mapa + satélite (Fatia 1, passo 6):** simulação com setores (`Data/satellite.json`: 500 células = 2 km,
+  2 min por setor, fila de até 6), comandos `QueueScan`/`CancelScan`/`RevealSector`, varredura por tick, setores
+  varridos no save; 7 testes novos (30 no total). `ferramentas/terreno/mapa_tablet.py` gera o relevo do tablet
+  (`Unity/Assets/UI/Tablet/MapaRelevo.png`, 2048 px) e, com `--depositos`, 80 depósitos provisórios de ferro e regolito
+  (semente fixa; área jogável, fora do lago, das encostas e do topo das mesas) em `Data/nodes.json`. Unity: `TabletMap`
+  (setores clicáveis, zoom/arrastar, marcos, você, depósitos achados), `Waypoint` (destino com botão direito, ícone e
+  distância na HUD), farol sobre depósitos descobertos, setor da base já varrido no início. Compilado em modo batch
+  (`JezeroSceneSetup.SetupAndSaveBatch`); falta testar jogando.
+- **Solo Marciano:** "Regolito" renomeado (id `martian_soil`); decidido que tem depósitos visíveis (mancha de solo,
+  sem satélite) e vira **Concreto** num forno sem misturas (item `concrete` + receita provisória `make_concrete`).
+  Descartados: água do solo, ferro do solo, "qualquer chão + rendimento por terreno".
+- **Recursos e receitas v0** (`design/recursos-e-receitas-v0.md`): itens placa/viga/kit eletrônico, forno com receita
+  escolhida (`SetRecipe`: ferro ou concreto), extrator com velocidade por teor, coleta à mão mais lenta, tubo 60/min,
+  custos das construções em `buildings.json`, `fabricator.json` e `start.json`, tudo validado; 35 testes.

@@ -17,11 +17,11 @@ e consegue salvar e carregar. Tudo com cubos (arte vem depois).
 | # | Passo | Por que nesta ordem | Status |
 |---|---|---|---|
 | 1 | 📝 ~~Ferramentas do jogador~~ → **D18** (tablet, inventário, coleta a laser, satélite) e ~~fabricação~~ → **D19** (Fabricador com fila, base inicial dos robôs) | Define o que o jogador faz antes da fábrica | ✅ 26/09 |
-| 2 | 📝 **Mini-sessão: recursos e receitas da Fatia 1** — 2–3 recursos, 1–2 receitas, custos, a partir do [catálogo de materiais](design/catalogo-materiais.md) e da D17 (forno de redução, teor). Pode começar com os placeholders de `Data/` | Define os `Data/*.json` | ⬜ |
+| 2 | 📝 **Mini-sessão: recursos e receitas da Fatia 1** — 2–3 recursos, 1–2 receitas, custos, a partir do [catálogo de materiais](design/catalogo-materiais.md) e da D17 (forno de redução, teor). Pode começar com os placeholders de `Data/` | Define os `Data/*.json` | 🔶 27/09: Solo Marciano (depósitos visíveis, mancha) → forno → Concreto; ferro. Falta fechar a lista |
 | 3 | **Ponte Simulação ↔ Unity** com a **entidade do jogador e o inventário** na simulação (`SimulationHost`, tick 20/s, comandos; D5) | Base de tudo; a lógica testada já existe | ✅ 26/09 |
 | 4 | **Tablet** (Tab, tela cheia, aba Inventário) + HUD mínima | Ver o que tem e o que coletou | ✅ 26/09 (abas Mapa/Traje/Construção só com o título; F2 dá itens de teste) |
-| 5 | **Nós de recurso** perto da base (posição e teor em `Data/`) + **coletor a laser** (segurar para coletar) | Primeira ação de jogo "de verdade" | ⬜ |
-| 6 | **Satélite**: setores de ~2×2 km, varredura pelo tablet (aba Mapa), destaque dos depósitos no terreno | Explorar para achar recurso (D11) | ⬜ |
+| 5 | **Nós de recurso** perto da base (posição e teor em `Data/`) + **coletor a laser** (segurar para coletar) | Primeira ação de jogo "de verdade" | ✅ 26/09 (sem gasto de energia do traje ainda — entra com o traje) |
+| 6 | **Satélite**: setores de ~2×2 km, varredura pelo tablet (aba Mapa), destaque dos depósitos no terreno | Explorar para achar recurso (D11) | ✅ 27/09 (setores de 2 km, fila, 80 depósitos provisórios, destino na HUD, farol no terreno) |
 | 6b | **Base inicial** (D19) em cubos no pad: habitat (recarga), **Fabricador com fila automática**, painéis + bateria, caixa, robôs parados | Primeiras peças para construir | ⬜ |
 | 7 | 📝 **Mini-sessão: construção por planta, versão MVP** (D17) + **modo construção** (holograma, girar, colocar, remover; gasta itens) | Liga o inventário à fábrica | ⬜ |
 | 8 | **Máquinas e itens visíveis**: minerador → tubo de cápsulas → forno → depósito, com taxa e aviso de gargalo | "Fábricas que você vê e entende" | ⬜ |
@@ -64,8 +64,8 @@ e consegue salvar e carregar. Tudo com cubos (arte vem depois).
 Já existe a lógica em `Simulation/`; falta a ponte com o Unity.
 | Item | Status |
 |---|---|
-| Ponte Simulation ↔ Unity (host local, tick 20/s, Unity só lê estado e envia comandos) | ⬜ |
-| Coletar à mão (minério → inventário) | ⬜ |
+| Ponte Simulation ↔ Unity (host local, tick 20/s, Unity só lê estado e envia comandos) | ✅ 26/09 |
+| Coletar à mão (minério → inventário) | ✅ 26/09 |
 | Colocar/girar/remover minerador, esteira, fundição, baú (cubos) | ⬜ |
 | Itens visíveis nas esteiras (arrays, sem objeto por item) | ⬜ |
 | Grade de construção sobre o terreno real (célula da simulação ↔ posição no mundo) | ⬜ |
@@ -105,7 +105,7 @@ Já existe a lógica em `Simulation/`; falta a ponte com o Unity.
 | Item | Status |
 |---|---|
 | 📝 **Art bible** (paleta D12, referências `referencias/estilo/`) | 📝 D12 |
-| Modelos básicos de máquinas, domo, traje (braços + ferramenta) | ⬜ |
+| Modelos básicos de máquinas, domo, traje (braços + ferramenta) | 🔶 27/09: astronauta 3D (Meshy + rig no Blender), corpo inteiro em 1ª pessoa, animações do Mixamo |
 
 ## Sessões de design pendentes
 Ordem sugerida pelo que bloqueia a implementação primeiro:

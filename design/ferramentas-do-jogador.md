@@ -40,6 +40,14 @@ Centro das funções do jogador, preso no **antebraço esquerdo** do traje (como
   - **Base real:** a sonda MRO mapeou minerais de Marte da órbita com o espectrômetro CRISM.
   - **Melhorias:** mais satélites, varredura mais rápida.
 - **Início:** o setor da base já vem varrido, com 2–3 depósitos perto (dá pra coletar logo).
+- **Decidido em 27/09/2026 (aba Mapa):** visual de **relevo realista** (vista de cima sombreada, cores D12) com grade
+  de setores, ícones e marcos em ciano por cima; satélite varre **um setor por vez, com fila** (tempo em `Data/`);
+  **destino marcável** no mapa (clique num ponto/depósito) com marcador e distância na HUD; depósitos **provisórios de
+  ferro e regolito espalhados** pela área jogável (semente fixa, `Data/nodes.json`) até a sessão de recursos.
+  Plano: varredura na simulação (comandos de fila/varredura por tick, setores varridos no estado salvo, com testes);
+  imagem do mapa gerada pelo pipeline do terreno a partir de `cache/grade_28x25.npy` (reaproveitando `hillshade`);
+  script com semente para os depósitos (fora de água e encostas íngremes); aba Mapa com zoom/arrastar, setores
+  (varrido / na fila / varrendo / não varrido), jogador, base, marcos e depósitos; destaque dos depósitos varridos no terreno.
 - **Scanner de mão — depois, junto com as cavernas:** pulso que mostra depósitos num raio de ~150 m (como o do
   Satisfactory), para onde o satélite não enxerga: **cavernas, gelo no subsolo, poços**. É o "radar de subsolo +
   espectrômetro" da D17 (11.3). Simples: um botão, ícones no HUD.

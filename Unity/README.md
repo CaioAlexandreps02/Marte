@@ -30,7 +30,8 @@ Outros menus: **Import Landmarks Only** (só os marcos, depois de mudar `marcos.
 | **F** | liga/desliga **voo**: WASD na direção do olhar, Espaço sobe, Ctrl desce, Shift acelera (80 → 400 m/s) |
 | **M** | nomes dos marcos: próximos (3 km) → todos → esconder |
 | **Tab** | abre/fecha o **tablet** (D18); Esc também fecha. Inventário: clique num espaço e depois em outro para mover/trocar/juntar |
-| **F2** | teste: dá minério de ferro, regolito e lingotes (até existir a coleta) |
+| **Botão esquerdo** (segurar, mirando um nó de recurso a até 8 m) | **coletor a laser** (D18): 1 item a cada 1,25–3 s conforme o teor |
+| **F2** | teste: dá minério de ferro, solo marciano e lingotes |
 | Esc / clique | solta / prende o mouse |
 
 ## Arquitetura do mundo (`Assets/Scripts/World/`)
@@ -48,6 +49,13 @@ Outros menus: **Import Landmarks Only** (só os marcos, depois de mudar `marcos.
 | Script | O que faz |
 |---|---|
 | `SimulationHost` | Objeto **Simulation**: carrega `StreamingAssets/Data`, cria o mundo da simulação (`Marte.Simulation.World`) com o **jogador local** e roda o tick fixo de 20/s. Tudo muda por `Apply(Command)` (D5); evento `StateChanged` para a UI |
+| `SimGrid` | Células da simulação ↔ posição no mapa (célula de 4 m, provisório até a grade de construção) |
+| `ResourceNodeViews` | Objeto **Resources**: nós de `Data/nodes.json` como rochas coloridas (ferro = ferrugem, solo marciano = bege; mais forte = teor mais alto) com colisor |
+| `CollectorTool` | No jogador: mira pelo centro da tela; segurando o botão esquerdo manda `StartCollect`/`StopCollect` e desenha o raio; status na HUD (`hud-action`); efeitos de faíscas e fragmentos voando até a ferramenta |
+| `FirstPersonArms` | No corpo do astronauta (`Player/Body`): alimenta o Animator (velocidade), esconde o capacete (só sombra), IK pro coletor (mão direita), tablet (antebraço esquerdo) e o "bombear" das mãos na corrida. `ToolTip` = origem do raio |
+| `TabletMap` | Aba Mapa do tablet: relevo (`UI/Tablet/MapaRelevo.png`, gerado por `ferramentas/terreno/mapa_tablet.py`), setores do satélite (clique = varrer/cancelar), depósitos achados, marcos, jogador; roda = zoom, arrastar = mover, C = centralizar |
+| `Waypoint` | Destino marcado no mapa (botão direito): ícone e distância na HUD, preso à borda da tela quando fora da vista |
+| Astronauta | `Marte → Characters → Setup Astronaut`: FBX em `Art/Characters/Astronaut/` (fonte `arte/personagem/astronauta.blend`), Humanoid com mapa de ossos explícito (dedos fora de propósito), material URP e `Astronaut.controller`. Animações do Mixamo em `Art/Characters/Animations/Mixamo/` |
 | `TabletController` | Objeto **UI** (UI Toolkit: `Assets/UI/Tablet/Tablet.uxml` + `.uss`, `Assets/UI/MartePanelSettings.asset`): tablet em tela cheia com abas; a do **inventário** lê o jogador na simulação e manda `MoveSlot`. Enquanto aberto, trava o controle do jogador e esconde os nomes dos marcos |
 
 `Assets/Scripts/Player/FirstPersonController.cs` — controle em 1ª pessoa (Input System). Olhos a **1,75 m** do chão; o jogador nasce no pad de pouso olhando para a Mesa do Terraço (D16, `JezeroWorldInfo.startYaw`).

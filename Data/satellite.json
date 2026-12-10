@@ -1,0 +1,4 @@
+// PROVISÓRIO — satélite de prospecção (D18). 20 ticks = 1 s.
+// sectorCells = lado do setor em células da grade (500 células de 4 m = 2 km; origem no centro do mapa).
+// scanTicks = tempo de varredura de um setor (2400 = 2 min). maxQueue = setores na fila (inclui o que está varrendo).
+{ "sectorCells": 500, "scanTicks": 2400, "maxQueue": 6 }

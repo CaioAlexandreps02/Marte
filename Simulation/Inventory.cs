@@ -13,6 +13,9 @@ namespace Marte.Simulation
     {
         public int Id;
         public Slot[] Inventory = new Slot[0];
+        // Coleta à mão em andamento (D18): nó na célula (CollectX, CollectY), progresso em ticks até o próximo item.
+        public bool Collecting;
+        public int CollectX, CollectY, CollectProgress;
     }
 
     /// <summary>Regras do inventário de espaços com pilhas (D18). Só a simulação chama; o Unity manda comandos.</summary>
@@ -59,6 +62,14 @@ namespace Marte.Simulation
                 if (s.Count == 0) s.Item = -1;
             }
             return removed;
+        }
+
+        /// <summary>Cabe pelo menos 1 unidade de `item`?</summary>
+        public static bool CanAdd(Slot[] inv, GameData data, int item)
+        {
+            foreach (var s in inv)
+                if (s.Empty || (s.Item == item && s.Count < data.Items[item].Stack)) return true;
+            return false;
         }
 
         public static int CountOf(Slot[] inv, int item)

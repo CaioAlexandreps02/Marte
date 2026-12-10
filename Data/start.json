@@ -1,0 +1,9 @@
+// PROVISÓRIO — começo do jogo (base v0). baseBox = o que a caixa da base inicial já tem (carga do pouso, D19).
+// A base também vem com 1 Forno montado pelos robôs (entra com a base inicial, passo 6b do ROADMAP).
+{
+  "baseBox": [
+    { "item": "iron_plate",      "count": 20 },
+    { "item": "iron_beam",       "count": 4 },
+    { "item": "electronics_kit", "count": 6 }
+  ]
+}

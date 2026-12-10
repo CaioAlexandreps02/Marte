@@ -59,7 +59,11 @@
 
 ## D7 — Câmera: 1ª pessoa a pé, 3ª pessoa nos veículos (24/09/2026)
 
-- **A pé: 1ª pessoa** (padrão Subnautica/Satisfactory). Só braços + ferramenta na tela → evita animação de corpo inteiro.
+- **A pé: 1ª pessoa** (padrão Subnautica/Satisfactory). ~~Só braços + ferramenta na tela~~ → **revisto em 27/09/2026:
+  corpo inteiro em 1ª pessoa** (astronauta 3D animado, capacete invisível só pro próprio jogador, sombra completa).
+  Braços ficam caídos e fora da tela; aparecem ao **correr** (mãos "bombeiam" até a borda de baixo), ao **olhar pra
+  baixo** (vê peito, braços e pernas) e ao **usar coletor/tablet** (IK leva a mão à frente). O mesmo corpo serve pro
+  co-op (D5) e pra sombra.
 - **Veículos: 3ª pessoa** (rover, caminhões etc.).
 - Possível extra futuro e barato: câmera de foto em 3ª pessoa (pose parada), pra mostrar o personagem.
 
@@ -224,11 +228,38 @@ Detalhes: [design/fabricacao-e-base-inicial.md](design/fabricacao-e-base-inicial
 - **Itens de máquina removida caem no chão e ficam lá** (estilo Minecraft/Satisfactory), não somem.
 - **Água em duas frentes (aprovado como direção):** (1) **hidrogênio da Terra + CO₂ do ar** (Sabatier) → água + metano/combustível; (2) **gelo escondido em cavernas** (e locais especiais) como alternativa [JOGO].
 - **Alumínio:** meio-termo de energia (não tão caro quanto na vida real).
-- **Nome do regolito:** finalistas **Basalto** e **Solo Marciano** — decidir depois.
+- **Nome do regolito:** ~~finalistas Basalto e Solo Marciano~~ → **Solo Marciano** (decidido 27/09/2026). Basalto
+  continua como outro recurso (rocha, pedreira).
+- **Solo Marciano (27/09/2026, versão simples escolhida pelo Caio):**
+  - **Tem depósitos** (ponto específico), **vários e fáceis de achar/identificar** — não sai de qualquer chão.
+    (Descartado: "qualquer lugar + rendimento por terreno", achado complexo demais.) **Sempre visíveis, sem satélite:**
+    cada depósito é uma **mancha** de solo mais claro e fofo, bem diferente do chão em volta, e já aparece no mapa do
+    tablet. O satélite fica para os minérios escondidos (ferro etc.). Quantidade: a definir jogando.
+  - **Matéria-prima:** coleta à mão (coletor) ou por um **extrator** no depósito (estilo extrator de concreto do
+    Surviving Mars), que abre uma **cavidade rasa** que cresce até um limite (visual; o relevo e a colisão não mudam;
+    fica salva). Sem destroços de fora: tudo vira material.
+  - **Processamento:** Solo Marciano → **forno** → **Concreto**, sem misturar mais nada. Receita provisória
+    `make_concrete` em `Data/recipes.json`.
+  - **Não** gera água nem ferro (ideias de água do solo / separador magnético descartadas por simplicidade).
+- **Recursos e receitas — base v0 (27/09/2026, aprovada para começar):** ferro (satélite) + Solo Marciano (manchas);
+  Extrator (30/60/120 por min pelo teor), Forno com receita escolhida (lingote 30/min, concreto 15/min), tubo 60/min,
+  Fabricador (placa, viga), kit eletrônico vindo da Terra, custos das construções, forno + estoque na base inicial.
+  Detalhes: [design/recursos-e-receitas-v0.md](design/recursos-e-receitas-v0.md).
 - **Terraformação: parecida com o Surviving Mars** (parâmetros globais alimentados por construções e projetos especiais). Detalhar na sessão de terraformação.
 - **Usos dos metais (direção):** magnésio → drones e algumas peças de veículos, redutor pra fazer **silício** (com sílica) e **titânio**, e fertilizante (agricultura). Estrutura do domo: **aço** e/ou **alumínio** (definir).
 - **Aço = ferro + carbono**; carbono vem do CO₂ do ar ou dos carbonatos do delta (ambos reais em Jezero).
 - **Magnésio em mais de um lugar:** olivina no fundo da cratera **e** serpentina na borda (ambos reais). Nós submersos após a terraformação podem ser minerados com tecnologia de extração subaquática (a definir).
+
+## D20 — Barra de ferramentas do traje + projetor de construção (27/09/2026)
+
+- **Mistura do Subnautica com o Satisfactory:** uma **barra de ferramentas do traje** no canto inferior direito (poucos
+  slots, teclas 1/2/3… ou roda do mouse; ferramenta ativa destacada com o nome; o astronauta segura a ferramenta ativa).
+  Não é uma barra de itens: **máquinas não são itens**, são pagas com materiais ao construir (D17/D19).
+- **Slots:** (1) **Coletor** (laser, D18) · (2) **Projetor de construção** — a "arma de construção" do Satisfactory
+  com a ficção do jogo: catálogo rápido com custo, **holograma** no chão (verde/vermelho), R gira, clique constrói e o
+  material sai do inventário, lembra a última máquina · (3) **Desmontar** (material volta) · depois **Scanner**
+  (cavernas) e **Terraplanagem** (D14).
+- **Futuro:** planta colocada sem material fica no chão para os **robôs** completarem (D17).
 
 ## D15 — Marcos, área jogável e canyon (25/09/2026)
 

@@ -1,4 +1,6 @@
-// PROVISÓRIO — receitas placeholder, sem balanceamento. ticks: 20 ticks = 1 s.
+// PROVISÓRIO — receitas do Forno (base v0). ticks: 20 ticks = 1 s.
+// smelt_iron: 1 minério -> 1 lingote em 2 s (30/min). make_concrete: 2 solo -> 1 concreto em 4 s (15/min).
 [
-  { "id": "smelt_iron", "input": "iron_ore", "inputCount": 1, "output": "iron_ingot", "outputCount": 1, "ticks": 60 }
+  { "id": "smelt_iron",    "input": "iron_ore",     "inputCount": 1, "output": "iron_ingot", "outputCount": 1, "ticks": 40 },
+  { "id": "make_concrete", "input": "martian_soil", "inputCount": 2, "output": "concrete",   "outputCount": 1, "ticks": 80 }
 ]

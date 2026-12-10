@@ -1,0 +1,6 @@
+// PROVISÓRIO — coleta à mão com o laser (D18). Lenta de propósito: o extrator é 3–4× mais rápido.
+// handTicksPerItem = ticks por item conforme o teor do nó (80/60/40 = 15/20/30 por min). handRangeM = alcance do laser (m).
+{
+  "handTicksPerItem": { "Low": 80, "Medium": 60, "High": 40 },
+  "handRangeM": 8
+}

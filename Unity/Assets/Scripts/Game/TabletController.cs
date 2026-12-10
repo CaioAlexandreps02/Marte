@@ -15,6 +15,11 @@ namespace Marte.Game
     {
         [SerializeField] SimulationHost host;
         [SerializeField] Marte.Player.FirstPersonController playerController;
+        [SerializeField] Marte.Player.FirstPersonArms arms;
+
+        // The screen opens once the forearm is up (D18: raise the arm, look, the tablet fills the view).
+        const float ShowScreenAt = 0.9f;
+        bool wantOpen;
 
         static readonly string[] Pages = { "inventario", "mapa", "traje", "construcao" };
 
@@ -55,9 +60,19 @@ namespace Marte.Game
         {
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
-            if (keyboard.tabKey.wasPressedThisFrame) SetOpen(!IsOpen);
-            else if (IsOpen && keyboard.escapeKey.wasPressedThisFrame) SetOpen(false);
+            if (keyboard.tabKey.wasPressedThisFrame) Request(!wantOpen);
+            else if (wantOpen && keyboard.escapeKey.wasPressedThisFrame) Request(false);
+            if (wantOpen && !IsOpen && (arms == null || arms.TabletRaise >= ShowScreenAt)) SetOpen(true);
             if (keyboard.f2Key.wasPressedThisFrame) GiveTestItems();
+        }
+
+        // Tab: raise the arm first (input locked right away); the screen follows in SetOpen.
+        void Request(bool open)
+        {
+            wantOpen = open;
+            if (arms != null) arms.ShowTablet = open;
+            if (playerController != null) playerController.InputEnabled = !open;
+            if (!open) SetOpen(false);
         }
 
         void SetOpen(bool open)
@@ -145,7 +160,7 @@ namespace Marte.Game
             if (host == null) return;
             int id = host.LocalPlayerId;
             host.Apply(Command.GiveItems(id, host.Data.ItemIndex("iron_ore"), 30));
-            host.Apply(Command.GiveItems(id, host.Data.ItemIndex("regolith"), 20));
+            host.Apply(Command.GiveItems(id, host.Data.ItemIndex("martian_soil"), 20));
             host.Apply(Command.GiveItems(id, host.Data.ItemIndex("iron_ingot"), 8));
         }
     }

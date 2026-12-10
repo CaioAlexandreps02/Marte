@@ -150,6 +150,7 @@ namespace Marte.EditorTools
                 };
             }
             info.landmarks = landmarks;
+            info.referenceOffset = new Vector2(meta.referencia.desloc_x_m, meta.referencia.desloc_z_m);
 
             var target = Array.Find(landmarks, l => l.id == StartLookAt);
             if (!string.IsNullOrEmpty(target.id))

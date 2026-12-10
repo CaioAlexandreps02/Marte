@@ -16,6 +16,30 @@
     font-size: 14px;
 }
 
+/* Mira e status da ação (coleta etc.) */
+.crosshair {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    margin-top: -3px;
+    border-radius: 3px;
+    background-color: rgba(242, 243, 245, 0.85);
+}
+
+.hud-action {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 56%;
+    -unity-text-align: middle-center;
+    color: #F2F3F5;
+    font-size: 16px;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+}
+
 /* ---- Tablet ---- */
 .tablet {
     position: absolute;
@@ -117,6 +141,151 @@
     color: #5E6670;
     font-size: 13px;
     margin-top: 6px;
+}
+
+/* ---- Mapa (D18) ---- */
+.map-row {
+    flex-direction: row;
+    flex-grow: 1;
+}
+
+.map-view {
+    flex-grow: 1;
+    overflow: hidden;
+    background-color: #0B0F14;
+    border-width: 1px;
+    border-color: rgba(140, 242, 255, 0.3);
+    border-radius: 8px;
+}
+
+.map-content {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.map-side {
+    width: 300px;
+    padding-left: 16px;
+}
+
+.map-info {
+    color: #D9DDE2;
+    font-size: 14px;
+    white-space: normal;
+    margin-bottom: 10px;
+}
+
+.map-hover {
+    color: #8CF2FF;
+    min-height: 60px;
+}
+
+.map-legend {
+    margin-bottom: 10px;
+}
+
+.map-legend-item {
+    font-size: 13px;
+    color: #D9DDE2;
+}
+
+.legend-iron { color: #E8743C; }
+.legend-soil { color: #F0E1B4; }
+.legend-player { color: #40D9FF; }
+.legend-target { color: #FFC247; }
+
+/* Setores: posição e tamanho em % do mapa, definidos no código. */
+.sector {
+    position: absolute;
+    border-width: 1px;
+    border-color: rgba(64, 217, 255, 0.25);
+}
+
+.sector:hover {
+    border-color: #8CF2FF;
+    background-color: rgba(140, 242, 255, 0.12);
+}
+
+.sector--unscanned {
+    background-color: rgba(10, 14, 20, 0.45);
+}
+
+.sector--unscanned:hover {
+    background-color: rgba(10, 14, 20, 0.25);
+}
+
+.sector--queued {
+    border-color: #FFC247;
+    background-color: rgba(10, 14, 20, 0.35);
+}
+
+.sector--scanning {
+    border-color: #40D9FF;
+    border-width: 2px;
+}
+
+.sector-progress {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 4px;
+    background-color: #40D9FF;
+}
+
+.map-icon {
+    position: absolute;
+    -unity-text-align: middle-center;
+    width: 20px;
+    height: 20px;
+    margin-left: -10px;
+    margin-top: -10px;
+    font-size: 14px;
+    padding: 0;
+    text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.9);
+}
+
+.icon-iron { color: #E8743C; }
+.icon-soil { color: #F0E1B4; }
+.icon-player { color: #40D9FF; font-size: 18px; }
+.icon-target { color: #FFC247; font-size: 18px; }
+.icon-base { color: #F2F3F5; font-size: 16px; }
+.icon-landmark { color: rgba(242, 243, 245, 0.85); font-size: 9px; }
+
+.map-label {
+    position: absolute;
+    font-size: 11px;
+    color: rgba(242, 243, 245, 0.85);
+    margin-left: 8px;
+    margin-top: -8px;
+    text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.9);
+}
+
+/* ---- Destino na HUD ---- */
+.hud-waypoint {
+    position: absolute;
+    align-items: center;
+    width: 120px;
+    margin-left: -60px;
+    margin-top: -14px;
+    display: none;
+}
+
+.hud-waypoint--on {
+    display: flex;
+}
+
+.hud-waypoint-icon {
+    color: #FFC247;
+    font-size: 20px;
+    padding: 0;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.hud-waypoint-text {
+    color: #FFC247;
+    font-size: 13px;
+    padding: 0;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
 }
 
 /* ---- Inventário ---- */

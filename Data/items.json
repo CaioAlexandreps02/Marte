@@ -1,8 +1,12 @@
-// PROVISÓRIO — placeholder até a sessão de design "Recursos de Marte" (D13).
+// PROVISÓRIO — base v0 (design/recursos-e-receitas-v0.md).
 // Atenção: o save guarda itens pelo ÍNDICE nesta lista. Só adicione no fim.
 // name = nome mostrado no jogo; stack = tamanho da pilha num espaço do inventário (D18).
 [
-  { "id": "regolith",   "name": "Regolito",        "stack": 50 },
-  { "id": "iron_ore",   "name": "Minério de ferro", "stack": 50 },
-  { "id": "iron_ingot", "name": "Lingote de ferro", "stack": 50 }
+  { "id": "martian_soil",    "name": "Solo marciano",    "stack": 50 },
+  { "id": "iron_ore",        "name": "Minério de ferro", "stack": 50 },
+  { "id": "iron_ingot",      "name": "Lingote de ferro", "stack": 50 },
+  { "id": "concrete",        "name": "Concreto",         "stack": 50 },
+  { "id": "iron_plate",      "name": "Placa de ferro",   "stack": 50 },
+  { "id": "iron_beam",       "name": "Viga de ferro",    "stack": 25 },
+  { "id": "electronics_kit", "name": "Kit eletrônico",   "stack": 20 }
 ]

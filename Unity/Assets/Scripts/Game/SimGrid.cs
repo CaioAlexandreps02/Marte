@@ -1,0 +1,16 @@
+using UnityEngine;
+
+namespace Marte.Game
+{
+    // Simulation cells <-> true map positions (origin at the map center, x east, z north; y from the terrain).
+    // Cell size is presentation scale, not balance: placeholder until the building grid is designed (Fatia 1, passo 7).
+    public static class SimGrid
+    {
+        public const float CellSize = 4f;
+
+        public static Vector2Int ToCell(Vector3 truePosition) =>
+            new Vector2Int(Mathf.FloorToInt(truePosition.x / CellSize), Mathf.FloorToInt(truePosition.z / CellSize));
+
+        public static Vector3 CellCenter(int x, int y) => new Vector3((x + 0.5f) * CellSize, 0f, (y + 0.5f) * CellSize);
+    }
+}

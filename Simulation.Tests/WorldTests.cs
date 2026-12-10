@@ -11,12 +11,13 @@ namespace Marte.Simulation.Tests
         const int East = 1;
         static readonly GameData Data = GameData.Load(Path.Combine(TestContext.CurrentContext.TestDirectory, "Data"));
         static BuildingDef Def(BuildingType t) => Data.Buildings[t];
-        static RecipeDef Smelt => Data.Recipes[Def(BuildingType.Smelter).Recipe!];
+        static RecipeDef Smelt => Data.Recipes[Def(BuildingType.Smelter).Recipes[0]];
+        static int MinerTicks(Grade g = Grade.Medium) => Def(BuildingType.Miner).TicksByGrade[g];
 
         static World NewWorld() => new World(Data, new[]
         {
             new ResourceNode { X = 0, Y = 0, Item = "iron_ore" },
-            new ResourceNode { X = 0, Y = 5, Item = "regolith" },
+            new ResourceNode { X = 0, Y = 5, Item = "martian_soil" },
         });
 
         static int Place(World w, BuildingType t, int x, int y, int rot = East)
@@ -52,7 +53,7 @@ namespace Marte.Simulation.Tests
             int period = new[]
             {
                 Smelt.Ticks,
-                Def(BuildingType.Miner).Ticks * Smelt.InputCount,
+                MinerTicks() * Smelt.InputCount,
                 Def(BuildingType.Conveyor).Ticks * Smelt.InputCount,
                 Def(BuildingType.Conveyor).Ticks * Smelt.OutputCount,
             }.Max();
@@ -79,9 +80,9 @@ namespace Marte.Simulation.Tests
             int full = Def(BuildingType.Storage).Capacity + 3 * Def(BuildingType.Conveyor).Capacity + minerDef.Capacity;
 
             // Conservação tick a tick: o total só muda quando o minerador produz, e exatamente +1.
-            for (int t = 0; t < (full + 10) * minerDef.Ticks; t++)
+            for (int t = 0; t < (full + 10) * MinerTicks(); t++)
             {
-                bool produces = m.Output < minerDef.Capacity && m.Timer + 1 >= minerDef.Ticks;
+                bool produces = m.Output < minerDef.Capacity && m.Timer + 1 >= MinerTicks();
                 int before = TotalItems(w);
                 w.Tick();
                 Assert.That(TotalItems(w) - before, Is.EqualTo(produces ? 1 : 0), $"tick {t}");
@@ -188,6 +189,53 @@ namespace Marte.Simulation.Tests
             Assert.That(w.Apply(Command.PickUpDrop(player, dropId)).Reason, Is.EqualTo("unknown_entity"));
         }
 
+        [TestCase(Grade.Low)]
+        [TestCase(Grade.Medium)]
+        [TestCase(Grade.High)]
+        public void Miner_SpeedFollowsTheNodeGrade(Grade grade)
+        {
+            var w = new World(Data, new[] { new ResourceNode { X = 0, Y = 0, Item = "iron_ore", Grade = grade } });
+            int miner = Place(w, BuildingType.Miner, 0, 0);
+            Run(w, MinerTicks(grade) * 3);
+            Assert.That(w.Get(miner)!.Output, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void Smelter_SetRecipe_MakesConcreteAndDropsOldContents()
+        {
+            var w = NewWorld();
+            // minerador de solo (0,5) → esteira (1,5) → forno (2,5) → esteira (3,5) → baú (4,5)
+            Place(w, BuildingType.Miner, 0, 5);
+            Place(w, BuildingType.Conveyor, 1, 5);
+            int smelter = Place(w, BuildingType.Smelter, 2, 5);
+            Place(w, BuildingType.Conveyor, 3, 5);
+            int storage = Place(w, BuildingType.Storage, 4, 5);
+            Assert.That(w.Get(smelter)!.Recipe, Is.EqualTo("smelt_iron"));
+            Run(w, 400);
+            Assert.That(w.Get(storage)!.Stored.Sum(), Is.EqualTo(0), "solo não entra na receita do ferro");
+
+            Assert.That(w.Apply(Command.SetRecipe(smelter, "no_such_recipe")).Reason, Is.EqualTo("invalid_recipe"));
+            Assert.That(w.Apply(Command.SetRecipe(storage, "make_concrete")).Reason, Is.EqualTo("no_recipe_choice"));
+            Assert.That(w.Apply(Command.SetRecipe(smelter, "make_concrete")).Ok);
+            Run(w, 2000);
+            Assert.That(w.Get(storage)!.Stored[Data.ItemIndex("concrete")], Is.GreaterThan(0));
+
+            // Trocar de novo: o que estava no forno vai pro chão, nada some.
+            int total = TotalItems(w);
+            w.Apply(Command.SetRecipe(smelter, "smelt_iron"));
+            Assert.That(TotalItems(w), Is.EqualTo(total));
+            var json = w.Save();
+            Assert.That(World.Load(Data, json).Save(), Is.EqualTo(json));
+        }
+
+        [Test]
+        public void Data_HasCostsFabricatorRecipesAndStartingBox()
+        {
+            foreach (var def in Data.Buildings.Values) Assert.That(def.Cost, Is.Not.Empty, def.Type.ToString());
+            Assert.That(Data.Fabricator.ContainsKey("print_iron_plate"));
+            Assert.That(Data.Start.BaseBox, Is.Not.Empty);
+        }
+
         [Test]
         public void Commands_AreValidated()
         {
@@ -202,7 +250,7 @@ namespace Marte.Simulation.Tests
 
             // Rejeição não consome ID.
             Assert.That(Place(w, BuildingType.Miner, 0, 5), Is.EqualTo(id + 1));
-            Assert.That(w.Get(id + 1)!.Item, Is.EqualTo(Data.ItemIndex("regolith")));
+            Assert.That(w.Get(id + 1)!.Item, Is.EqualTo(Data.ItemIndex("martian_soil")));
 
             Assert.That(w.Apply(Command.Rotate(id)).Ok);
             Assert.That(w.Get(id)!.Rotation, Is.EqualTo(East + 1));

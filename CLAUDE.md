@@ -3,7 +3,7 @@
 Jogo de colônia + automação em Marte, 1ª pessoa, Unity 6.3 LTS (URP). Dev solo (Caio) guiando o Claude Code.
 
 ## Leia antes de qualquer tarefa
-- [DECISOES.md](DECISOES.md) — decisões fechadas (D1–D19). **Não contradizer sem o Caio pedir.**
+- [DECISOES.md](DECISOES.md) — decisões fechadas (D1–D20). **Não contradizer sem o Caio pedir.**
 - [ROADMAP.md](ROADMAP.md) — ordem de trabalho até o MVP e sessões de design pendentes.
 - [HISTORICO.md](HISTORICO.md) — o que foi feito em cada sessão (atualizar ao fim de cada uma).
 - [CONHECIMENTO.md](CONHECIMENTO.md) — pesquisa de apoio (engine, MCP, terreno, concorrentes).

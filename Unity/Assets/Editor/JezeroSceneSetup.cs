@@ -28,6 +28,7 @@ namespace Marte.EditorTools
             Replace("Landmarks");
             Replace("Simulation");
             Replace("UI");
+            Replace("Resources");
             Replace("Water");
             Replace("Player");
             Replace("Main Camera");
@@ -36,11 +37,19 @@ namespace Marte.EditorTools
             var player = CreatePlayer(meta, info);
             CreateWorld(info, player.transform);
             CreateLandmarks(info);
-            CreateGameSystems(player);
+            CreateGameSystems(player, info);
             SetupFog();
             // Objects created from code don't dirty the scene by themselves; without this, saving skips it.
             UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
             Debug.Log("[Marte] World (streaming), water, player and fog created.");
+        }
+
+        /// <summary>Command line (Unity closed): -batchmode -executeMethod Marte.EditorTools.JezeroSceneSetup.SetupAndSaveBatch</summary>
+        public static void SetupAndSaveBatch()
+        {
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/SampleScene.unity");
+            Setup();
+            UnityEditor.SceneManagement.EditorSceneManager.SaveOpenScenes();
         }
 
         static void CreateWorld(JezeroWorldInfo info, Transform player)
@@ -58,9 +67,22 @@ namespace Marte.EditorTools
         static readonly Color DustColor = new Color(0.89f, 0.77f, 0.60f);   // D12 horizon #E3C49A
 
         // Simulation host (D5) + tablet/HUD (D18).
-        static void CreateGameSystems(GameObject player)
+        static void CreateGameSystems(GameObject player, JezeroWorldInfo info)
         {
-            var host = new GameObject("Simulation").AddComponent<SimulationHost>();
+            var simulation = new GameObject("Simulation");
+            simulation.SetActive(false);
+            var host = simulation.AddComponent<SimulationHost>();
+            SetRefs(host, ("world", info));
+            simulation.SetActive(true);
+
+            // Resource nodes (D18) on a root object at the origin, like the terrain (FloatingOrigin-safe).
+            var resources = new GameObject("Resources");
+            SetRefs(resources.AddComponent<ResourceNodeViews>(), ("host", host), ("world", info));
+
+            var cam = player.GetComponentInChildren<Camera>().transform;
+            var arms = CreateBody(player, cam);
+            SetRefs(player.AddComponent<CollectorTool>(), ("host", host), ("cameraTransform", cam),
+                    ("controller", player.GetComponent<FirstPersonController>()), ("arms", arms));
 
             var ui = new GameObject("UI");
             ui.SetActive(false);
@@ -70,8 +92,61 @@ namespace Marte.EditorTools
             var so = new SerializedObject(ui.AddComponent<TabletController>());
             so.FindProperty("host").objectReferenceValue = host;
             so.FindProperty("playerController").objectReferenceValue = player.GetComponent<FirstPersonController>();
+            so.FindProperty("arms").objectReferenceValue = arms;
             so.ApplyModifiedPropertiesWithoutUndo();
+            // Map page (D18): relief image from ferramentas/terreno/mapa_tablet.py, satellite sectors and destination.
+            var waypoint = ui.AddComponent<Waypoint>();
+            SetRefs(waypoint, ("player", player.transform), ("world", info));
+            SetRefs(ui.AddComponent<TabletMap>(), ("host", host), ("world", info), ("player", player.transform),
+                    ("waypoint", waypoint), ("relief", MapRelief()));
             ui.SetActive(true);
+        }
+
+        // The astronaut model (Marte/Characters/Setup Astronaut) as the player's body: feet on the bottom of the capsule,
+        // eyes at the camera (the model's eyes are ~1.73 m up and ~7 cm in front of its origin).
+        static FirstPersonArms CreateBody(GameObject player, Transform cam)
+        {
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(AstronautImporter.ModelPath);
+            var body = (GameObject)PrefabUtility.InstantiatePrefab(model, player.transform);
+            body.name = "Body";
+            var capsule = player.GetComponent<CharacterController>();
+            body.transform.localPosition = new Vector3(0f, capsule.center.y - capsule.height / 2f, -0.07f);
+            body.transform.localRotation = Quaternion.identity;
+            var animator = body.GetComponent<Animator>();
+            animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(AstronautImporter.ControllerPath);
+            animator.applyRootMotion = false;
+            var arms = body.AddComponent<FirstPersonArms>();
+            var head = body.transform.Find("AstronautHead").GetComponent<Renderer>();
+            SetRefs(arms, ("cameraTransform", cam), ("body", capsule), ("head", head));
+            return arms;
+        }
+
+        const string MapReliefPath = "Assets/UI/Tablet/MapaRelevo.png";
+
+        static Texture2D MapRelief()
+        {
+            var importer = (TextureImporter)AssetImporter.GetAtPath(MapReliefPath);
+            if (importer == null)
+            {
+                Debug.LogWarning("[Marte] " + MapReliefPath + " missing: run ferramentas/terreno/mapa_tablet.py");
+                return null;
+            }
+            if (importer.maxTextureSize != 2048 || importer.mipmapEnabled || importer.npotScale != TextureImporterNPOTScale.None)
+            {
+                importer.maxTextureSize = 2048;
+                importer.mipmapEnabled = false;
+                importer.npotScale = TextureImporterNPOTScale.None;
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(MapReliefPath);
+        }
+
+        static void SetRefs(Object target, params (string field, Object value)[] refs)
+        {
+            var so = new SerializedObject(target);
+            foreach (var (field, value) in refs) so.FindProperty(field).objectReferenceValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static PanelSettings EnsurePanelSettings()

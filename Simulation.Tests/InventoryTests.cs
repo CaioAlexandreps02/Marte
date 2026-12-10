@@ -8,7 +8,7 @@ namespace Marte.Simulation.Tests
     {
         static readonly GameData Data = GameData.Load(Path.Combine(TestContext.CurrentContext.TestDirectory, "Data"));
         static readonly int Ore = Data.ItemIndex("iron_ore");
-        static readonly int Regolith = Data.ItemIndex("regolith");
+        static readonly int Soil = Data.ItemIndex("martian_soil");
         static int Stack(int item) => Data.Items[item].Stack;
         static int SlotCount => Data.Player.InventorySlots;
 
@@ -61,14 +61,14 @@ namespace Marte.Simulation.Tests
         {
             var (w, p) = NewPlayer();
             w.Apply(Command.GiveItems(p, Ore, Stack(Ore) + 5));  // [0] = pilha cheia, [1] = 5
-            w.Apply(Command.GiveItems(p, Regolith, 7));          // [2] = 7 regolito
+            w.Apply(Command.GiveItems(p, Soil, 7));          // [2] = 7 solo marciano
             var inv = Inv(w, p);
 
             w.Apply(Command.MoveSlot(p, 1, 0));                   // [0] já está cheia: nada muda
             Assert.That((inv[0].Count, inv[1].Count), Is.EqualTo((Stack(Ore), 5)));
 
             w.Apply(Command.MoveSlot(p, 1, 2));                   // itens diferentes: troca
-            Assert.That((inv[1].Item, inv[1].Count, inv[2].Item, inv[2].Count), Is.EqualTo((Regolith, 7, Ore, 5)));
+            Assert.That((inv[1].Item, inv[1].Count, inv[2].Item, inv[2].Count), Is.EqualTo((Soil, 7, Ore, 5)));
 
             w.Apply(Command.MoveSlot(p, 2, 5));                   // para espaço vazio: move
             Assert.That(inv[2].Empty);
@@ -102,7 +102,7 @@ namespace Marte.Simulation.Tests
         {
             var (w, p) = NewPlayer();
             w.Apply(Command.GiveItems(p, Ore, 12));
-            w.Apply(Command.GiveItems(p, Regolith, 3));
+            w.Apply(Command.GiveItems(p, Soil, 3));
             var json = w.Save();
             var loaded = World.Load(Data, json);
             Assert.That(loaded.Save(), Is.EqualTo(json));

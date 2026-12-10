@@ -34,6 +34,9 @@ namespace Marte.World
         [Tooltip("Named places from ferramentas/terreno/marcos.json (D15/D16), positioned on the imported terrain.")]
         public Landmark[] landmarks;
 
+        [Tooltip("desloc_x/z (m) from metadata.json: map = reference + offset (edicoes/marcos/nodes use the reference frame).")]
+        public Vector2 referenceOffset;
+
         public float HalfX => tilesX * tileSize / 2f;
         public float HalfZ => tilesZ * tileSize / 2f;
         public int HorizonSizeX => tilesX * horizonStep + 1;
@@ -41,5 +44,20 @@ namespace Marte.World
 
         public Vector3 TileOrigin(int x, int z) => new Vector3(x * tileSize - HalfX, 0f, z * tileSize - HalfZ);
         public string TileResource(int x, int z) => $"{tilesResourceFolder}/Jezero_{x}_{z}";
+
+        /// <summary>Reference-frame km (marcos.json, Data/nodes.json) -> true position (origin at the map center, y = 0).</summary>
+        public Vector3 ReferenceToWorld(double xKm, double zKm) =>
+            new Vector3((float)(xKm * 1000.0 + referenceOffset.x - HalfX), 0f, (float)(zKm * 1000.0 + referenceOffset.y - HalfZ));
+
+        /// <summary>Terrain height (y) at a true position, read from the tile asset (works whether or not it is streamed in).</summary>
+        public float SampleHeight(Vector3 truePosition)
+        {
+            int tx = Mathf.Clamp(Mathf.FloorToInt((truePosition.x + HalfX) / tileSize), 0, tilesX - 1);
+            int tz = Mathf.Clamp(Mathf.FloorToInt((truePosition.z + HalfZ) / tileSize), 0, tilesZ - 1);
+            var data = Resources.Load<TerrainData>(TileResource(tx, tz));
+            if (data == null) return 0f;
+            Vector3 o = TileOrigin(tx, tz);
+            return data.GetInterpolatedHeight((truePosition.x - o.x) / tileSize, (truePosition.z - o.z) / tileSize);
+        }
     }
 }
