@@ -3,7 +3,7 @@
 Jogo de colônia + automação em Marte, 1ª pessoa, Unity 6.3 LTS (URP). Dev solo (Caio) guiando o Claude Code.
 
 ## Leia antes de qualquer tarefa
-- [DECISOES.md](DECISOES.md) — decisões fechadas (D1–D21). **Não contradizer sem o Caio pedir.**
+- [DECISOES.md](DECISOES.md) — decisões fechadas (D1–D23). **Não contradizer sem o Caio pedir.**
 - [ROADMAP.md](ROADMAP.md) — ordem de trabalho até o MVP e sessões de design pendentes.
 - [HISTORICO.md](HISTORICO.md) — o que foi feito em cada sessão (atualizar ao fim de cada uma).
 - [CONHECIMENTO.md](CONHECIMENTO.md) — pesquisa de apoio (engine, MCP, terreno, concorrentes).
@@ -45,6 +45,11 @@ Unity/               Projeto Unity 6.3 URP — só apresentação, input, câmer
 - **Antes de mexer na cena pelo MCP, checar se o editor está em Play** (`mcpforunity://editor/state`): mudanças feitas em Play se perdem.
 - Terreno: gerado por `ferramentas/terreno/` e importado por `Marte → Terrain → Import Jezero` + `Marte → Scene → Setup World, Water and Player`. Tiles, horizonte e fundo são **gerados** (fora do Git). Streaming, floating origin e limite do mapa: ver `Unity/README.md`.
 - Texturas futuras: MicroSplat Core + "URP for Unity 6.3".
+
+## Blender (modelos 3D por script)
+- Blender 5.3.1 no PC do trabalho; scripts em `ferramentas/blender/` (código comum em `kit_comum.py`), saída `.blend` em `ferramentas/blender/saida/`, renders em `design/**/modelos/`.
+- **Render sempre na placa de vídeo** (Cycles GPU: OptiX, senão CUDA — GTX 1660); amostras baixas + denoise nas rodadas intermediárias, qualidade alta só na final.
+- **Exportar para o Unity (`Unity/Assets/Art/...` .fbx) só a versão final** de cada peça, não a cada rodada. FBX sem `bake_space_transform`; no Unity marcar **Bake Axis Conversion**.
 
 ## Dados de terreno
 - Só dados **CC0** (USGS HiRISE/CTX/MOLA). **Nunca** o mosaico CTX da Murray Lab (NC-ND) nem Blend HRSC (CC BY-SA).

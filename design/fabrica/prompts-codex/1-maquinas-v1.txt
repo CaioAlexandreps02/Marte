@@ -1,0 +1,19 @@
+Concept art for the FACTORY MACHINES of a first-person Mars colony + light-automation game (Unity; semi-realistic stylized like Subnautica / The Planet Crafter, a bit rugged). Match the approved base style (attached `ref_base_v3.png`, `ref_corredores_kit.png`) and the owner's references (`ref_habitat_a07.png`, `ref_painel_solar_bateria.png`, `ref_rover_minerador_mr01.png`, `ref_fabricador_impressora_3d.png`): off-white/light-grey worn industrial panels, bolts and seams, YELLOW-ORANGE safety trims/railings, dark grey metal, cyan only on screens and status lights. If attachments can't be opened, follow this text. Use your image generation tool. Save 1600x900 PNGs here with exact filenames. No readable text/logos, no people.
+
+Rules (owner decisions, D22): machines ideally sit on square FOUNDATIONS 4x4 m (Satisfactory-style raised metal platforms with yellow edge stripes, auto-levelling legs underneath); a machine placed directly on the ground uses its own auto-levelling legs. Solids travel in SEALED TUBES WITH WINDOWS where the items are visible FLOATING by magnetic levitation on small glowing magnetic trays (maglev) — show items (rock chunks, ingots, bricks) hovering inside glass tube segments. Gases/liquids go through pipes. Power: cables run through connected foundations + power POLES with cables to distant areas. Every machine has clearly marked input/output ports (tube ports and pipe connectors, color-coded), a STATUS LIGHT (green working / amber waiting / red no power), a small holographic rate display above it (just a glowing panel, no readable text), and a silhouette that shows its real process.
+
+Machines (MVP, real Mars ISRU processes):
+- Minerador (miner on a resource node: drill head going into the rock, conveyor housing, 1 foundation)
+- Sinterizadora (regolith sintering press: hopper on top, hot pressing chamber, bricks coming out, 1x2)
+- Forno de redução (iron reduction furnace: tall insulated furnace with a small glowing window showing molten metal, hydrogen pipe input, 2x2)
+- Montadora (assembler: enclosed robotic arms visible through a window, 2x2)
+- MOXIE (oxygen extractor from Martian air: air intake grilles, compact stack, O2 tank output, 1x1)
+- Reator Sabatier (H2 + CO2 → water + methane: two tanks, coiled pipes, condenser, 1x2)
+
+Images:
+1. `maq_01_folha.png` — CATALOG SHEET on a neutral light-grey studio background, consistent scale, 3/4 views of the 6 machines (each on its foundation) + a single foundation tile + a power pole + a short glass maglev tube segment with floating items + a pipe segment with valve.
+2. `maq_02_patio.png` — exterior 3/4 elevated view of a small FACTORY YARD outside the base: foundations grid, miner on a node feeding a maglev tube (items floating visible through windows) into the sinterizadora and the reduction furnace, montadora output going to a storage crate; MOXIE and Sabatier connected by pipes to tanks; power poles with cables leading to solar panels; the base modules in the background; caramel sky.
+3. `maq_03_tubo_closeup.png` — close-up of a glass maglev tube segment with iron ore chunks floating on glowing cyan magnetic trays, entering a machine input port; dust on the tube; warm Mars light.
+4. `maq_04_forno_noite.png` — the reduction furnace at Martian night: glowing furnace window, steam/vapor, status light green, holographic rate panel, maglev tube with ingots floating out.
+5. `maq_05_fabricador.png` — the Fabricador (industrial 3D printer inside the base workshop module), in the style of `ref_fabricador_impressora_3d.png` but harmonized with the base palette (dark body with yellow-orange accents OK), printing a part, with a finished batch on the output tray.
+Keep all images consistent. After finishing, list files saved. Do not write other files.

@@ -124,6 +124,18 @@ Ordem sugerida pelo que bloqueia a implementação primeiro:
 - 📝 **Revisão da D10** (morte/volta pra Terra mais sutil ou sem).
 - 📝 **Cruzar** lista de desejos + validação (D17) com o [catálogo de materiais](design/catalogo-materiais.md) → lista final de materiais.
 
+## Fila de modelagem (Blender, 10/12/2026)
+| Ordem | O que | Status |
+|---|---|---|
+| 1 | Módulo pequeno da base (v5 aceita, melhorias no backlog) | ✅ |
+| 2 | Kit de corredores (tubos, rampa, hubs, antepara, câmara de ar) + montagem de teste | ✅ v4 (8/8 encaixes) |
+| 3 | Móveis modulares (1º conjunto de 8) | ✅ v4 (pendente: decisões porta→parede e costas retas) |
+| 4 | **Máquinas do MVP** (minerador, sinterizadora, forno de redução, montadora, MOXIE, Sabatier) + fundação 4×4, poste, **tubo de transporte fino ~0,8 m** com janelas e itens flutuando — conceitos `design/fabrica/conceitos-v2/` | ✅ v4 (56 encaixes no pátio) |
+| 5 | **Veículos** (D23, conceitos aprovados `design/veiculos/conceitos-v1/`): robôs auxiliares, rover aberto, minerador autônomo, rover pressurizado (suitport + acoplamento), caminhão, trator, poste de recarga | ✅ v5 (acoplamento 0,000 mm) |
+| 6 | Texturas de todas as peças juntas (desgaste, poeira) — etapa separada, depois da modelagem | ⬜ |
+
+> **Autorização do Caio (10/12/2026):** quando a **última modelagem da fila (item 5, veículos)** terminar, o Claude **commita e dá push de tudo** no GitHub (atualizações, imagens, renders, modelos, scripts e documentos) **sem precisar pedir de novo**. Vale só para esse momento (fim da fila); fora disso continua a regra do CLAUDE.md (pedir antes).
+
 ## Pendências técnicas soltas
 - CPU-Z no PC Xeon (D6) → decidir upgrade de RAM.
 - Emendas dos DTMs CTX do catálogo (linhas retas fracas no norte/nordeste).

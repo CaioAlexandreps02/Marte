@@ -1,0 +1,19 @@
+Concept art for the VEHICLES of a first-person Mars colony + light-automation game (Unity; semi-realistic stylized like Subnautica / The Planet Crafter, a bit rugged). Match the owner's rover reference `ref_rover_minerador_mr01.png` (white/off-white body, ORANGE accent panels, chunky tread tyres with orange rims, solar panel on top, antenna, mechanical arm, light weathering and dust) and the approved base style (`ref_base_v3.png`, `ref_corredores_kit.png`, `ref_habitat_a07.png`): bolts, seams, yellow-orange trims, cyan only on screens/status lights. If attachments can't be opened, follow this text. All vehicles are ELECTRIC (batteries + roof solar; no exhaust). Use your image generation tool. Save 1600x900 PNGs here with exact filenames. No readable text/logos/numbers (no "MR-01" lettering), no people visible except a suited astronaut where stated (helmet visor opaque, no face).
+
+Vehicles:
+- Robôs auxiliares: small 4–6 wheeled helper robots (~1 m), a cargo bed or tool arm, a cleaning brush variant.
+- Rover aberto: open 2-seat buggy like the Apollo Lunar Rover but chunkier and sci-fi: roll cage, small cargo rack, roof/back solar panel, scanner dish, 4 big wheels.
+- Rover minerador autônomo: based on the reference rover: compact body, articulated drill arm that plants into the ground, ore storage container at the back.
+- Rover pressurizado: a 6-wheel pressurized cabin vehicle (like NASA's Space Exploration Vehicle / Lunar Cruiser) with big front windows, a docking collar at the rear that matches the base corridor ports, and 2 SUITPORTS on the back (EVA suits docked on the outside hull).
+- Caminhão de carga: long flatbed electric truck carrying 2–3 standard cargo containers, autonomous sensor mast.
+- Trator de terraplanagem: autonomous dozer with a wide blade, tracked or 6 wheels, sensor bar.
+- Poste de recarga: a charging post with a cable arm.
+
+Images:
+1. `vei_01_frota.png` — FLEET SHEET on a neutral light-grey studio background, consistent scale, 3/4 views of all vehicles above + the charging post.
+2. `vei_02_expedicao.png` — the open rover driving fast over Martian terrain in third-person chase view, dust trail, slight airborne bounce over a bump (low gravity 0.38 g), mesas in the background, caramel sky.
+3. `vei_03_pressurizado_acoplado.png` — the pressurized rover DOCKED to the base airlock/corridor port like a temporary module, base modules around, a suited astronaut entering a suitport on the back.
+4. `vei_04_minerador.png` — the mining rover at a distant ore node with its drill arm planted in the rock, sparks/dust, ore container filling, lonely landscape.
+5. `vei_05_patio_veiculos.png` — vehicle yard next to the base: charging posts, the truck being loaded with containers, helper robots moving crates, the dozer levelling ground in the background.
+6. `vei_06_tempestade.png` — the pressurized rover in a dust storm, headlights on, low visibility, solar panel dusty, battery indicator glowing amber on the dashboard seen through the window.
+Keep all images consistent. After finishing, list files saved. Do not write other files.

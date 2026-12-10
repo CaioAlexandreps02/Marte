@@ -143,3 +143,12 @@
   imagens geradas do protótipo por `ferramentas/ui/gerar_imagens_pad.py` (Chrome headless) em `Assets/UI/Tablet/Images/`.
 - **Não testado no Unity** (este PC não tem Unity): testar no PC Xeon com o checklist de
   `design/ui-tablet-traje-inventario.md`.
+
+### Design visual e modelagem (tarde/noite de 10/12/2026)
+- **Materiais:** 23 matérias-primas com ícone de inventário + 3D na bancada (Codex) em `design/materiais/`. Gases em cilindro, líquidos em tanque com visor; Solo marciano e Basalto separados.
+- **D21 — Bases modulares:** encaixe estilo Subnautica; visual v3 = **módulos redondos opacos** (não chamar de "domos" — domos são as estruturas grandes futuras) + **corredores-tubo** com hubs; acabamento industrial amarelo-laranja das referências A-07 do Caio; interior em fatias, mezanino, pré-montados, plantação; corredores com peças fixas, rampa, anteparas.
+- **D22 — Máquinas:** fundações 4×4 (pernas auto-niveladoras no chão), tubo de transporte fino ~0,8 m de metal com janelas e itens flutuando (maglev), portas azul=entrada/laranja=saída, energia por fundações + postes.
+- **D23 — Veículos:** robôs auxiliares, rover aberto (vem no kit), minerador autônomo (ref. MR-01), rover pressurizado com suitport e acoplamento na base, caminhão, trator, poste de recarga; física arcade com 0,38 g.
+- **Blender 5.3.1 instalado** neste PC; regras no CLAUDE.md: render na GPU (OptiX, GTX 1660), FBX para o Unity só na versão final.
+- **Fila de modelagem concluída (itens 1–5):** módulo pequeno (v5), corredores (v4, 8/8 encaixes), móveis (v4, encaixe em fatias com folga de 0,3–4 mm), máquinas (v4, 56 encaixes), veículos (v5, acoplamento exato). FBX em `Unity/Assets/Art/{Base,Fabrica,Veiculos}/`, scripts em `ferramentas/blender/`, renders em `design/*/modelos/` (JPG no repo).
+- **Pendente:** decisões dos móveis (porta sem corredor vira parede; móveis retos na frente com encaixe curvo escondido); ajustes do módulo (pernas/anéis entrando na sala); texturas (item 6); importar os FBX no Unity (PC Xeon: marcar Bake Axis Conversion).
