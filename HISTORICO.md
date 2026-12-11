@@ -247,3 +247,6 @@
   troca por um vidro claro nos objetos `Windows`, os detalhes ciano continuam como estão); hubs L/T/X re-exportados sem
   as emendas da casca atravessando o vão das portas (era a "moldura quadrada" vista por dentro); tubo com janelas sem as
   costuras do forro passando na frente das janelas.
+- **Jatos da câmara de ar (11/12, Caio):** 6 bicos no teto mirando o traje; cada jato = núcleo de riscos rápidos +
+  pluma em cone que se abre e some + névoa espalhando no chão; poeira do traje com turbulência. Partículas com textura
+  redonda suave gerada em código (antes era o quadrado padrão, "pixelado") e simulação sempre ativa.

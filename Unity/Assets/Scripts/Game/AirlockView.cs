@@ -22,8 +22,11 @@ namespace Marte.Game
         bool inside;
         int id;
         Material outerLight, innerLight;
-        ParticleSystem vent, mist, dust;
+        ParticleSystem vent, mist, dust, floorMist;
         readonly System.Collections.Generic.List<ParticleSystem> nozzles = new System.Collections.Generic.List<ParticleSystem>();
+        readonly System.Collections.Generic.List<ParticleSystem> plumes = new System.Collections.Generic.List<ParticleSystem>();
+        static Texture2D softTexture;
+        static Material softAlpha, softAdditive;
         Label hud;
 
         public static AirlockView Nearest { get; private set; }
@@ -38,21 +41,40 @@ namespace Marte.Game
             outerLight = Lamp(new Vector3(1.25f, 2.7f, 0.7f));
             innerLight = Lamp(new Vector3(-1.25f, 2.7f, 0.7f));
             Panel = BuildPanel(new Vector3(0f, 1.75f, -1.02f));
-            // Air knives on the walls (upper and lower, both sides) that blast the suit during the dust cleaning.
-            foreach (var p in new[] { new Vector3(-0.9f, 2.6f, 0.95f), new Vector3(0.9f, 2.6f, -0.95f),
-                                      new Vector3(-0.6f, 1.0f, -1.0f), new Vector3(0.6f, 1.0f, 1.0f) })
-                nozzles.Add(Jet(p));
-            dust = Particles(Vector3.zero, new Color(0.62f, 0.4f, 0.26f), 160f, 0.12f);   // dust blown off the suit
+            // Air shower: six nozzles in the ceiling blast down at the suit during the dust cleaning. Each jet is a fast
+            // bright core (stretched streaks) inside a cone-shaped plume of air that widens and fades, plus mist that
+            // hits the floor and spreads out.
+            foreach (var p in new[] { new Vector3(-0.8f, 2.85f, -0.45f), new Vector3(0f, 2.9f, -0.5f), new Vector3(0.8f, 2.85f, -0.45f),
+                                      new Vector3(-0.8f, 2.85f, 0.45f), new Vector3(0f, 2.9f, 0.5f), new Vector3(0.8f, 2.85f, 0.45f) })
+            {
+                Nozzle(p);
+                nozzles.Add(JetCore(p));
+                plumes.Add(JetPlume(p));
+            }
+            floorMist = Soft(new Vector3(0f, 0.95f, 0f), new Color(0.9f, 0.92f, 0.95f, 0.18f), 45f, 0.5f, 1.2f, 1.6f, false);
+            var fmShape = floorMist.shape;
+            fmShape.shapeType = ParticleSystemShapeType.Circle;
+            fmShape.radius = 0.5f;
+            fmShape.rotation = new Vector3(90f, 0f, 0f);
+            fmShape.radiusThickness = 0f;   // starts at the rim and flows outwards along the floor
+            var fmMain = floorMist.main;
+            fmMain.startSpeed = new ParticleSystem.MinMaxCurve(0.8f, 1.6f);
+            dust = Soft(Vector3.zero, new Color(0.6f, 0.38f, 0.24f, 0.55f), 120f, 0.03f, 0.08f, 0.9f, false);   // dust blown off the suit
             var dustMain = dust.main;
-            dustMain.gravityModifier = 0.35f;
-            dustMain.startSpeed = new ParticleSystem.MinMaxCurve(1.5f, 4f);
+            dustMain.gravityModifier = 0.5f;
+            dustMain.startSpeed = new ParticleSystem.MinMaxCurve(0.6f, 2.2f);
             var dustShape = dust.shape;
-            dustShape.radius = 0.35f;
-            mist = Particles(new Vector3(0f, 1.9f, 0f), new Color(0.92f, 0.94f, 0.97f), 50f, 0.9f);   // air rushing in/out
+            dustShape.shapeType = ParticleSystemShapeType.Sphere;
+            dustShape.radius = 0.4f;
+            var dustNoise = dust.noise;
+            dustNoise.enabled = true;
+            dustNoise.strength = 0.8f;
+            dustNoise.frequency = 1.5f;
+            mist = Soft(new Vector3(0f, 1.9f, 0f), new Color(0.92f, 0.94f, 0.97f, 0.12f), 40f, 0.5f, 1.1f, 1.4f, false);   // air rushing in/out
             var mistMain = mist.main;
             mistMain.startSpeed = new ParticleSystem.MinMaxCurve(0.3f, 1.2f);
             mistMain.startLifetime = 1.4f;
-            vent = Particles(new Vector3(1.6f, 2.9f, 0f), new Color(0.9f, 0.92f, 0.95f), 60f, 0.6f);
+            vent = Soft(new Vector3(1.6f, 2.9f, 0f), new Color(0.9f, 0.92f, 0.95f, 0.25f), 60f, 0.2f, 0.6f, 0.9f, false);
             var doc = FindFirstObjectByType<UIDocument>();
             if (doc != null) hud = doc.rootVisualElement.Q<Label>("hud-airlock");
         }
@@ -65,12 +87,20 @@ namespace Marte.Game
             SetLamp(outerLight, cycling ? Amber : st.Air == AirlockState.Depressurized ? Green : Red);
             SetLamp(innerLight, cycling ? Amber : st.Air == AirlockState.Pressurized ? Green : Red);
             bool cleaning = st.Air == AirlockState.Cleaning;
-            foreach (var n in nozzles)
+            for (int i = 0; i < nozzles.Count; i++)
             {
-                if (cleaning && player != null)   // aim each jet at the suit's chest
-                    n.transform.rotation = Quaternion.LookRotation(player.position + Vector3.up * 0.3f - n.transform.position);
-                Emit(n, cleaning);
+                if (cleaning && player != null && inside)   // aim each jet at the suit (shoulders to chest)
+                {
+                    Vector3 aim = player.position + Vector3.up * (-0.15f + 0.2f * (i % 3)) - nozzles[i].transform.position;
+                    var rot = Quaternion.LookRotation(aim);
+                    nozzles[i].transform.rotation = plumes[i].transform.rotation = rot;
+                }
+                else nozzles[i].transform.rotation = plumes[i].transform.rotation = transform.rotation * Quaternion.Euler(90f, 0f, 0f);
+                Emit(nozzles[i], cleaning);
+                Emit(plumes[i], cleaning);
             }
+            if (player != null && inside) floorMist.transform.position = new Vector3(player.position.x, floorMist.transform.position.y, player.position.z);
+            Emit(floorMist, cleaning);
             if (player != null) dust.transform.position = player.position + Vector3.up * 0.2f;
             Emit(dust, cleaning && inside);
             Emit(mist, st.Air == AirlockState.Depressurizing || st.Air == AirlockState.Pressurizing);
@@ -172,28 +202,145 @@ namespace Marte.Game
             return panel.transform;
         }
 
-        // Fast white streaks in a narrow cone (an air knife).
-        ParticleSystem Jet(Vector3 local)
+
+        // ------------------------------------------------------------------ air shower effects
+
+        void Nozzle(Vector3 local)
         {
-            var ps = Particles(local, new Color(0.95f, 0.97f, 1f), 220f, 0.06f);
+            var body = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            Destroy(body.GetComponent<Collider>());
+            body.name = "AirNozzle";
+            body.transform.SetParent(transform, false);
+            body.transform.localPosition = local + Vector3.up * 0.04f;
+            body.transform.localScale = new Vector3(0.11f, 0.04f, 0.11f);
+            body.GetComponent<MeshRenderer>().material.SetColor("_BaseColor", new Color(0.22f, 0.24f, 0.27f));
+            var tip = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            Destroy(tip.GetComponent<Collider>());
+            tip.transform.SetParent(body.transform, false);
+            tip.transform.localPosition = new Vector3(0f, -1.2f, 0f);
+            tip.transform.localScale = new Vector3(0.45f, 0.6f, 0.45f);
+            tip.GetComponent<MeshRenderer>().material.SetColor("_BaseColor", new Color(0.55f, 0.57f, 0.6f));
+        }
+
+        // Fast bright streaks along the jet axis: what makes it read as "high-pressure air".
+        ParticleSystem JetCore(Vector3 local)
+        {
+            var ps = Soft(local, new Color(0.85f, 0.92f, 1f, 0.35f), 300f, 0.02f, 0.045f, 0.14f, true);
             var main = ps.main;
-            main.startSpeed = new ParticleSystem.MinMaxCurve(9f, 14f);
-            main.startLifetime = 0.22f;
+            main.startSpeed = new ParticleSystem.MinMaxCurve(11f, 16f);
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Cone;
-            shape.angle = 7f;
-            shape.radius = 0.04f;
+            shape.angle = 4f;
+            shape.radius = 0.015f;
             var r = ps.GetComponent<ParticleSystemRenderer>();
             r.renderMode = ParticleSystemRenderMode.Stretch;
-            r.lengthScale = 4f;
-            r.velocityScale = 0.04f;
-            var housing = GameObject.CreatePrimitive(PrimitiveType.Cylinder);   // the nozzle itself
-            Destroy(housing.GetComponent<Collider>());
-            housing.transform.SetParent(transform, false);
-            housing.transform.localPosition = local;
-            housing.transform.localScale = new Vector3(0.08f, 0.05f, 0.08f);
-            housing.GetComponent<MeshRenderer>().material.SetColor("_BaseColor", new Color(0.3f, 0.32f, 0.35f));
+            r.lengthScale = 1f;
+            r.velocityScale = 0.022f;
+            var col = ps.colorOverLifetime;
+            col.enabled = true;
+            col.color = Fade(0.9f, 0.1f);
             return ps;
+        }
+
+        // The plume: soft puffs leaving the nozzle in a cone that widen and fade — the visible "shape" of the jet.
+        ParticleSystem JetPlume(Vector3 local)
+        {
+            var ps = Soft(local, new Color(0.92f, 0.95f, 1f, 0.3f), 140f, 0.06f, 0.1f, 0.42f, false);
+            var main = ps.main;
+            main.startSpeed = new ParticleSystem.MinMaxCurve(5f, 7.5f);
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 9f;
+            shape.radius = 0.02f;
+            var size = ps.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.6f), new Keyframe(1f, 6f)));
+            var vel = ps.limitVelocityOverLifetime;   // the air slows down as it spreads
+            vel.enabled = true;
+            vel.limit = 1.5f;
+            vel.dampen = 0.12f;
+            var col = ps.colorOverLifetime;
+            col.enabled = true;
+            col.color = Fade(0.8f, 0.0f);
+            var noise = ps.noise;
+            noise.enabled = true;
+            noise.strength = 0.4f;
+            noise.frequency = 2f;
+            return ps;
+        }
+
+        static ParticleSystem.MinMaxGradient Fade(float start, float end)
+        {
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                      new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(start, 0.12f), new GradientAlphaKey(end, 1f) });
+            return new ParticleSystem.MinMaxGradient(g);
+        }
+
+        // Particle system with a soft round sprite (no square pixels), alpha-blended or additive.
+        ParticleSystem Soft(Vector3 local, Color color, float rate, float minSize, float maxSize, float lifetime, bool additive)
+        {
+            var ps = Particles(local, color, rate, maxSize);
+            var main = ps.main;
+            main.startSize = new ParticleSystem.MinMaxCurve(minSize, maxSize);
+            main.startColor = color;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(lifetime * 0.7f, lifetime);
+            main.maxParticles = 1000;
+            main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+            ps.GetComponent<ParticleSystemRenderer>().sharedMaterial = additive ? SoftAdditive() : SoftAlpha();
+            return ps;
+        }
+
+        static Texture2D SoftTexture()
+        {
+            if (softTexture != null) return softTexture;
+            const int n = 64;
+            softTexture = new Texture2D(n, n, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, name = "SoftParticle" };
+            var px = new Color[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float dx = (x + 0.5f) / n * 2f - 1f, dy = (y + 0.5f) / n * 2f - 1f;
+                    float d = Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy));
+                    float a = Mathf.Pow(1f - d, 2.2f);   // smooth falloff to the edge
+                    px[y * n + x] = new Color(1f, 1f, 1f, a);
+                }
+            softTexture.SetPixels(px);
+            softTexture.Apply(true);
+            return softTexture;
+        }
+
+        static Material SoftAlpha()
+        {
+            if (softAlpha != null) return softAlpha;
+            softAlpha = SoftMaterial(UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            return softAlpha;
+        }
+
+        static Material SoftAdditive()
+        {
+            if (softAdditive != null) return softAdditive;
+            softAdditive = SoftMaterial(UnityEngine.Rendering.BlendMode.One);
+            softAdditive.SetFloat("_Blend", 2f);   // additive
+            return softAdditive;
+        }
+
+        static Material SoftMaterial(UnityEngine.Rendering.BlendMode dst)
+        {
+            var m = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+            m.SetFloat("_Surface", 1f);
+            m.SetFloat("_Blend", 0f);
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)dst);
+            m.SetFloat("_ZWrite", 0f);
+            m.SetFloat("_SoftParticlesEnabled", 1f);
+            m.SetVector("_SoftParticleFadeParams", new Vector4(0f, 0.6f, 0f, 0f));
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.EnableKeyword("_SOFTPARTICLES_ON");
+            m.SetTexture("_BaseMap", SoftTexture());
+            m.SetColor("_BaseColor", Color.white);
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            return m;
         }
 
         ParticleSystem Particles(Vector3 local, Color color, float rate, float size)
@@ -211,6 +358,7 @@ namespace Marte.Game
             main.startColor = new Color(color.r, color.g, color.b, 0.35f);
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.maxParticles = 400;
+            main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
             var emission = ps.emission;
             emission.rateOverTime = rate;
             var shape = ps.shape;
