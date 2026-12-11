@@ -19,6 +19,10 @@ Os tiles de terreno, o horizonte, o fundo e os materiais gerados **não estão n
    - **Marte → Visual → Setup Lighting and Post-processing** — câmera com pós-processamento (SMAA), perfil `Assets/Settings/MarsVolumeProfile.asset` (tonemapping Neutral, cor, bloom, vinheta), sombras até 300 m (4 cascatas, mapa 4096) e SSAO mais forte no URP ativo. O Setup World já chama isso no fim.
    - **Marte → Visual → Setup Terrain Material** (também roda no Setup Lighting e no fim do Import Jezero) — shader `Marte/Terrain` (`Assets/Shaders/Terrain.shader`) sem splat map: rocha triplanar com faixas de camadas nas encostas, areia e cascalho no plano, cores da paleta D12. `Art/Shared/Terrain/MarsTerrain.mat` vai nos tiles (`JezeroWorldInfo.terrainMaterial`, aplicado pelo `TerrainStreamer`) e `MarsTerrainFar.mat` no horizonte/fundo. Coordenadas de mundo seguem a origem flutuante pelo global `_MarteOrigin` (`FloatingOrigin`).
    - **Marte → Visual → Setup Kit Materials** (depois do Setup Build Models) — shader `Marte/Kit` (`Assets/Shaders/Kit.shader`): materiais-base em `Art/Shared/Kit/Kit_*.mat` (Paint, Coated, Metal, Rubber, Rough) e, por peça, variantes em `Art/<pasta>/Materials/<slot>__<peça>.mat` com a cor do Blender e a máscara da peça (UV1). Ajustar um material-base muda todas as peças. Para reler a cor de um FBX regerado, apagar as variantes da peça e rodar de novo.
+   - **Marte → Visual → Apply Mars Look** — o visual da referência `design/prototipos/hud-barra/hud_B.jpg` (idempotente;
+     o Setup World já chama no fim): roda o Setup Lighting acima e depois troca o material do **horizonte/fundo** por
+     `Assets/Materials/MarsMountains.mat` (shader `Marte/Mountains`), acerta o céu, a névoa, o sol e o pós. Detalhes
+     em "Visual de Marte" abaixo.
 3. Salvar a cena.
 
 Outros menus: **Import Landmarks Only** (só os marcos, depois de mudar `marcos.json`), **Import Backdrop Only** (só o fundo), **Render Stamp Previews** (compara stamps de relevo).
@@ -145,6 +149,39 @@ Montada ao criar o mundo novo, junto com `start.json` (`SimulationHost.SpawnDemo
    pulsando, gotas descendo pelo vidro (sem atravessar o vidro: senão baixar `DripDrop`), visor subindo e descendo,
    vapor no topo. Construir o v2 pelo PAD ("Extrator de umidade (domo)").
 
+## Visual de Marte (cenário hud_B, `Marte → Visual → Apply Mars Look`)
+Objetivo (DECISOES, "Cenário (Caio)"): a cara de `design/prototipos/hud-barra/hud_B.jpg` — mesas em camadas no fundo,
+céu caramelo com nuvens finas, sol enevoado, poeira que lava o que está longe, luz quente. Preview sem Unity:
+`design/cenario/preview/` (`comparacao.jpg`; gerado por `ferramentas/terreno/preview_cenario.py`).
+
+| Peça | Onde | Ajuste fino |
+|---|---|---|
+| **Forma das mesas** (terraços, paredões, talude, exagero) | pipeline Python: `ferramentas/terreno/mapa.json → estratos` (`estratos.py`), nos tiles fora da área jogável e no fundo (agora a **50 m**) | editar o JSON → `exportar_heightmap.py` + `exportar_fundo.py` → Import Jezero (ou Import Backdrop Only se só o fundo mudou) |
+| **Material do horizonte/fundo** `Marte/Mountains` (`Assets/Shaders/Mountains.shader`, `Assets/Materials/MarsMountains.mat`) | camadas por altura (`_StrataFine` 16 m, `_StrataCoarse` 62 m, `_FineWeight`, ondulação `_StrataWobble`/`_WobbleScale`) somem para a média quando ficam menores que um pixel; faces íngremes mais escuras com sulcos verticais (`_SlopeStart/End`, `_SteepDark`, `_GullyScale`); chão em manchas (`_GroundDark/Light`, `_GroundScale`); poeira clara nos topos planos altos (`_Dust`, `_DustHeight` em y do Unity) | inspector do material (o menu **não** sobrescreve; apagar o .mat volta aos valores iniciais) |
+| **Névoa de poeira** | `RenderSettings` (Exponencial, densidade **0,00004**, cor `#DB8766`): os tiles usam o fog do URP; o `Marte/Mountains` lê a mesma densidade/cor e soma **altura** (`_HazeHeight`: rareia acima da câmera), brilho para o lado do sol (`_HazeSunColor`, `_HazeSunPower`) e 100% depois de `_HazeFullStart/End` (38–48 km: a borda do fundo nunca aparece) | constantes `FogDensity`/`Dust` no topo de `Assets/Editor/MarsLook.cs`; propriedades `_Haze*` no material |
+| **Céu** `Marte/Sky Gradient` (`Assets/Materials/MarsSky.mat`) | 3 cores (horizonte `#F7B080` → meio `#D38C70` → zênite `#B3786B`), brilho quente do sol de dia (`_SunGlow*`), halo **azul só com o sol baixo** (`_SunsetSharpness`, D12), nuvens altas animadas (`_Cloud*`: opacidade, cobertura, escala, esticamento, direção, velocidade). O `SunCycle` continua escurecendo/apagando tudo à noite | cores: constantes `Sky*` no `MarsLook.cs` (reaplicadas a cada execução); o resto no material |
+| **Sol** | luz direcional `#FFD6AD`, intensidade 2,4 (o `SunCycle` usa como valor de dia) | `SunColor`/`SunIntensity` no `MarsLook.cs` |
+| **Pós** (`Assets/Settings/MarsVolumeProfile.asset`) | Neutral (ACES puxa o caramelo para laranja-avermelhado), exposição +0,15, contraste 18, saturação 12, filtro quente, balanço de branco +12/+3, bloom 0,45, vinheta 0,22 | constantes `Post*`/`Bloom*` no `MarsLook.cs` |
+
+**Ordem:** o `Import Jezero` (e o `Setup Terrain Material`) põe o `MarsTerrainFar.mat` no horizonte de novo — rode o
+**Apply Mars Look** (ou o Setup World, que já chama) **depois** deles. Os tiles perto (até 2,5 km) continuam com o
+`Marte/Terrain`. **Pedras espalhadas:** ainda não existe espalhamento no Unity (próximo passo, ver ROADMAP).
+
+### Testar no Xeon — cenário hud_B (11/12/2026, escrito sem Unity)
+1. `ferramentas/terreno/`: `python estratos.py` (autoteste) → `python exportar_heightmap.py` (confira no log
+   `estratos: {... 'protegidos': {'base_central': 0.0}}` — tem que ser 0) → `python exportar_fundo.py` (fundo 2001×2001).
+2. Unity: **Marte → Terrain → Import Jezero** → **Marte → Scene → Setup World, Water and Player** (já roda o Apply Mars
+   Look) → salvar a cena. Console sem erro; `Mountains.shader` e `MarsSky.shader` compilam (nunca compilaram).
+3. Do pad, olhar para o **sudoeste** (borda da cratera atrás da Mesa do Terraço, à direita): mesas em degraus com
+   paredão e topo plano, camadas visíveis, névoa clareando o que está longe, sem faixas tremendo (senão subir o fator
+   1,5 do `fwidth` em `Bands`). Comparar com `design/cenario/preview/v4.png`.
+4. Emenda tiles (2,5 km) → horizonte: cor parecida (senão aproximar `_GroundDark/Light`/`_Rock*` das cores do
+   `MarsTerrain.mat`). Borda do mapa: sem degrau visível entre horizonte e fundo.
+5. Céu: nuvens finas andando devagar; sol pequeno esbranquiçado com brilho quente; no fim da tarde o halo fica azul;
+   à noite nuvens escuras, estrelas e luas como antes.
+6. Desempenho: o fundo passou a ~4 M vértices (256 pedaços). Se pesar, `mapa.json → fundo.espacamento_m: 100` e
+   regerar o fundo (Import Backdrop Only).
+
 ## Arquitetura do mundo (`Assets/Scripts/World/`)
 
 | Script | O que faz |
@@ -185,7 +222,8 @@ Montada ao criar o mundo novo, junto com `start.json` (`SimulationHost.SpawnDemo
 | `TabletController` (+ `.Inventory/.Suit/.Map/.Build.cs`, classe parcial) | Objeto **UI** (UI Toolkit: `Assets/UI/Tablet/Tablet.uxml` + `.uss`, `Assets/UI/MartePanelSettings.asset`): **PAD** (D20) com 4 abas; lê o jogador/mundo na simulação e manda comandos (`MoveSlot`, `SplitSlot`, `DropSlot`, `SortInventory`, `Equip/UnequipCargoModule`, `ScanSector`, `CancelScan`); depósitos e destino (`Waypoint`) na aba Mapa. O mapa lê os marcos e o limite do `JezeroWorldInfo` (`Resources/Terrain/JezeroWorldInfo`). Enquanto aberto, trava o controle do jogador e esconde os nomes dos marcos. Imagens em `Assets/UI/Tablet/Images/`, geradas por `ferramentas/ui/gerar_imagens_pad.py` |
 
 `Assets/Scripts/Player/FirstPersonController.cs` — controle em 1ª pessoa (Input System). Olhos a **1,75 m** do chão; o jogador nasce no pad de pouso olhando para a Mesa do Terraço (D16, `JezeroWorldInfo.startYaw`).
-`Assets/Shaders/MarsSky.shader` — céu em gradiente (paleta D12); a parte abaixo do horizonte tem a cor da névoa.
+`Assets/Shaders/MarsSky.shader` — céu em gradiente (paleta D12) com nuvens altas e sol enevoado; a parte abaixo do horizonte tem a cor da névoa.
+`Assets/Shaders/Mountains.shader` — horizonte/fundo em camadas com névoa por distância e altura (ver "Visual de Marte").
 
 ### Coordenadas
 - **Unity:** origem no centro do mapa (antes do floating origin), x → leste, z → norte, 1 unidade = 1 m.
@@ -196,7 +234,7 @@ Montada ao criar o mundo novo, junto com `start.json` (`SimulationHost.SpawnDemo
 
 ## Editor scripts (`Assets/Editor/`)
 `JezeroMetadata` (lê `ferramentas/terreno/saida/metadata.json`), `JezeroTerrainImporter`, `JezeroSceneSetup`,
-`StampPreview`.
+`StampPreview`, `VisualSetup`, `MarsLook` (Apply Mars Look).
 
 ## MCP
 `CoplayDev/unity-mcp` (pacote em `Packages/manifest.json`), modo **stdio**, telemetria desligada. Configuração do

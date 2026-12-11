@@ -36,7 +36,8 @@ blender -b --python ferramentas/blender/render_corredores.py -- v5 folha hub_T  
 - **Eixo do tubo a 1,85 m do chão** (mesma altura dos sockets do módulo). Tubo Ø externo **2,5 m**;
   flange da face Ø 2,76 m (igual à do colar do módulo); vão livre Ø 2,22 m.
 - **Sockets** `Socket_A`, `Socket_B`, … no centro da face da flange, **+Z local pra fora, +Y local pra
-  cima**; `Socket_Floor` na origem. Encaixe: `M_peça = M_socket_alvo · RotY(180°) · M_socket_local⁻¹`.
+  cima**; `Socket_Floor` na origem. A `camara_de_ar` tem ainda **`Socket_Power`** (tomada de energia D40, caixa na
+  lateral +Y a ~1,4 m do chão, +Z pra fora); corredores, hubs e antepara não têm tomada (`socket: false`). Encaixe: `M_peça = M_socket_alvo · RotY(180°) · M_socket_local⁻¹`.
 - Hierarquia do FBX: raiz (nome da peça) → `Shell`, `Interior`, `Legs` (separado, pra esticar — D14),
   `Windows` (vidros), `Hatch_*` (hubs: tampa de porta livre), `Porta_Externa` (câmara de ar), sockets.
 - Materiais: `M_Panel`, `M_Joint`, `M_Trim`, `M_Glass`, `M_Metal` (os do módulo) + **`M_Light`**

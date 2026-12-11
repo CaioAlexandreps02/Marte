@@ -77,6 +77,9 @@ def estilizar(z, x, zc, peso_ex, peso_terr, peso_local, excesso_local, e):
     ze = z + soma
     D = e["degrau_m"]
     h = (ze - ref) / D + e["irregularidade"] * ruido(x, zc, e["ruido_escala_m"], 1)
+    v = e.get("variacao_degrau", 0.0)                      # degraus de alturas diferentes (ciclo de 3,7 degraus)
+    if v:
+        h = h + v * 3.7 / (2 * np.pi) * np.sin(2 * np.pi * h / 3.7)   # monotono para v < 1
     k = np.floor(h)
     zt = ref + (k + perfil_degrau(h - k, e)) * D
     alvo = zt * (1 - e["manter"]) + ze * e["manter"]
@@ -87,25 +90,22 @@ def peso_fora(dist_m, e):
     return suave((dist_m - e["fora_inicio_m"]) / max(e["fora_transicao_m"], 1e-6))
 
 
-def peso_mesas(xr, zr, z, mesas, e):
-    """Terracos leves nas mesas jogaveis listadas: radial (ate 1,1 x base) x so acima do pe (+margem)."""
+def peso_mesa(xr, zr, z, me, e):
+    """Terracos leves numa mesa jogavel: radial (ate 1,15 x base) x so acima do pe (+margem) x forca."""
     m = e.get("mesas_jogaveis", {})
-    nomes, forca, margem = set(m.get("nomes", [])), m.get("forca", 0.0), m.get("margem_pe_m", 25.0)
-    w = np.zeros(np.shape(z), np.float32)
-    for me in mesas:
-        if me["nome"] not in nomes or "pe_m" not in me:
-            continue
-        R = me["base_raio_m"]
-        r = np.hypot(xr - me["x_km"] * 1000, zr - me["z_km"] * 1000)
-        radial = 1 - suave((r - R) / (0.15 * R))
-        acima = suave((z - me["pe_m"] - margem) / max(margem, 1.0))
-        w = np.maximum(w, forca * radial * acima)
-    return w
+    margem = m.get("margem_pe_m", 25.0)
+    R = me["base_raio_m"]
+    r = np.hypot(xr - me["x_km"] * 1000, zr - me["z_km"] * 1000)
+    radial = 1 - suave((r - R) / (0.15 * R))
+    acima = suave((z - me["pe_m"] - margem) / max(margem, 1.0))
+    return (m.get("forca", 0.0) * radial * acima).astype(np.float32)
 
 
 def aplicar_mapa(z, d, xr0, zr0, cfg, mesas=(), protegidos=(), faixa=256):
     """Grade do MAPA (tiles ou preview), no lugar, em faixas (serve para o memmap de 28673x25601).
     xr0/zr0 = amostra [0,0] em coordenadas de referencia (m). Campos suaves numa grade grossa (~50 m) interpolada.
+    Mesas jogaveis (mapa.json -> estratos.mesas_jogaveis): degraus contados a partir do TOPO de cada mesa (o topo
+    fica plano e a borda dele vira paredao), sem exagero.
     `protegidos` = poligonos (km de referencia) que NAO podem mudar (nivelamento da base, D16): o resumo traz o peso
     maximo dentro deles (tem que ser 0)."""
     from scipy.ndimage import gaussian_filter, map_coordinates
@@ -118,31 +118,36 @@ def aplicar_mapa(z, d, xr0, zr0, cfg, mesas=(), protegidos=(), faixa=256):
     ii, jj = np.mgrid[0:zg.shape[0], 0:zg.shape[1]]
     xr, zr = xr0 + jj * dc, zr0 + ii * dc
     pex = peso_fora(dist_fora(xr, zr, cfg["area_jogavel_km"]["poligono"]), e)
-    gate = gate_inclinacao(gaussian_filter(zg, e["incl_escala_m"] / dc), dc, e)
-    ms = []
-    for me in mesas:                                         # pe de cada mesa jogavel: mediana do anel em volta
+    pter = pex * gate_inclinacao(gaussian_filter(zg, e["incl_escala_m"] / dc), dc, e)
+    nomes = set(e.get("mesas_jogaveis", {}).get("nomes", []))
+    ms = []                                                  # (campo de peso, parametros com referencia = topo)
+    for me in mesas:
+        if me["nome"] not in nomes:
+            continue
         R = me["base_raio_m"]; r = np.hypot(xr - me["x_km"] * 1000, zr - me["z_km"] * 1000)
-        anel = (r > 1.05 * R) & (r < 1.35 * R)
-        if anel.sum() > 8:
-            ms.append(dict(me, pe_m=float(np.median(zg[anel]))))
-    pm = peso_mesas(xr, zr, zg, ms, e)
-    pter = np.maximum(pex * gate, pm)
-    res = {"peso_fora_max": round(float(pex.max()), 3), "peso_mesas_max": round(float(pm.max()), 3), "protegidos": {}}
+        anel, topo = (r > 1.05 * R) & (r < 1.35 * R), r < 0.4 * R
+        if anel.sum() > 8 and topo.any():
+            w = peso_mesa(xr, zr, zg, dict(me, pe_m=float(np.median(zg[anel]))), e)
+            ms.append((me["nome"], w, dict(e, referencia_m=float(zg[topo].max()), variacao_degrau=0.0)))
+    pm = np.max([w for _, w, _ in ms], axis=0) if ms else np.zeros_like(zg)
+    res = {"peso_fora_max": round(float(pex.max()), 3), "peso_mesas_max": round(float(pm.max()), 3),
+           "mesas": [n for n, _, _ in ms], "protegidos": {}}
     pts = np.stack([xr.ravel(), zr.ravel()], 1)
     for nome, P in protegidos:
         dentro = MPath(np.asarray(P) * 1000.0).contains_points(pts).reshape(xr.shape)
-        res["protegidos"][nome] = round(float(np.maximum(pex, pter)[dentro].max()), 4) if dentro.any() else None
-    if pter.max() <= 0 and pex.max() <= 0:
-        return res
+        res["protegidos"][nome] = round(float(np.maximum(pex, pm)[dentro].max()), 4) if dentro.any() else None
     for r0 in range(0, z.shape[0], faixa):
         r1 = min(z.shape[0], r0 + faixa)
+        q0, q1 = r0 // c, min(zg.shape[0], r1 // c + 2)
         I, J = np.mgrid[r0:r1, 0:z.shape[1]]
         coords = [I / c, J / c]
-        a = map_coordinates(pex, coords, order=1, mode="nearest")
-        b = map_coordinates(pter, coords, order=1, mode="nearest")
-        if a.max() <= 0 and b.max() <= 0:
-            continue
-        z[r0:r1] = estilizar(z[r0:r1], xr0 + J * d, zr0 + I * d, a, b, 0.0, 0.0, e)
+        X, Z = xr0 + J * d, zr0 + I * d
+        if pex[q0:q1].max() > 0:
+            z[r0:r1] = estilizar(z[r0:r1], X, Z, map_coordinates(pex, coords, order=1, mode="nearest"),
+                                 map_coordinates(pter, coords, order=1, mode="nearest"), 0.0, 0.0, e)
+        for _, w, em in ms:
+            if w[q0:q1].max() > 0:
+                z[r0:r1] = estilizar(z[r0:r1], X, Z, 0.0, map_coordinates(w, coords, order=1, mode="nearest"), 0.0, 0.0, em)
     return res
 
 

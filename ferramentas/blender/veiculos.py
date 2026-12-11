@@ -995,6 +995,7 @@ def build_poste_recarga():
     m.part("CableArm", am, piv)
     m.sockets.append(("Socket_Plug", frame(plug - Vector((0, 0, 0.28)), Vector((0, 0, -1)))))
     antenna(mb, (0.2, 0.15, 2.55), 0.25)
+    m.power((0.0, 0.26, 1.5), (0, 1, 0))      # tomada da rede atrás, ~1,5 m (D40); o braço do cabo fica na frente
     return m.done()
 
 

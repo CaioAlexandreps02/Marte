@@ -370,3 +370,90 @@ ref_janela_aprovada.png 3140887
 
 
 
+exec
+"C:\\Users\\User\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command 'Add-Type -AssemblyName System.Drawing
+$files = @((Get-Item -LiteralPath '"'.\\ref_janela_aprovada.png')) + @(Get-ChildItem -LiteralPath 'C:\\Users\\User\\.codex\\generated_images\\01a266c4-a15a-7241-9610-8ed37ab3c546' -Filter '*.png')
+foreach ("'$file in $files) { $b = [System.Drawing.Image]::FromFile($file.FullName); Write-Output ('"'{0} {1}x{2}' -f "'$file.Name,$b.Width,$b.Height); $b.Dispose() }' in C:\Caio\Jogo Marte\design\estacao-orbital-v2
+ succeeded in 524ms:
+ref_janela_aprovada.png 1600x900
+exec-1bd1b51d-f155-43bc-a877-cbcdd0020849.png 1672x941
+exec-38aa432d-4531-426f-b5a1-ea052daa6ea4.png 1672x941
+exec-9cc6a306-5d12-4e37-918a-847e4fe30fab.png 1672x941
+exec-bcd778d9-162c-4626-ad07-6e823e4e2bc6.png 1672x941
+
+codex
+The four drafts are in. I’m tightening the capsule shot so the viewport reads as a small window and the focus stays on the commander.
+exec
+"C:\\Users\\User\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command '$ErrorActionPreference = '"'Stop'
+Add-Type -AssemblyName System.Drawing
+"'$frames = @(
+    @{ Source = '"'C:\\Users\\User\\.codex\\generated_images\\01a266c4-a15a-7241-9610-8ed37ab3c546\\exec-38aa432d-4531-426f-b5a1-ea052daa6ea4.png'; Name = 'est2_01_janela.png' }
+    @{ Source = 'C:\\Users\\User\\.codex\\generated_images\\01a266c4-a15a-7241-9610-8ed37ab3c546\\exec-1bd1b51d-f155-43bc-a877-cbcdd0020849.png'; Name = 'est2_02_reflexo.png' }
+    @{ Source = 'C:\\Users\\User\\.codex\\generated_images\\01a266c4-a15a-7241-9610-8ed37ab3c546\\exec-bcd778d9-162c-4626-ad07-6e823e4e2bc6.png'; Name = 'est2_03_corredor.png' }
+    @{ Source = 'C:\\Users\\User\\.codex\\generated_images\\01a266c4-a15a-7241-9610-8ed37ab3c546\\exec-8aa71b9f-f2de-49e5-95ae-4ab4ba91722b.png'; Name = 'est2_04_capsula_dentro.png' }
+)
+foreach ("'$frame in $frames) {
+    if (Test-Path -LiteralPath $frame.Name) { throw "Output exists: $($frame.Name)" }
+    if (-not (Test-Path -LiteralPath $frame.Source -PathType Leaf)) { throw "Missing source: $($frame.Source)" }
+}
+foreach ($frame in $frames) {
+    $source = [System.Drawing.Image]::FromFile($frame.Source)
+    try {
+        $output = [System.Drawing.Bitmap]::new(1600, 900, [System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
+        try {
+            $graphics = [System.Drawing.Graphics]::FromImage($output)
+            try {
+                $graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+                $rect = [System.Drawing.Rectangle]::new(0, 0, 1600, 900)
+                $graphics.DrawImage($source, $rect)
+            } finally { $graphics.Dispose() }
+            $targetPath = Join-Path (Get-Location).Path $frame.Name
+            $stream = [System.IO.File]::Open($targetPath, [System.IO.FileMode]::CreateNew, [System.IO.FileAccess]::Write)
+            try { $output.Save($stream, [System.Drawing.Imaging.ImageFormat]::Png) }
+            finally { $stream.Dispose() }
+        } finally { $output.Dispose() }
+    } finally { $source.Dispose() }
+}
+foreach ($frame in $frames) {
+    $item = Get-Item -LiteralPath $frame.Name
+    $check = [System.Drawing.Image]::FromFile($item.FullName)
+    try {
+        if ($check.Width -ne 1600 -or $check.Height -ne 900 -or $check.RawFormat.Guid -ne [System.Drawing.Imaging.ImageFormat]::Png.Guid) { throw "Invalid output: $($item.Name)" }
+        Write-Output ('"'{0} {1}x{2} PNG {3} bytes' -f "'$item.Name,$check.Width,$check.Height,$item.Length)
+    } finally { $check.Dispose() }
+}
+Get-ChildItem -Force -File | Select-Object -ExpandProperty Name' in C:\Caio\Jogo Marte\design\estacao-orbital-v2
+ succeeded in 1092ms:
+est2_01_janela.png 1600x900 PNG 3212547 bytes
+est2_02_reflexo.png 1600x900 PNG 2909614 bytes
+est2_03_corredor.png 1600x900 PNG 3674640 bytes
+est2_04_capsula_dentro.png 1600x900 PNG 3576012 bytes
+codex_log.txt
+est2_01_janela.png
+est2_02_reflexo.png
+est2_03_corredor.png
+est2_04_capsula_dentro.png
+prompt.txt
+ref_astronauta.jpg
+ref_capsula.jpg
+ref_janela_aprovada.png
+
+codex
+Generated and saved four **1600 × 900 PNGs** in the requested directory. No existing workspace files were overwritten.
+
+- [est2_01_janela.png](<C:/Caio/Jogo Marte/design/estacao-orbital-v2/est2_01_janela.png>) — The older commander looks out at Mars.
+- [est2_02_reflexo.png](<C:/Caio/Jogo Marte/design/estacao-orbital-v2/est2_02_reflexo.png>) — Close-up of the commander’s reflection over Mars.
+- [est2_03_corredor.png](<C:/Caio/Jogo Marte/design/estacao-orbital-v2/est2_03_corredor.png>) — The commander floats toward the lit capsule, helmet under one arm.
+- [est2_04_capsula_dentro.png](<C:/Caio/Jogo Marte/design/estacao-orbital-v2/est2_04_capsula_dentro.png>) — The commander is strapped in with the visor open, cyan controls lit, and Mars visible through the small viewport.
+
+The first frame closely follows the approved composition, with slight differences in cabin textures, lighting, and Martian terrain introduced by image generation.
+tokens used
+37.691
+Generated and saved four **1600 × 900 PNGs** in the requested directory. No existing workspace files were overwritten.
+
+- [est2_01_janela.png](<C:/Caio/Jogo Marte/design/estacao-orbital-v2/est2_01_janela.png>) — The older commander looks out at Mars.
+- [est2_02_reflexo.png](<C:/Caio/Jogo Marte/design/estacao-orbital-v2/est2_02_reflexo.png>) — Close-up of the commander’s reflection over Mars.
+- [est2_03_corredor.png](<C:/Caio/Jogo Marte/design/estacao-orbital-v2/est2_03_corredor.png>) — The commander floats toward the lit capsule, helmet under one arm.
+- [est2_04_capsula_dentro.png](<C:/Caio/Jogo Marte/design/estacao-orbital-v2/est2_04_capsula_dentro.png>) — The commander is strapped in with the visor open, cyan controls lit, and Mars visible through the small viewport.
+
+The first frame closely follows the approved composition, with slight differences in cabin textures, lighting, and Martian terrain introduced by image generation.

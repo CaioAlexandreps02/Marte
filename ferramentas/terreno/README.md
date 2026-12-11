@@ -26,6 +26,16 @@ Dois scripts geram o terreno a partir do relevo **real** de Marte:
 
   Por que essa ordem: forma grande primeiro; mesas depois do nivelamento (a transição não achata a mesa); o que cava soma
   diferença ao terreno já moldado; a trilha segue o terreno final; platôs por último (pad da base e cume com altura exata).
+- **`mapa.json → estratos`** — **cenário (Caio, ref. `design/prototipos/hud-barra/hud_B.jpg`)**: fora da área jogável o
+  relevo vira **mesas sedimentares em camadas** (`estratos.py`): exagero vertical controlado (`exagero_fora`, teto
+  `exagero_max_m`; mesas distantes do fundo: `exagero_relevo_local`), depois **terraceamento** — altura quantizada em
+  degraus de `degrau_m`, cada um = talude côncavo (`talude`, `talude_largura`) + paredão (`paredao_largura`) + topo
+  plano, borda irregular (`irregularidade`, `ruido_escala_m`), alturas variadas (`variacao_degrau`). Só em encostas
+  (`incl_min/max_graus`), começando `fora_inicio_m` fora do polígono jogável. Dentro da área jogável só as
+  `mesas_jogaveis` ganham terraços leves (contados do topo de cada mesa, só acima do pé): **a base nivelada não muda** —
+  o exportador confere (`metadata.json → estratos.protegidos` tem que ser 0). Mesmo código nos tiles e no fundo
+  (funções pontuais da altura + campos suaves das coordenadas), então a emenda na borda do mapa casa.
+  `ativo: false` desliga. Autoteste: `python estratos.py`.
 - **`marcos.json`** — lista dos marcos (D15/D16: 37 numerados + base, início, início da trilha, pouso da missão anterior)
   com tipo, origem (real/jogo), caverna/gelo e coordenadas de referência, para o Unity pôr marcadores. Manter em sincronia
   com `design/proposta-marcos-e-cavernas.md`.
@@ -57,6 +67,7 @@ Transições suaves: 30 m HiRISE→CTX, 500 m mosaico→catálogo, 3 km CTX→MO
 python exportar_heightmap.py     # ~9 min com os dados em cache (1ª vez ~25 min, baixa ~1,5 GB)
 python exportar_fundo.py         # ~1 min
 python preview_edicoes.py        # ~40 s, sem tiles: testa as edições (abaixo)
+python preview_cenario.py --versao v5   # ~1,5 min, sem tiles nem Unity: render no Blender do cenário (abaixo)
 ```
 
 Python 3.12 com `numpy scipy rasterio matplotlib pillow requests`. O processamento é feito em faixas de 1 km; a grade
@@ -70,6 +81,16 @@ copie o arquivo), aplica **todas** as edições com as **mesmas funções** do e
 `20_edicoes_aplicadas.png` (mapa inteiro), `21_base_depois.png` (base, 5 m) e `22_trilha_do_mirante.png` (trilha, 2 m +
 perfil). Imprime a mesma autoverificação. Na 1ª vez baixa o stamp do canyon (~94 MB) para `cache/`. O CTX é mais liso
 que o HiRISE do jogo: os números valem como estimativa; os do exportador (em `metadata.json`) valem de verdade.
+
+### Preview do cenário (qualquer PC com Blender 5.3 e rede)
+`preview_cenario.py` monta o mapa (CTX 20 m em cache + edições + estratos; fora do CTX, MOLA) e o fundo (CTX → MOLA,
++ estratos) com as mesmas funções do pipeline e chama `ferramentas/blender/preview_cenario.py` (Cycles GPU), que imita
+o Unity: material de camadas + névoa por distância/altura (`Marte/Mountains`), céu caramelo com sol enevoado e
+nuvens (`Marte/Sky Gradient`), pedras perto da câmera. Câmera no pad (`inicio_km`), olhos a 1,75 m.
+Opções: `--yaw` (graus do norte; 235 = borda da cratera a sudoeste com a Mesa do Terraço à direita), `--sem-estratos`,
+`--estratos '{"degrau_m": 60}'` (testar parâmetros sem mexer no `mapa.json`), `--fundo-esp 100`, `--sol-az`,
+`--amostras`. Saída: `design/cenario/preview/<versao>.png` + `<versao>_lado_a_lado.jpg` (com a referência).
+O CTX em cache é mais liso que o HiRISE do jogo e não tem os DTMs do catálogo: vale para silhuetas e cores.
 
 ### Depois de mudar `mapa.json`/`edicoes.json` (PC com o cache completo)
 1. `python exportar_heightmap.py` e `python exportar_fundo.py`. O stamp do canyon agora fica em cache pelo nome do
@@ -85,7 +106,7 @@ que o HiRISE do jogo: os números valem como estimativa; os do exportador (em `m
 | `Jezero_x_z.raw` | 1025×1025, uint16 little-endian, linha 0 = **sul**, sem cabeçalho |
 | `metadata.json` | alturas, tamanho no Unity, água, início, **área jogável** (metros, origem no centro), deslocamento da referência, fontes usadas, fração HiRISE por tile, fundo, edições e `verificacao_edicoes` |
 | `preview.png` | sombreado com grade de tiles, água, área jogável (vermelho), início, platôs, nivelamento e trilha |
-| `fundo.raw` / `fundo_preview.png` | fundo 1001×1001 a 100 m, origem no centro do mapa |
+| `fundo.raw` / `fundo_preview.png` | fundo 2001×2001 a **50 m** (era 1001 a 100 m; `mapa.json → fundo.espacamento_m`), origem no centro do mapa, já com os estratos |
 | `Jezero_mapa_16bit.png` | mapa inteiro em PNG 16-bit, norte em cima (inspeção) |
 
 **Orientação:** `x` → leste, `z` → norte, tile `(0,0)` = canto sudoeste. Tiles vizinhos compartilham a borda; o

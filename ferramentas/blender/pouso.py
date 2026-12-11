@@ -14,6 +14,7 @@ Convenções (iguais aos veículos): metros, +Z pra cima, frente = −Y, esquerd
   descarregar). Empty Socket_Unload no chão em frente à porta (+Z pra fora, −Y).
 - Pad: Body (laje octogonal 24 m entre faces = 6 células de 4 m, topo a PAD_TOP), Lights (luzes ciano da borda),
   ControlPillar (console, pivô na base, frente local −Y) com o empty Socket_Console na tela (+Z pra fora).
+  Socket_Power (D40): tomada de energia na lateral do pilar (caixinha faz parte do ControlPillar), +Z pra fora.
   Empty Socket_Land no centro do topo (+Z pra cima): onde o foguete apoia.
   Suporte de serviço na borda −Y: entradas In_1 / Out_1 / Fuel_In (1,0 m acima do topo, viradas pra −Y), dutos e o
   braço Umbilical_Arm (pivô na dobradiça, + recolhe ≈ 40°) com Dock_In/Dock_Out/Dock_Fuel (filhos do braço) sobre os
@@ -301,8 +302,10 @@ def build_pad():
         cyl(pm, tip, tip + Vector((0, 0, 0.06)), 0.03, "M_Trim", n=8)
     FB.louver(pm, F(0, -0.245, 0.35, (0, -1, 0)), 0.36, 0.2, 3)
     V.antenna(pm, (0.22, 0.14, 1.2), 0.55, r=0.015)
+    pwr = K.power_socket(pm, (0.32, 0.0, 0.85), (1, 0, 0))   # tomada da rede (D40) na lateral do pilar
     pm.v = [Mp @ v for v in pm.v]
     m.part("ControlPillar", pm, Mp)
+    m.sockets.append(("Socket_Power", Mp @ pwr))
     scr = Mp @ hf @ T((0, 0.02, 0.1))
     m.sockets.append(("Socket_Console", scr))
     m.sockets.append(("Socket_Land", T((0, 0, PAD_TOP))))

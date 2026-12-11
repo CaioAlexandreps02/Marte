@@ -44,6 +44,16 @@ blender -b --python ferramentas/blender/render_fabrica.py -- v5 pecas moxie   # 
 - Cada máquina tem `StatusLight` (lente com `M_Status` verde — o Unity troca a cor: verde/âmbar/vermelho) e
   `RatePanel` (quad holográfico `M_Holo` + barras `M_HoloBar`, pivô no centro, virado pra −Y; billboard no Unity).
 - Peças animáveis são objetos separados com o **pivô na junta**.
+- **Tomada de energia (D40):** toda peça com entrada em `Data/power.json` (e `socket` ≠ false) tem uma caixinha de
+  tomada (≈ 0,28 × 0,30 m, `M_Joint` + faixa `M_Trim` + bucha/isolador `M_Panel`/`M_Metal`, `kit_comum.power_socket`)
+  e o empty **`Socket_Power`** na ponta da bucha (+Z pra fora, +Y pra cima) — é onde o cabo prende no Unity
+  (`CableViews.cs`; sem ele o cabo cai no topo dos bounds). A ~1,5 m do apoio, numa face sem portas nem peças
+  animadas: minerador/forno/montadora/MOXIE/fabricador/sabatier atrás (+Y); extrator de umidade na lateral −X;
+  bateria na lateral +X (a veneziana +X ficou mais estreita); rastreador no mastro (+X, abaixo do giro); painel fixo
+  e extrator-domo num **poste curto** (`kit_comum.power_post`). Poste de energia: borne nos isoladores da cruzeta,
+  `Socket_Power` (−X) e `Socket_Power_2` (+X); `Cable_A/B` continuam. O empty `Power` do painel/rastreador/bateria
+  continua (o `PowerView` usa no rastreador). A ponta passa até 0,3 m da pegada atrás de algumas máquinas.
+  Prévia: `ferramentas/blender/preview_cabos.py` → `design/energia/cabos-preview/v2_*.png`.
 - Materiais: os do kit (`M_Panel`, `M_Joint`, `M_Trim`, `M_Glass`, `M_Metal`, `M_Light`) + `M_PortIn`, `M_PortOut`,
   `M_Dark` (corpo do fabricador), `M_White` (tanques), `M_Ore`, `M_Brick`, `M_Hot` (brilho de forno), `M_Status`,
   `M_Holo`, `M_HoloBar`, `M_ViewGlass` (vidro transparente, alpha).

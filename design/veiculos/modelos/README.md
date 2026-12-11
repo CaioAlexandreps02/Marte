@@ -56,6 +56,7 @@ blender -b --python ferramentas/blender/render_veiculos.py -- v6 pecas trator_te
     interno está a 2,77 m.
   - `Socket_Charge`: tomada de recarga, +Z pra fora (o plugue do poste encaixa aqui).
   - `Socket_Plug` (poste): ponta do plugue, +Z apontando pra baixo/fora.
+  - `Socket_Power` (poste de recarga, D40): tomada da rede atrás (+Y) a ~1,5 m, onde o cabo de energia prende.
   - Rover pressurizado **não tem mais `Socket_Dock` nem `Hatch_Dock`** (D27: o colar de acoplamento saiu, o veículo
     entra na garagem). No lugar há a porta traseira **`Door_Rear`** (objeto próprio, pivô na dobradiça do lado −X,
     rotação identidade → **abre girando em Z local; ângulo positivo = abre pra fora**).

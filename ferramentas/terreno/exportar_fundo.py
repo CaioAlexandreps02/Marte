@@ -58,9 +58,9 @@ def compor_fundo(cfg, g, base, tb, interior, t0=None):
     fundo_mola = map_coordinates(np.nan_to_num(mola, nan=np.nanmedian(mola)),
                                  [(tm.f - PY) / -tm.e - 0.5, (PX - tm.c) / tm.a - 0.5], order=1, mode="nearest")
 
-    # ---- CTX 20 m perto do mapa (media 5x5 = 100 m antes de amostrar, para nao serrilhar) ----
+    # ---- CTX 20 m perto do mapa (media no tamanho do passo do fundo antes de amostrar, para nao serrilhar) ----
     falta = np.isnan(base)
-    base100 = uniform_filter(np.where(falta, np.nanmedian(base), base), 5)
+    base100 = uniform_filter(np.where(falta, np.nanmedian(base), base), max(1, int(round(esp / ex.RES_BASE))))
     li, co = (tb.f - PY) / ex.RES_BASE - 0.5, (PX - tb.c) / ex.RES_BASE - 0.5
     dentro_ctx = (li >= 0) & (li <= base.shape[0] - 1) & (co >= 0) & (co <= base.shape[1] - 1)
     if falta.any():

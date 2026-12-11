@@ -619,6 +619,8 @@ def build():
     build_interior(p.inner, p.glass, p.bolts)
     build_legs(p.legs)
     build_bench(p.bench)
+    # tomada de energia (D40): caixa externa na parede +X, perto dos fundos, ~1,5 m do chão
+    p.sockets.append(("Socket_Power", K.power_socket(p.sh, (4.25, -2.0, 1.5), (1, 0, 0))))
     shell = join([p.sh.build("Shell"), p.bolts.build("Bolts", merge=False)] + p.extra_shell, "Shell")
     objs = [shell, p.inner.build("Interior", merge=False), p.glass.build("Glass", merge=False),
             p.legs.build("Legs", merge=False), p.bench.build("MechanicBench", merge=False)] + p.extra

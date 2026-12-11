@@ -45,7 +45,9 @@ domo_pequeno (empty raiz)
 ├── Legs         pernas de pouso + pilares (separado pra o Unity esticar depois, D14)
 ├── Hatch_N/E/S/W  tampa de cada porta (esconder quando um corredor encaixar)
 ├── Socket_N/E/S/W  empties no centro da face da flange; +Z local = pra fora, +Y local = pra cima
-└── Socket_Floor  empty na origem
+├── Socket_Floor  empty na origem
+└── Socket_Power  tomada de energia (D40): caixa externa na parede baixa a 225° (entre S e W), ponta da bucha a
+                  1,47 m do chão, +Z pra fora — onde o cabo prende (kit_comum.power_socket)
 ```
 
 Sockets (Blender): E = +X, N = +Y, W = −X, S = −Y; distância do centro 4,48 m, altura 1,85 m.

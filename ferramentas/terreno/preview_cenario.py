@@ -65,6 +65,9 @@ def main():
     ap.add_argument("--fov", type=float, default=62.0, help="horizontal, graus")
     ap.add_argument("--amostras", type=int, default=48)
     ap.add_argument("--largura", type=int, default=1280)
+    ap.add_argument("--fundo-esp", type=float, default=None, help="passo do fundo (m); padrao = mapa.json")
+    ap.add_argument("--sol-az", type=float, default=None, help="azimute do sol (graus); padrao = 50 a esquerda da camera")
+    ap.add_argument("--estratos", default=None, help='sobrepoe parametros de mapa.json -> estratos, ex.: {"variacao_degrau": 0}')
     ap.add_argument("--reusar", action="store_true", help="reusa o relevo ja montado em cache/preview_cenario")
     a = ap.parse_args()
     t0 = time.time()
@@ -73,7 +76,11 @@ def main():
     marcos = {m["id"]: m for m in json.loads((AQUI / "marcos.json").read_text(encoding="utf-8"))["marcos"]}
     if a.sem_estratos:
         cfg["estratos"]["ativo"] = False
-    pasta = AQUI / "cache" / "preview_cenario" / ("real" if a.sem_estratos else "estratos")
+    if a.estratos:
+        cfg["estratos"].update(json.loads(a.estratos))
+    if a.fundo_esp:
+        cfg["fundo"]["espacamento_m"] = a.fundo_esp
+    pasta = AQUI / "cache" / "preview_cenario" / a.versao
     pasta.mkdir(parents=True, exist_ok=True)
     g = ex.geometria(cfg)
     if not (a.reusar and (pasta / "mapa.npy").exists()):
@@ -105,7 +112,7 @@ def main():
     params = dict(pasta=str(pasta), saida=str(saida / f"{nome}.png"), mapa_d=20.0, fundo_d=float(cfg["fundo"]["espacamento_m"]),
                   Lx=g["Lx"], Lz=g["Lz"], meia=cfg["fundo"]["meia_largura_km"] * 1000, exagero=cfg["exagero_vertical"],
                   ref_m=-2560.0, cam=[cx, cz], yaw=yaw, pitch=a.pitch, fov=a.fov, amostras=a.amostras,
-                  largura=a.largura, altura=a.largura * 9 // 16, agua_m=float(cfg["nivel_agua_m"]))
+                  largura=a.largura, altura=a.largura * 9 // 16, agua_m=float(cfg["nivel_agua_m"]), sol_az=a.sol_az)
     pj = pasta / "params.json"
     pj.write_text(json.dumps(params, indent=1), encoding="utf-8")
     script = RAIZ / "ferramentas" / "blender" / "preview_cenario.py"

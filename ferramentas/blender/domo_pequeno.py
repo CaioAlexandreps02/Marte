@@ -21,7 +21,7 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit_comum import (MB, ROOT, UP, apply_mods, arc_band, bolt, box, circle, empty, export,  # noqa: E402
-                       finish, frame, hatch, join, lathe, piston_leg, prism, radial, reset_scene,
+                       finish, frame, hatch, join, lathe, piston_leg, power_socket, prism, radial, reset_scene,
                        root_empty, tri_report)
 
 # ---------------------------------------------------------------- parâmetros
@@ -413,6 +413,10 @@ def build():
     build_interior(interior)
     build_legs(legs)
 
+    # tomada de energia (D40): caixa externa na parede baixa, a 225° (entre as portas S e W, longe de janelas)
+    t = math.radians(225.0)
+    d = Vector((math.cos(t), math.sin(t), 0))
+    power = power_socket(details, d * R + Vector((0, 0, 1.5)), d)
     wall = build_wall()
     o_shell = shell.build("Dome")
     o_det = details.build("Details", merge=False)
@@ -433,6 +437,7 @@ def build():
     for name, th in PORT_ANGLES.items():
         empty("Socket_" + name, radial(th, face, PORT_Z), root)
     empty("Socket_Floor", Matrix.Identity(4), root)
+    empty("Socket_Power", power, root)
     root["panels"] = panels
     return root
 

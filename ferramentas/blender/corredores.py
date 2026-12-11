@@ -21,6 +21,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kit_comum import power_socket  # noqa: E402
 from kit_comum import (FBX_DIR, FLANGE_R, MB, PORT_OD, PORT_Z, SAIDA, UP, bar, bolt, boolean, box,  # noqa: E402
                        circle, empty, export, finish, frame, hatch, join, lathe, piston_leg, prism, radial,
                        reset_scene, ring, root_empty, socket_frame, tri_report)
@@ -570,6 +571,8 @@ def build_airlock():
         box(p.sh, radial_frame(fr, ang, 1.248, 0.1), 0.05, 1.5, 0.0, 0.014, "M_Joint")
     tube_interior(p.inner, fr, -h + 0.05, h - 0.15)
     tube_leg(p.legs, fr, -0.2)
+    # tomada de energia (D40) na lateral +Y, ~1,5 m do chão
+    p.sockets.append(("Socket_Power", power_socket(p.sh, (0, 1.194, 1.5), (0, 1.194, 1.5 - PORT_Z))))
     # plataforma (topo no nível do piso, 0,90 m)
     x0, x1, yw = h, h + 2.4, 1.4
     zt = PORT_Z + WALK_Y
@@ -616,7 +619,7 @@ def build_airlock():
         bar(p.legs, (x1 - 0.04, y, zt + rail_h), (xs, y, rail_h + 0.05), 0.03, "M_Trim", n=8)
         bar(p.legs, (xs, y, 0.0), (xs, y, rail_h + 0.05), 0.03, "M_Trim", n=8)
         bar(p.legs, (x1 - 0.04, y, zt + 0.5), (xs, y, 0.5), 0.025, "M_Trim", n=8)
-    p.sockets = [("Socket_A", socket_frame(fr, -h, -1))]
+    p.sockets.insert(0, ("Socket_A", socket_frame(fr, -h, -1)))
     root = p.done(35)
     shell = [o for o in root.children if o.name.startswith("Shell")][0]
     finish(cap_ob, 35, recalc=True)

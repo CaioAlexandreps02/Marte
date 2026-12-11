@@ -21,6 +21,7 @@ blender -b --python ferramentas/blender/garagem.py -- --render v3 --final --fbx
 - `VehicleDoor` (empty) → `VehicleDoor_L` (+X) / `VehicleDoor_R` (−X): abrir = deslizar cada folha 1,8 m pro lado dela.
 - `ChargeArm_L` / `ChargeArm_R`: pivô no suporte da parede; `ChargePlug_L/R` na ponta do plugue.
 - `Socket_A`: (2,0; −6,08; 1,85), +Z = −Y — mesmo colar/flange/PORT_Z dos corredores. `Socket_Floor` na origem.
+- `Socket_Power` (D40): tomada de energia, caixa externa na parede +X (4,55; −2,0; 1,47), +Z = +X.
 - `Bay_L`, `Bay_R`, `Bay_Large`: origem do veículo estacionado (no piso, frente = −Y, de frente pro fundo).
 
 ## Renders (v1 → v3)

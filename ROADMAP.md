@@ -58,7 +58,8 @@ e consegue salvar e carregar. Tudo com cubos (arte vem depois).
 | Campos de pedras da base (pad só cascalho, normal na zona, denso na transição e no pé da Mesa do Terraço) | ⬜ |
 | Aviso "sinal da base fraco" desligado a menos de 2 km da antena do Mirante | ✅ 26/09 |
 | **Texturas do terreno** (caminho grátis: shader `Marte/Terrain`, paleta D12, pintura por inclinação/altura; MicroSplat como 2ª opção) | 🟡 escrito 11/12, testar no Xeon |
-| Pedras e detalhes espalhados (Poly Haven CC0, espalhamento por script) | ⬜ |
+| **Cenário "hud_B"** (Caio): mesas em camadas fora da área jogável (`estratos.py`), fundo a 50 m, shader `Marte/Mountains` no horizonte/fundo, céu com nuvens e sol enevoado, névoa por distância e altura, pós quente — menu **Marte → Visual → Apply Mars Look** | 🟡 escrito 11/12 sem Unity, preview no Blender (`design/cenario/preview/`); regerar terreno + testar no Xeon |
+| Pedras e detalhes espalhados (Poly Haven CC0, espalhamento por script) — **ainda não existe nenhum espalhamento no Unity**; é o que mais falta para o chão da referência hud_B (pedras densas no pé das encostas) | ⬜ |
 | Água de verdade (shader, reflexo do céu certo) | ⬜ |
 | Teste de desempenho do streaming em movimento (rover-speed) | ⬜ |
 
@@ -166,7 +167,11 @@ Ordem sugerida pelo que bloqueia a implementação primeiro:
 Entra quando fizer sentido jogando, sem travar as fatias acima.
 - **Texturas do terreno** (rocha pintada por inclinação) — 🟡 shader grátis `Marte/Terrain` escrito (11/12), falta testar no Xeon; MicroSplat como 2ª opção.
 - Sombras longas (distância de sombra do URP) e iluminação. 🟡 script pronto (`Marte → Visual → Setup Lighting and Post-processing`, 11/12), falta testar e ajustar no Xeon.
-- Pedras espalhadas (campos da base D16, Poly Haven CC0).
+- Pedras espalhadas (campos da base D16, Poly Haven CC0). Próximo passo do cenário hud_B: espalhar por script nos tiles
+  carregados (densidade maior onde a inclinação cresce e no pé das mesas, tamanho variando 0,1–2 m), como o preview
+  do Blender (`ferramentas/blender/preview_cenario.py → pedras`).
+- Cenário hud_B, ajustes depois de ver no jogo: `mapa.json → estratos` (degrau, exagero, variação) e as propriedades de
+  `MarsMountains.mat`/`MarsSky.mat`; se o fundo a 50 m pesar, voltar `espacamento_m` a 100 (paredões ficam moles).
 - Cavernas como malhas + Terrain Holes (1º: Abrigo do Terraço, tutorial) e estruturas dos marcos no lugar dos marcadores.
 - Água de verdade (reflexo do céu certo).
 - Ajustes de altura: Grande Mesa do Leste (~880 m no jogo) e Mesa-ilha (subiu pouco); testar exagero vertical 1,5×.

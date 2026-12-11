@@ -40,7 +40,7 @@ namespace Marte.EditorTools
             CreateLandmarks(info);
             CreateGameSystems(player, info);
             SetupFog();
-            VisualSetup.Apply();
+            MarsLook.Apply();   // includes VisualSetup.Apply (post, shadows, SSAO, terrain) + sky, fog, far terrain
             // Objects created from code don't dirty the scene by themselves; without this, saving skips it.
             UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
             Debug.Log("[Marte] World (streaming), water, player and fog created.");

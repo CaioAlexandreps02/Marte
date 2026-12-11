@@ -68,8 +68,12 @@ namespace Marte.Game
             if (!sockets.TryGetValue(go, out var socket))
             {
                 socket = null;
+                // "Socket_Power" exact wins; else the first "Socket_Power_N" (the pole has _2 on the other insulator)
                 foreach (var t in go.GetComponentsInChildren<Transform>(true))
-                    if (t.name.StartsWith("Socket_Power")) { socket = t; break; }
+                {
+                    if (t.name == "Socket_Power") { socket = t; break; }
+                    if (socket == null && t.name.StartsWith("Socket_Power")) socket = t;
+                }
                 sockets[go] = socket;
             }
             if (socket != null) return socket.position;

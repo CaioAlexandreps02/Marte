@@ -675,3 +675,44 @@
   encostadas não ligam máquinas, máquina em fundação sem cabo fica sem energia (saíram o teste das fundações e o
   "base não conduz"); `InventoryTests.SetHotbarSlot_…` (validação + save/load); `Wiring.All` liga só peças com tomada.
   `dotnet build` sem avisos, `dotnet test` 110/110. **Não testado no Unity.**
+
+### 11/12/2026 — Tomadas de energia nos modelos (D40, Blender)
+- **Helper comum:** `kit_comum.power_socket` (caixinha cinza-escura ≈ 0,28 × 0,30 m, faixa `M_Trim`, 4 parafusos,
+  bucha/isolador `M_Panel` + terminal `M_Metal`; devolve a matriz do empty **`Socket_Power`** na ponta da bucha, +Z pra
+  fora) e `kit_comum.power_post` (a mesma caixa num poste curto); `fabrica.Mach.power(pos, n, post=False)`.
+- **17 peças com tomada:** minerador, forno (atrás, longe da chaminé), montadora, MOXIE, sabatier, fabricador (atrás,
+  +Y); extrator de umidade (lateral −X); extrator-domo e painel fixo (poste curto); rastreador (mastro, abaixo do
+  giro); bateria (lateral +X, veneziana +X mais estreita); poste de energia (borne nos isoladores: `Socket_Power` −X
+  e `Socket_Power_2` +X; `Cable_A/B` ficam); módulo da base (parede baixa a 225°); câmara de ar (lateral +Y);
+  garagem (parede +X); pad de pouso (lateral do `ControlPillar`); poste de recarga (atrás). Portas (`In_/Out_/Pipe_`)
+  e demais empties conferidos antes/depois: **nenhum mudou**. O empty `Power` antigo continua (o `PowerView` usa).
+- **FBX + máscaras** refeitos com `preparar_texturas.py` (só `Socket_Power` novo + malha do corpo diferentes).
+  Miniaturas não refeitas (a caixinha quase não aparece). Móveis (estação do traje, bancada, hidroponia, terminal,
+  computador) ficaram sem tomada: recebem pela base (`baseM`).
+- **`CableViews.cs`:** `Socket_Power` exato tem prioridade; senão o primeiro `Socket_Power_*`; fallback no topo dos
+  bounds mantido.
+- **Prévia:** `ferramentas/blender/preview_cabos.py` (importa os FBX, gira cada peça para a tomada olhar o poste,
+  catenária igual à do Unity) → `design/energia/cabos-preview/v2_geral.png`, `v2_close_forno.png`,
+  `v2_close_bateria.png`. **Não testado no Unity.**
+
+## 11/12/2026 — Cenário com a cara da referência hud_B (mesas em camadas, céu, névoa) — escrito sem Unity
+- **Pedido (Caio, DECISOES "Cenário"):** mapa com a cara de `design/prototipos/hud-barra/hud_B.jpg`, principalmente as
+  montanhas do fundo (mesas/escarpas sedimentares em camadas, paredões, topo plano, talude, silhuetas em profundidade).
+- **Pipeline (`ferramentas/terreno/`):** `estratos.py` novo (exagero vertical controlado + terraceamento com talude,
+  paredão e topo plano, borda irregular por ruído, alturas de degrau variadas; só encostas; só fora da área jogável;
+  mesas jogáveis listadas com terraços leves contados do topo). Usado por `exportar_heightmap.py` (tiles; confere que a
+  base nivelada não muda → `metadata.json → estratos`) e `exportar_fundo.py` (refatorado em `grade_fundo`/`compor_fundo`;
+  fundo a **50 m**). Parâmetros comentados em `mapa.json → estratos`. Autoteste `python estratos.py`.
+- **Preview sem Unity:** `preview_cenario.py` + `ferramentas/blender/preview_cenario.py` (Cycles GPU) — CTX 20 m em
+  cache + MOLA, mesmas funções do pipeline, câmera no pad olhando a borda da cratera (sudoeste). Rodadas em
+  `design/cenario/preview/`: v1 relevo real, v2 degraus iguais a 100 m, v3 50 m + degraus variados, v4 final (exagero
+  1,5); `comparacao.jpg` com a referência. As silhuetas em degraus com paredão e topo plano e a névoa lembram a
+  referência; ainda faltam o chão rico (pedras de verdade), contraste/saturação e o recorte de erosão das mesas da
+  imagem.
+- **Unity:** `Marte/Mountains` (horizonte/fundo: camadas, faces íngremes escuras com sulcos, poeira nos topos, névoa
+  por distância + altura com brilho para o sol), `MarsSky.shader` (3 cores, brilho do sol de dia, halo azul só no pôr
+  do sol, nuvens altas animadas; compatível com o `SunCycle`), `Assets/Editor/MarsLook.cs` → **Marte → Visual → Apply
+  Mars Look** (idempotente; o Setup World chama no lugar do `VisualSetup.Apply`). Rochas: não há espalhamento no Unity
+  → registrado no ROADMAP. **Nada testado no Unity.**
+- Convivência com o `Marte/Terrain` (plano de texturas, outra sessão): ele fica nos tiles; o horizonte/fundo passa
+  para o `Marte/Mountains` quando o Apply Mars Look roda (depois do Import Jezero).

@@ -475,6 +475,11 @@ def build_poste():
         prism(mb, T((x, 0, 0)), circle(0.03, 8), H - 0.9, H - 0.5, "M_Metal")
         blk(mb, x - 0.05, x + 0.05, -0.05, 0.05, H - 0.98, H - 0.9, "M_Dark")
         m.sockets.append(("Cable_A" if sx < 0 else "Cable_B", frame(Vector((x, 0, H - 0.95)), Vector((sx, 0, 0)))))
+        # borne do cabo (D40): grampo saindo do pé do isolador; Socket_Power (A) / Socket_Power_2 (B) na ponta
+        d = Vector((sx, 0, 0))
+        cyl(mb, (x + sx * 0.05, 0, H - 0.94), (x + sx * 0.16, 0, H - 0.94), 0.025, "M_Metal", n=8)
+        ring(mb, frame(Vector((x + sx * 0.1, 0, H - 0.94)), d), 0.025, 0.045, -0.02, 0.02, "M_Trim", segs=8)
+        m.sockets.append(("Socket_Power" if sx < 0 else "Socket_Power_2", frame(Vector((x + sx * 0.16, 0, H - 0.94)), d)))
     prism(mb, T((0, 0, 0)), circle(0.14, 12), H + 0.12, H + 0.3, "M_Joint")
     lm = MB()
     lathe(lm, [(0.15, H + 0.3), (0.15, H + 0.45), (0.1, H + 0.5), (0.0, H + 0.52)], "M_Light", segs=12)
@@ -711,6 +716,7 @@ def build_minerador():
     railing(mb, [(-0.4, -e), (-e, -e), (-e, e), (-0.4, e)], z0, h=1.0)
     m.status((1.55, -1.0, 3.4))
     m.rate_panel((1.15, -0.5, 4.15))
+    m.power((1.2, 1.3, 1.5), (0, 1, 0))                 # tomada atrás (D40)
     return m.done()
 
 
@@ -872,6 +878,7 @@ def build_forno():
         bar(mb, (x, y, 0.08), (x, y, TUBE_Z - 0.1), 0.05, "M_Dark", n=6)
     m.status((0.0, -Rb * cosk - 0.06, 3.05), (0, -1, 0))
     m.rate_panel((0.0, -Rb * cosk - 0.2, 3.55))
+    m.power((0.0, 2.368, 1.5), (0, 1, 0))               # tomada atrás, longe da chaminé (D40)
     return m.done()
 
 
@@ -955,6 +962,7 @@ def build_montadora():
     m.port("Out_1", (4, 0, TUBE_Z), X, stub=0.5)
     m.status((x1 - 0.42, y0 + 0.3, ztop))
     m.rate_panel((x1 - 1.4, y0 + 0.3, ztop + 0.9))
+    m.power((2.5, 2.0, 1.5), (0, 1, 0))                 # tomada atrás (D40)
     return m.done()
 
 
@@ -1021,6 +1029,7 @@ def build_moxie():
     screen(mb, F(1.05, 0.55, 1.4, (0, -1, 0)), 0.36, 0.26)
     m.status((0.45, -1.2, 2.6))
     m.rate_panel((-0.2, -1.1, 3.6))
+    m.power((0.0, 1.45, 1.5), (0, 1, 0))                # tomada atrás (D40)
     return m.done()
 
 
@@ -1099,6 +1108,7 @@ def build_sabatier():
     m.sockets.append(("Steam_Point", frame(Vector((2.35, 0, vz + 0.32)), UP)))
     m.status((0.35, -1.25, 1.3))
     m.rate_panel((0.0, -1.0, 3.45))
+    m.power((-2.5, 0.93, 1.5), (-0.13, 0.99, 0))         # tomada no vaso de trás (D40)
     return m.done()
 
 
@@ -1204,6 +1214,7 @@ def build_extrator_umidade():
     railing(mb, [(0.9, -1.88), (1.88, -1.88), (1.88, 0.35)], zd, h=1.0)
     m.status((0.55, -1.0, 2.85))
     m.rate_panel((-0.4, -0.2, 4.3))
+    m.power((-1.9, -1.0, 1.5), (-1, 0, 0))               # tomada na lateral −X (D40)
     return m.done()
 
 
@@ -1354,6 +1365,7 @@ def build_extrator_umidade_domo():
     ring(mb, frame(Vector((1.55, wy, TUBE_Z)), X), PIPE_R, PIPE_R + 0.02, -0.04, 0.04, "M_PortIn", segs=12)
     m.port("Pipe_Out_1", (2.0, wy, TUBE_Z), X, stub=0.3)
     m.rate_panel((C.x, C.y, 2.55))
+    m.power((-1.6, -1.6, 1.4), (-0.7071, -0.7071, 0), post=True)   # poste no canto: o domo não tem parede (D40)
     return m.done()
 
 
@@ -1431,6 +1443,7 @@ def build_fabricador():
     pipe(mb, [(x0 - 0.2, 0.25, 0.92), (x0 - 0.2, 0.25, zb + 0.1), (x0, 0.25, zb + 0.1)], r=0.04, mat="M_Dark")
     m.status((0.85, y0 - 0.02, zt - 0.14), (0, -1, 0), k=0.6)
     m.rate_panel((0.0, -0.3, zt + 0.55), w=0.8, h=0.42)
+    m.power((0.0, 0.72, 1.2), (0, 1, 0))                 # tomada atrás (máquina baixa) (D40)
     return m.done()
 
 
@@ -1501,6 +1514,7 @@ def build_painel_solar():
     beam(mb, (-1.3, 1.35, 0.45), (1.3, 1.35, 0.45), 0.07, 0.07, "M_Metal")
     beam(mb, (-1.3, 1.35, 0.45), (1.3, hi.y - 0.05, hi.z - 0.1), 0.05, 0.05, "M_Metal")
     junction_box(m, (1.3, 1.42, 1.0), (0, 1, 0))
+    m.power((-1.75, 1.5, 1.4), (0, 1, 0), post=True)   # poste atrás, à esquerda (D40)
     return m.done()
 
 
@@ -1554,6 +1568,7 @@ def build_painel_rastreador():
     cyl(pm, mid, a1, 0.045, "M_Metal", n=10)
     ring(pm, frame(mid, a1 - a0), 0.07, 0.085, -0.06, 0.0, "M_Trim", segs=10)
     m.part("Panel", pm, axis, parent="Head")
+    m.power((0.27, 0.0, 1.4), (1, 0, 0))                # tomada no mastro, abaixo do giro (D40)
     return m.done()
 
 
@@ -1566,8 +1581,8 @@ def build_bateria():
     for x in (-0.6, 0.6):
         blk(mb, x - 0.12, x + 0.12, -0.95, 0.95, 0.0, 0.08, "M_Metal")
     cabinet(m, -0.9, 0.9, -0.9, 0.9, 0.12, 2.5)
-    for sx in (-1, 1):
-        louver(mb, F(sx * 0.9, 0.0, 1.35, (sx, 0, 0)), 1.2, 1.5, 10)
+    louver(mb, F(-0.9, 0.0, 1.35, (-1, 0, 0)), 1.2, 1.5, 10)
+    louver(mb, F(0.9, -0.2, 1.35, (1, 0, 0)), 0.8, 1.5, 10)              # +X mais estreito: tomada ao lado
     louver(mb, F(-0.35, -0.9, 0.75, (0, -1, 0)), 0.8, 0.6, 5)
     # faixa de carga (frente, à direita)
     fr = F(0.42, -0.9, 1.35, (0, -1, 0))
@@ -1595,6 +1610,7 @@ def build_bateria():
         cyl(mb, (x, 1.05, 0.35), (x, 1.05, 0.08), 0.06, "M_Dark", n=8)
     m.status((-0.75, -0.9, 2.3), (0, -1, 0), k=0.7)
     m.sockets.append(("Power", frame(Vector((0, 1.05, 0.05)), Vector((0, 1, 0)))))
+    m.power((0.9, 0.5, 1.5), (1, 0, 0))                  # tomada na lateral +X (D40)
     return m.done()
 
 
