@@ -203,3 +203,47 @@
 - **D20 do Xeon (barra de ferramentas + projetor) renumerada para D24.**
 - Células da simulação = 4 m (`SimGrid`) também para descartar itens no chão (`SyncPlayerCell`).
 - Testes unidos: **38 passando**.
+- **Construção pelo PAD (primeira versão, D24) + modelos no mapa (10/12):** simulação com `Structure` (posição livre
+  em mm, giro em décimos de grau), comandos `PlaceStructure` (paga o custo do inventário), `RemoveStructure` (devolve)
+  e `SpawnStructure` (base inicial, sem custo); 5 testes novos (43). Catálogo (`buildings.json`) com `model` para os
+  kits do Blender (máquinas, fundação, tubo de cápsulas, módulo, corredores, hubs, câmara de ar, antepara, móveis,
+  veículos, robôs, poste de recarga) e custos provisórios. `start.json → structures`: base que os robôs já montaram
+  perto do pad (módulo + câmara de ar, Fabricador, Forno, Depósito, poste, poste de recarga, rover aberto, 2 robôs);
+  a carga do pouso (`baseBox`) vai para o inventário até existir a caixa da base. Unity: `Marte → Build → Setup Build
+  Models` (Bake Axis Conversion + `Art/BuildModels.asset`), `StructureViews` (modelos com colisor), `BuildMode`
+  (holograma verde/vermelho, roda gira 15° / Alt 1°, **encaixe automático pelos Socket_ das peças da base**, Ctrl
+  desliga; clique constrói e continua; botão direito/Esc sai; **X desmonta** o que estiver na mira). Ainda sem função de
+  fábrica (extrator/forno colocados assim são só estrutura — a ligação vem no passo 8).
+- **Correções do modo construção e portas (10/12):** modelos do Blender ficavam deitados (o código sobrescrevia a
+  rotação de importação) → cada estrutura agora é um "suporte" com posição/giro e o modelo dentro. Peças da base
+  **1,3×** maiores (`scale` no catálogo; portas de ~2,4 m). Base inicial refeita com os encaixes medidos (câmara de ar
+  na porta sul do módulo, virada pro pad). Encaixe procura o par de portas mais próximo (até 6 m). **Portas**
+  (`Door`: `Porta_*` da câmara de ar e `Hatch_*` do módulo) abrem/fecham com o **botão direito** mirando nelas
+  (deslizam pro lado; só apresentação por enquanto). Testado andando: sobe a escada, passa a porta e entra no módulo;
+  porta fechada bloqueia. **Câmera ao correr:** a corrida inclina o tronco e a câmera ficava dentro da gola → o corpo
+  agora se desloca para manter a cabeça sob a câmera (`FirstPersonArms.FollowHead`).
+- **Portas e base (10/12, ajustes do Caio):** peças da base **1,6×** (portas ~3 m). Portas abrem **como porta normal**
+  (dobradiça vertical no **lado direito**, ~100°): a externa da câmara de ar abre para a plataforma, a **escotilha abre
+  para o lado do tubo**; continuam miráveis para **fechar com o botão direito**. **Escotilha sem corredor/câmara de ar
+  encaixado não abre** (daria direto para fora). Braços: o "bombear" da corrida some ao olhar para baixo (ficava no
+  meio da tela com o coletor apontando para cima).
+- **Vedação automática da base (10/12, Caio):** a **câmara de ar é o conjunto porta + tubo de despressurização +
+  escotilha interna** (do lado da base; abre com o botão direito quando encaixada). Passagens com peça encaixada ficam
+  **abertas** (sem escotilha); ponto de encaixe livre (dá para fora) fica **fechado**: o módulo usa as próprias
+  escotilhas, tubos e hubs ganham uma escotilha só do lado de fora (`StructureViews.UpdateSeals`, recalculado a cada
+  peça construída/desmontada; reusa a malha da escotilha do módulo). Só a porta externa e a escotilha interna da
+  câmara de ar abrem.
+- **Câmara de ar com ciclo de verdade (10/12, Caio):** estado na simulação (`Structure.Air`: pressurizada →
+  despressurizando → despressurizada → limpando a poeira → pressurizando), trava das duas portas (nunca abertas juntas),
+  `OperateDoor` (porta pedida: abre se a pressão deixa; senão a câmara fecha a outra, cicla e abre), `CycleAirlock`
+  (painel), `SetAirlockOccupant` (o Unity avisa quem está dentro). **Ciclo de 5 s** (`Data/airlock.json`); **começa
+  sozinho** quando há alguém dentro e a porta por onde entrou fecha, e abre a outra porta no fim; **vazia por 10 s com
+  porta aberta → fecha sozinha**; 51 testes. Unity: `AirlockView` (luz em cada porta vermelho/âmbar/verde, painel na
+  parede, **jatos de ar mirando o traje** e poeira saindo dele na limpeza, névoa de ar no ciclo, status com pressão em
+  kPa e segundos na HUD), escotilha interna **estilo ISS** (destrava tremendo, recua da vedação e desliza pela parede
+  curva do módulo), anel de vedação nas emendas (`SealRing`), **F3 = construção livre** (teste) e a HUD lista os
+  materiais que faltam.
+- **Janelas e passagens (11/12, Caio):** vidro das janelas transparente (o `M_Glass` do Blender vinha opaco; o Unity
+  troca por um vidro claro nos objetos `Windows`, os detalhes ciano continuam como estão); hubs L/T/X re-exportados sem
+  as emendas da casca atravessando o vão das portas (era a "moldura quadrada" vista por dentro); tubo com janelas sem as
+  costuras do forro passando na frente das janelas.

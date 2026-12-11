@@ -1,0 +1,6 @@
+// PROVISÓRIO — câmara de ar (D21, Caio 10/12/2026). 20 ticks = 1 s. Ciclo de 5 s (sair: 100; entrar: 30 + 70).
+// Começa sozinho quando há alguém dentro e a porta por onde entrou fecha; no fim abre a outra porta.
+// Sair: escotilha interna fecha → despressuriza (bomba recupera o ar) → porta externa destrava.
+// Entrar: porta externa fecha → limpeza de poeira (jatos de ar, perclorato) → pressuriza → escotilha interna destrava.
+// autoCloseTicks: câmara vazia com porta aberta por esse tempo → fecha as portas sozinha (200 = 10 s).
+{ "depressurizeTicks": 100, "cleanTicks": 30, "pressurizeTicks": 70, "autoCloseTicks": 200 }

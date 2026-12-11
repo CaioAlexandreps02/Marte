@@ -18,6 +18,7 @@ namespace Marte.Game
         [SerializeField] Marte.Player.FirstPersonController playerController;
         [SerializeField] Marte.Player.FirstPersonArms arms;
         [SerializeField] Waypoint waypoint;
+        [SerializeField] BuildMode buildMode;
 
         const long AnimationMs = 350;   // keep in sync with the .housing transition in Tablet.uss
         static readonly string[] Pages = { "inventario", "traje", "mapa", "construcao" };
@@ -34,6 +35,8 @@ namespace Marte.Game
             ["already_scanned"] = "Setor já varrido",
             ["scan_busy"] = "Fila do satélite cheia",
             ["already_queued"] = "Setor já está na fila do satélite",
+            ["missing_items"] = "Faltam materiais no inventário",
+            ["locked"] = "Requer pesquisa",
         };
 
         VisualElement root, tablet, pad, tooltip, toast;
@@ -88,7 +91,11 @@ namespace Marte.Game
         {
             var keyboard = Keyboard.current;
             if (keyboard == null || !built) return;
-            if (keyboard.tabKey.wasPressedThisFrame) SetOpen(!IsOpen);
+            if (keyboard.tabKey.wasPressedThisFrame)
+            {
+                if (buildMode != null && BuildMode.IsActive) buildMode.End();
+                SetOpen(!IsOpen);
+            }
             else if (IsOpen && keyboard.escapeKey.wasPressedThisFrame) SetOpen(false);
             if (IsOpen)
             {

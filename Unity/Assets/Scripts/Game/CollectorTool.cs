@@ -54,7 +54,8 @@ namespace Marte.Game
         void Update()
         {
             var mouse = Mouse.current;
-            bool canUse = mouse != null && controller != null && controller.InputEnabled && UnityEngine.Cursor.lockState == CursorLockMode.Locked;
+            bool canUse = mouse != null && controller != null && controller.InputEnabled && !BuildMode.IsActive
+                          && UnityEngine.Cursor.lockState == CursorLockMode.Locked;
             Vector3 hit = default;
             ResourceNode node = canUse ? Aim(out hit) : null;
             bool holding = canUse && mouse.leftButton.isPressed;

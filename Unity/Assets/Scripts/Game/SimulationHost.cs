@@ -33,6 +33,23 @@ namespace Marte.Game
             World = new Simulation.World(Data, LoadNodes(dir));
             LocalPlayerId = World.Apply(Command.AddPlayer()).EntityId;
             // The base sector and its neighbours start scanned (Data/satellite.json: baseSector, initialRadius).
+            SpawnStartingBase();
+        }
+
+        // D19: what the robots built before the player arrived (Data/start.json → structures), around the landing pad,
+        // on the terrain. The landing cargo (baseBox) goes to the player's inventory until the base box exists.
+        void SpawnStartingBase()
+        {
+            if (world == null) return;
+            foreach (var s in Data.Start.Structures)
+            {
+                Vector3 p = world.start + new Vector3((float)s.EastM, 0f, (float)s.NorthM);
+                p.y = world.SampleHeight(p);
+                World.Apply(Command.SpawnStructure(s.Id, Mathf.RoundToInt(p.x * 1000f), Mathf.RoundToInt(p.y * 1000f),
+                    Mathf.RoundToInt(p.z * 1000f), Mathf.RoundToInt((float)s.YawDeg * 10f)));
+            }
+            foreach (var c in Data.Start.BaseBox)
+                World.Apply(Command.GiveItems(LocalPlayerId, Data.ItemIndex(c.Item), c.Count));
         }
 
         // Data/nodes.json positions are reference-frame km (like marcos.json); the simulation works in grid cells.

@@ -3,12 +3,14 @@
     <ui:VisualElement name="root" class="root" picking-mode="Ignore">
         <ui:VisualElement name="crosshair" class="crosshair" picking-mode="Ignore" />
         <ui:Label name="hud-action" class="hud-action" text="" picking-mode="Ignore" />
+        <ui:Label name="hud-build" class="hud-build" text="" picking-mode="Ignore" />
+        <ui:Label name="hud-airlock" class="hud-airlock" text="" picking-mode="Ignore" />
         <ui:VisualElement name="hud-waypoint" class="hud-waypoint" picking-mode="Ignore">
             <ui:Label text="◎" class="hud-waypoint-icon" picking-mode="Ignore" />
             <ui:Label name="hud-waypoint-text" class="hud-waypoint-text" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
-            <ui:Label name="hud-hint" class="hud-hint" text="Tab: PAD   ·   botão esquerdo: coletar   ·   F2: itens de teste" picking-mode="Ignore" />
+            <ui:Label name="hud-hint" class="hud-hint" text="Tab: PAD   ·   botão esquerdo: coletar   ·   X: desmontar   ·   F2: itens de teste   ·   F3: construção livre" picking-mode="Ignore" />
         </ui:VisualElement>
 
         <!-- PAD (D20): aparelho no antebraço esquerdo. Abre com zoom a partir do canto inferior esquerdo. -->

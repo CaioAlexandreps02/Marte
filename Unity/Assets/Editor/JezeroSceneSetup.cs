@@ -29,6 +29,7 @@ namespace Marte.EditorTools
             Replace("Simulation");
             Replace("UI");
             Replace("Resources");
+            Replace("Structures");
             Replace("Water");
             Replace("Player");
             Replace("Main Camera");
@@ -84,6 +85,15 @@ namespace Marte.EditorTools
             SetRefs(player.AddComponent<CollectorTool>(), ("host", host), ("cameraTransform", cam),
                     ("controller", player.GetComponent<FirstPersonController>()), ("arms", arms));
 
+            // Structures built from the PAD or by the robots (D19/D21/D24), on a root at the origin like the terrain.
+            var models = BuildModelsSetup.Setup();
+            var structuresRoot = new GameObject("Structures");
+            var structures = structuresRoot.AddComponent<StructureViews>();
+            SetRefs(structures, ("host", host), ("models", models));
+            var buildMode = player.AddComponent<BuildMode>();
+            SetRefs(buildMode, ("host", host), ("cameraTransform", cam), ("controller", player.GetComponent<FirstPersonController>()),
+                    ("models", models), ("structures", structures));
+
             var ui = new GameObject("UI");
             ui.SetActive(false);
             var doc = ui.AddComponent<UIDocument>();
@@ -93,7 +103,8 @@ namespace Marte.EditorTools
             var waypoint = ui.AddComponent<Waypoint>();
             SetRefs(waypoint, ("player", player.transform), ("world", info));
             SetRefs(ui.AddComponent<TabletController>(), ("host", host),
-                    ("playerController", player.GetComponent<FirstPersonController>()), ("arms", arms), ("waypoint", waypoint));
+                    ("playerController", player.GetComponent<FirstPersonController>()), ("arms", arms), ("waypoint", waypoint),
+                    ("buildMode", buildMode));
             ui.SetActive(true);
         }
 

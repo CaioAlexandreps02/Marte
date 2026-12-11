@@ -7,7 +7,8 @@ namespace Marte.Game
     using Marte.Simulation;
 
     // Construção (D20): categories and cards from Data/buildings.json (file order). Costs turn amber when the inventory
-    // doesn't have enough. "Colocar planta" waits for build mode (Fatia 1, step 7); the Fabricador panel is static (UXML).
+    // doesn't have enough. "Colocar planta" closes the PAD and starts BuildMode with the chosen model (D24); the
+    // Fabricador panel is static (UXML).
     public partial class TabletController
     {
         VisualElement buildCategories, buildingGrid, buildDetail;
@@ -25,7 +26,15 @@ namespace Marte.Game
             catalogHeading = root.Q<Label>("catalog-heading");
             buildDescription = root.Q<Label>("build-description");
             placePlan = root.Q<Button>("place-plan");
-            placePlan.clicked += () => ShowToast("Em breve — modo construção (Fatia 1, passo 7)");
+            placePlan.clicked += () =>
+            {
+                if (selectedBuilding == null) return;
+                if (selectedBuilding.Model == "") { ShowToast("Ainda sem modelo 3D"); return; }
+                if (buildMode == null) { ShowToast("Modo construção indisponível"); return; }
+                var building = selectedBuilding;
+                SetOpen(false);
+                buildMode.Begin(building);
+            };
             root.Q<Button>("print-new").clicked += () => ShowToast("Em breve — pedidos ao Fabricador (D19)");
 
             foreach (var category in host.Data.Catalog.Select(b => b.Category).Distinct())
@@ -80,7 +89,7 @@ namespace Marte.Game
             if (selectedBuilding == null) return;
             buildDescription.text = selectedBuilding.Locked ? selectedBuilding.Description
                 : selectedBuilding.Description + " Você ou seus robôs podem concluir a construção.";
-            placePlan.SetEnabled(!selectedBuilding.Locked);
+            placePlan.SetEnabled(!selectedBuilding.Locked && selectedBuilding.Model != "");
         }
     }
 }

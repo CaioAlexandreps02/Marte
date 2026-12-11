@@ -23,7 +23,7 @@ e consegue salvar e carregar. Tudo com cubos (arte vem depois).
 | 5 | **Nós de recurso** perto da base (posição e teor em `Data/`) + **coletor a laser** (segurar para coletar) | Primeira ação de jogo "de verdade" | ✅ 26/09 (PC Xeon; laser com efeitos, teor; sem gasto de energia do traje ainda) |
 | 6 | **Satélite**: setores de ~2×2 km, varredura pelo tablet (aba Mapa), destaque dos depósitos no terreno | Explorar para achar recurso (D11) | ✅ 10/12 (junção): `ScanSector` + **fila** (`CancelScan`), 84 depósitos (`Data/nodes.json`; ferro aparece depois da varredura, solo marciano sempre), destino com botão direito → HUD, farol no terreno |
 | 6b | **Base inicial** (D19) em cubos no pad: habitat (recarga), **Fabricador com fila automática**, painéis + bateria, caixa, robôs parados | Primeiras peças para construir | ⬜ |
-| 7 | 📝 **Mini-sessão: construção por planta, versão MVP** (D17) + **modo construção** (holograma, girar, colocar, remover; gasta itens) | Liga o inventário à fábrica | ⬜ |
+| 7 | 📝 **Mini-sessão: construção por planta, versão MVP** (D17) + **modo construção** (holograma, girar, colocar, remover; gasta itens) | Liga o inventário à fábrica | 🔶 10/12: construção livre pelo PAD (holograma, giro, encaixe dos módulos/corredores, desmontar, custos) e base inicial montada no mapa; falta spec com critérios de aceite, fundações e a ligação com as máquinas |
 | 8 | **Máquinas e itens visíveis**: minerador → tubo de cápsulas → forno → depósito, com taxa e aviso de gargalo | "Fábricas que você vê e entende" | ⬜ |
 | 9 | **Salvar/carregar** (F5/F9): simulação + jogador | Protege os testes | ⬜ |
 

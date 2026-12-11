@@ -75,7 +75,7 @@ namespace Marte.Game
             scanButton.clicked += () =>
             {
                 int index = selectedSector.y * host.Data.Satellite.Columns + selectedSector.x;
-                bool queued = host.World.ScanningSector == index || host.World.ScanQueue.Contains(index);
+                bool queued = host.World.ScanningSector == index || IndexOf(host.World.ScanQueue, index) >= 0;
                 Send(queued ? Command.CancelScan(selectedSector.x, selectedSector.y) : Command.ScanSector(selectedSector.x, selectedSector.y));
             };
 

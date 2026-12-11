@@ -50,6 +50,9 @@ namespace Marte.Player
         Quaternion[] rightFingersRest;
         Material emitter;
         Vector3 basePosition;
+        Vector3 headFollow;   // body offset (player space, horizontal) that keeps the animated head under the camera
+        Transform headBone;
+        float lookBack;
         float aim, tablet, kick, run;
 
         /// <summary>Beam origin of the hand tool (world space).</summary>
@@ -67,6 +70,7 @@ namespace Marte.Player
         {
             animator = GetComponent<Animator>();
             basePosition = transform.localPosition;
+            headBone = animator.GetBoneTransform(HumanBodyBones.Head);
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             if (head != null) head.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
@@ -110,7 +114,8 @@ namespace Marte.Player
             run = Mathf.MoveTowards(run, Mathf.InverseLerp(1.5f, runClipSpeed, speed), dt * 3f);
             cameraTransform.localRotation = Quaternion.Euler(tabletLookDown * Smooth(tablet), 0f, 0f);
             float down = Mathf.Max(0f, -cameraTransform.parent.forward.y);    // sine of the look-down angle
-            transform.localPosition = basePosition + Vector3.back * (lookDownShift * down);
+            lookBack = lookDownShift * down;
+            transform.localPosition = basePosition + headFollow + Vector3.back * lookBack;
             animator.speed = Mathf.Clamp(speed / runClipSpeed, 1f, 2f);
 
             if (emitter != null)
@@ -142,6 +147,17 @@ namespace Marte.Player
             PumpArms();
         }
 
+        // Animations lean the torso (running leans it well forward), which would put the camera behind/inside the
+        // head and collar. Shift the whole body horizontally so the head stays under the eyes (applied next frame).
+        void FollowHead()
+        {
+            if (headBone == null || transform.parent == null) return;
+            Vector3 eyes = transform.parent.InverseTransformPoint(cameraTransform.parent.position);
+            Vector3 head = transform.parent.InverseTransformPoint(headBone.position);
+            Vector3 error = new Vector3(eyes.x - head.x, 0f, eyes.z - head.z - 0.07f - lookBack);   // head 7 cm behind the eyes (more when looking down)
+            headFollow = Vector3.ClampMagnitude(headFollow + error * 0.5f, 0.8f);
+        }
+
         // Running: the hands pump along an arc in front of the chest, in step with the feet (left hand forward when the
         // right foot is forward). Position-only IK, so the hands keep the animation's rotation.
         void PumpArms()
@@ -149,10 +165,13 @@ namespace Marte.Player
             rightPump = run > 0f && !rightIk;
             leftPump = run > 0f && !leftIk;
             if (!rightPump && !leftPump) return;
+            // Looking down you already see the real arms swing: fade the pump out between level and 25° down.
+            float level = 1f - Mathf.Clamp01(Mathf.Max(0f, -cameraTransform.parent.forward.y) / Mathf.Sin(25f * Mathf.Deg2Rad));
+            if (level <= 0f) { rightPump = leftPump = false; return; }
             float stride = Vector3.Dot(animator.GetIKPosition(AvatarIKGoal.RightFoot) - animator.GetIKPosition(AvatarIKGoal.LeftFoot), transform.forward);
             float u = Mathf.Clamp(stride / 0.7f, -1f, 1f);
-            if (rightPump) Pump(AvatarIKGoal.RightHand, AvatarIKHint.RightElbow, 1f, -u, run * (1f - Smooth(aim)));
-            if (leftPump) Pump(AvatarIKGoal.LeftHand, AvatarIKHint.LeftElbow, -1f, u, run * (1f - Smooth(tablet)));
+            if (rightPump) Pump(AvatarIKGoal.RightHand, AvatarIKHint.RightElbow, 1f, -u, run * level * (1f - Smooth(aim)));
+            if (leftPump) Pump(AvatarIKGoal.LeftHand, AvatarIKHint.LeftElbow, -1f, u, run * level * (1f - Smooth(tablet)));
         }
 
         void Pump(AvatarIKGoal goal, AvatarIKHint hint, float side, float forward, float weight)
@@ -184,6 +203,7 @@ namespace Marte.Player
             }
             CurlRightFingers();
             TurnTabletToEyes();
+            FollowHead();
         }
 
         // Twist the left forearm about its own axis so the tablet plate faces the eyes (the hand turns with it).

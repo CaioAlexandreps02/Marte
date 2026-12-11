@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eead1135103414747aebe1638a7e3b8e, type: 3}
+  m_Name: BuildModels
+  m_EditorClassIdentifier: Assembly-CSharp::Marte.Game.BuildModels
+  entries:
+  - model: Fabrica/minerador
+    prefab: {fileID: 919132149155446097, guid: 8b82e9f01d7eb9943b51343c11bbc040, type: 3}
+  - model: Fabrica/forno_reducao
+    prefab: {fileID: 919132149155446097, guid: 891ff73d00031444c8921ba473f53dde, type: 3}
+  - model: Fabrica/fabricador
+    prefab: {fileID: 919132149155446097, guid: ef492a0cbfbd6d8408f6f5cf2d99093a, type: 3}
+  - model: Fabrica/sinterizadora
+    prefab: {fileID: 919132149155446097, guid: 692928be9501a1c418517bf99be71704, type: 3}
+  - model: Fabrica/moxie
+    prefab: {fileID: 919132149155446097, guid: 460dfdf8ae8809b4999da964bee2137d, type: 3}
+  - model: Fabrica/sabatier
+    prefab: {fileID: 919132149155446097, guid: 96f7741477b296345a073b63b8bb871a, type: 3}
+  - model: Fabrica/montadora
+    prefab: {fileID: 919132149155446097, guid: 1d47010d86b93c247a549a0dc7e55246, type: 3}
+  - model: Fabrica/tubo_transporte_reto
+    prefab: {fileID: 919132149155446097, guid: 54ca0c0f6ca1500429d4c52ae2bb0057, type: 3}
+  - model: Fabrica/tubo_transporte_curva
+    prefab: {fileID: 919132149155446097, guid: 9cf395d5160606e418ecd419c9af0842, type: 3}
+  - model: Fabrica/tubo_transporte_suporte
+    prefab: {fileID: 919132149155446097, guid: b85a295d41afdf44d8aa57ff6ce2469c, type: 3}
+  - model: Fabrica/fundacao_4x4
+    prefab: {fileID: 919132149155446097, guid: 525170dc09d450141bdacebac547b67e, type: 3}
+  - model: Fabrica/poste_energia
+    prefab: {fileID: 919132149155446097, guid: a3dc4bab4813e26429ec5635ed2d3ac0, type: 3}
+  - model: Base/Moveis/caixa_armazenamento
+    prefab: {fileID: 919132149155446097, guid: f7cf5681f9372cc4b859356256d1397e, type: 3}
+  - model: Base/domo_pequeno
+    prefab: {fileID: 919132149155446097, guid: 31431630097474645894c93ef23c25b0, type: 3}
+  - model: Base/tubo_curto
+    prefab: {fileID: 919132149155446097, guid: d8b4000fc4ad5cf46b2ab4ad528596ed, type: 3}
+  - model: Base/tubo_longo
+    prefab: {fileID: 919132149155446097, guid: 1524eef1b26b1864fb4971ee94faa1be, type: 3}
+  - model: Base/tubo_janelas
+    prefab: {fileID: 919132149155446097, guid: add1ee84a1c05b545ab94c8491e4320b, type: 3}
+  - model: Base/tubo_rampa
+    prefab: {fileID: 919132149155446097, guid: d14443fadfd46cf4181c071cc7cc5108, type: 3}
+  - model: Base/hub_L
+    prefab: {fileID: 919132149155446097, guid: d4e5dad6e00f6944cac96bb129f6ed50, type: 3}
+  - model: Base/hub_T
+    prefab: {fileID: 919132149155446097, guid: a59e82c03a039904b96bb6aed77a6d2e, type: 3}
+  - model: Base/hub_X
+    prefab: {fileID: 919132149155446097, guid: e8614e86f301fe642b08165ff64d1f98, type: 3}
+  - model: Base/camara_de_ar
+    prefab: {fileID: 919132149155446097, guid: c5efb9e642d726b4fa6f2034e913528f, type: 3}
+  - model: Base/antepara
+    prefab: {fileID: 919132149155446097, guid: b886fecf66c4d2a408fc82d441fc795d, type: 3}
+  - model: Base/Moveis/beliche
+    prefab: {fileID: 919132149155446097, guid: b6b0ed7faadbabb42a4d5b5bb9982bba, type: 3}
+  - model: Base/Moveis/armario_pessoal
+    prefab: {fileID: 919132149155446097, guid: 4af24a3b2ec9725499004698c38eb49e, type: 3}
+  - model: Base/Moveis/estacao_traje
+    prefab: {fileID: 919132149155446097, guid: c02936a2b3ffcfd4ea19274543776b52, type: 3}
+  - model: Base/Moveis/bancada_lab
+    prefab: {fileID: 919132149155446097, guid: 0a4f2a1a46c4fd647a6e139e1c28fc59, type: 3}
+  - model: Base/Moveis/estante_hidroponia
+    prefab: {fileID: 919132149155446097, guid: cdb4347b679483e4bbf9195eb22b1164, type: 3}
+  - model: Base/Moveis/mesa_refeicao
+    prefab: {fileID: 919132149155446097, guid: 3baf2f2c273112845a763876f9cd12f3, type: 3}
+  - model: Base/Moveis/terminal_parede
+    prefab: {fileID: 919132149155446097, guid: 2726828d9d04c674bb9d75c51c4fa919, type: 3}
+  - model: Veiculos/rover_aberto
+    prefab: {fileID: 919132149155446097, guid: ec6aeaa81f4815547a7e898c3eadb4f4, type: 3}
+  - model: Veiculos/rover_minerador
+    prefab: {fileID: 919132149155446097, guid: 29868d120e172d44dac0ad4a80f3a626, type: 3}
+  - model: Veiculos/rover_pressurizado
+    prefab: {fileID: 919132149155446097, guid: 44908d3e7b6d73441a3ef3bb37320768, type: 3}
+  - model: Veiculos/caminhao_carga
+    prefab: {fileID: 919132149155446097, guid: 6cf623422e7fb4143a1a4cdd08c8ba44, type: 3}
+  - model: Veiculos/trator_terraplanagem
+    prefab: {fileID: 919132149155446097, guid: d6f9703c5d51a854aaea1a2c5bd4d11e, type: 3}
+  - model: Veiculos/robo_auxiliar_braco
+    prefab: {fileID: 919132149155446097, guid: 39ca9526764e7354e858c080a25a6b52, type: 3}
+  - model: Veiculos/robo_auxiliar_limpeza
+    prefab: {fileID: 919132149155446097, guid: 0832edb9bf44f464a87ff80246bc5fb3, type: 3}
+  - model: Veiculos/poste_recarga
+    prefab: {fileID: 919132149155446097, guid: 3d5723ec6e993694ea6d5cd4beb5c628, type: 3}

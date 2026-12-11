@@ -166,11 +166,19 @@ def ceiling(inner, fr, s0, s1):
         box(inner, fr @ T((0, 1.062, 0)), 0.17, 0.012, s - 0.3, s + 0.3, "M_Light")
 
 
-def liner_seams(inner, fr, s0, s1, step=1.0):
+# faixas angulares das janelas laterais (tubo com janelas): as costuras do forro não passam na frente delas
+WINDOW_GAPS = ((-10.0, 26.0), (154.0, 190.0))
+
+
+def liner_seams(inner, fr, s0, s1, step=1.0, windows=False):
     n = max(1, round((s1 - s0) / step))
+    arcs = [(-55.0, 235.0)]
+    if windows:
+        arcs = [(-55.0, WINDOW_GAPS[0][0]), (WINDOW_GAPS[0][1], WINDOW_GAPS[1][0]), (WINDOW_GAPS[1][1], 235.0)]
     for i in range(1, n):
         s = s0 + (s1 - s0) * i / n
-        ring(inner, fr, 1.095, 1.118, s - 0.015, s + 0.015, "M_Joint", segs=24, a0=-55, a1=235)
+        for a0, a1 in arcs:
+            ring(inner, fr, 1.095, 1.118, s - 0.015, s + 0.015, "M_Joint", segs=max(3, round((a1 - a0) / 12)), a0=a0, a1=a1)
 
 
 def wall_panels(inner, fr, s0, s1):
@@ -188,12 +196,12 @@ def wall_panels(inner, fr, s0, s1):
                 box(inner, f2 @ T((0, -0.14 + k * 0.07, 0)), 0.22, 0.02, -0.045, -0.025, "M_Metal")
 
 
-def tube_interior(inner, fr, s0, s1):
+def tube_interior(inner, fr, s0, s1, windows=False):
     wall_panels(inner, fr, s0 + 0.6, s1 - 0.6)
     walkway(inner, fr, s0, s1)
     rails(inner, fr, s0 + 0.15, s1 - 0.15)
     ceiling(inner, fr, s0, s1)
-    liner_seams(inner, fr, s0, s1)
+    liner_seams(inner, fr, s0, s1, windows=windows)
 
 
 def tube_leg(mb, fr, s, ground_z=0.0):
@@ -252,7 +260,7 @@ def build_tube(name, L, windows=False):
     shell_tube(p.body if windows else p.sh, fr, -h + 0.3, h - 0.3, corrugated=not windows)
     for dirn in (-1, 1):
         flange(p.sh, p.inner, p.bolts, fr, dirn * h, dirn)
-    tube_interior(p.inner, fr, -h + 0.05, h - 0.05)
+    tube_interior(p.inner, fr, -h + 0.05, h - 0.05, windows=windows)
     legs_s = [-0.85, 0.85] if L <= 3.5 else [-1.6, 1.6]
     for s in legs_s:
         if not windows:
@@ -341,6 +349,28 @@ def build_ramp():
     return root
 
 
+PORT_GAP_DEG = 46.0        # meia-abertura angular do colar no tambor (asin(R_OUT / HUB_R) + folga)
+
+
+def ang_dist(a, b):
+    return abs((a - b + 180.0) % 360.0 - 180.0)
+
+
+def near_port(th, ports, gap):
+    return any(ang_dist(th, q) < gap for q in ports)
+
+
+def arcs_between(ports, gap):
+    """Arcos (a0, a1) em graus que contornam o tambor sem passar pelas portas."""
+    ps = sorted(ports)
+    arcs = []
+    for i, q in enumerate(ps):
+        nxt = ps[(i + 1) % len(ps)] + (360.0 if i + 1 == len(ps) else 0.0)
+        if nxt - q > 2 * gap:
+            arcs.append((q + gap, nxt - gap))
+    return arcs
+
+
 def build_hub(name):
     p = Piece(name)
     ports = HUB_PORTS[name]
@@ -368,7 +398,9 @@ def build_hub(name):
     ring(p.sh, up, HUB_R - 0.03, HUB_R + 0.05, HUB_Z1 - 0.04, HUB_Z1 + 0.06, "M_Joint", segs=32)
     ring(p.sh, up, HUB_R - 0.03, HUB_R + 0.06, HUB_Z0, HUB_Z0 + 0.14, "M_Trim", segs=32)
     ring(p.sh, up, HUB_R - 0.4, HUB_R - 0.1, HUB_Z0 - 0.15, HUB_Z0, "M_Joint", segs=32)
-    ring(p.sh, up, HUB_R - 0.01, HUB_R + 0.012, HUB_Z1 - 0.75, HUB_Z1 - 0.72, "M_Joint", segs=32)  # emenda horizontal
+    # emenda horizontal: só entre as portas (cruzava o vão e aparecia por dentro como uma moldura)
+    for a0, a1 in arcs_between(ports, PORT_GAP_DEG):
+        ring(p.sh, up, HUB_R - 0.01, HUB_R + 0.012, HUB_Z1 - 0.75, HUB_Z1 - 0.72, "M_Joint", segs=12, a0=a0, a1=a1)
     for k in range(16):
         th = k * 22.5 + 11.25
         f2 = radial(th, HUB_R + 0.06, HUB_Z1 - 0.12)
@@ -380,7 +412,9 @@ def build_hub(name):
             zz = HUB_Z0 + 0.4 + i * (HUB_Z1 - HUB_Z0 - 0.8) / 5
             g = radial(th + 45, HUB_R + 0.05, zz)
             bolt(p.bolts, g.translation, g.col[2].xyz, r=0.022)
-        for dth in (-22, 22):  # emendas finas dos painéis
+        for dth in (-22, 22):  # emendas finas dos painéis (fora do vão das portas)
+            if near_port(th + 45 + dth, ports, PORT_GAP_DEG):
+                continue
             box(p.sh, radial(th + 45 + dth, HUB_R, (HUB_Z0 + HUB_Z1) / 2 + 0.25), 0.035, HUB_Z1 - HUB_Z0 - 0.9, -0.01, 0.012, "M_Joint")
     for k in range(48):
         g = radial(k * 7.5 + 3.75, HUB_R + 0.06, HUB_Z1 - 0.12)

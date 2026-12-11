@@ -1,9 +1,23 @@
-// PROVISÓRIO — começo do jogo (base v0). baseBox = o que a caixa da base inicial já tem (carga do pouso, D19).
-// A base também vem com 1 Forno montado pelos robôs (entra com a base inicial, passo 6b do ROADMAP).
+// PROVISÓRIO — começo do jogo (base v0 + D19).
+// baseBox = o que a caixa da base inicial já tem (carga do pouso).
+// structures = o que os robôs já montaram antes do jogador chegar: id do catálogo (buildings.json), posição em metros
+// a leste (eastM) e ao norte (northM) do início do jogador (pad de pouso) e giro em graus (0 = como o modelo foi feito).
 {
   "baseBox": [
     { "item": "iron_plate",      "count": 20 },
     { "item": "iron_beam",       "count": 4 },
     { "item": "electronics_kit", "count": 6 }
+  ],
+  "structures": [
+    { "id": "base_module",   "eastM": 0,   "northM": 40,    "yawDeg": 0 },
+    { "id": "airlock",       "eastM": 0,   "northM": 30.43, "yawDeg": 90 },
+    { "id": "fabricator",    "eastM": -12, "northM": 32,    "yawDeg": 90 },
+    { "id": "Storage",       "eastM": -12, "northM": 28,    "yawDeg": 0 },
+    { "id": "Smelter",       "eastM": -23, "northM": 38,    "yawDeg": 90 },
+    { "id": "power_pole",    "eastM": -7,  "northM": 27,    "yawDeg": 0 },
+    { "id": "charging_post", "eastM": 12,  "northM": 33,    "yawDeg": 0 },
+    { "id": "rover_open",    "eastM": 16,  "northM": 31,    "yawDeg": 0 },
+    { "id": "robot_arm",     "eastM": 10,  "northM": 28,    "yawDeg": 30 },
+    { "id": "robot_cleaner", "eastM": 12.5,"northM": 27,    "yawDeg": -20 }
   ]
 }

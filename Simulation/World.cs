@@ -44,6 +44,30 @@ namespace Marte.Simulation
         public int[] Items = new int[0];  // quantidade por índice de item
     }
 
+    /// <summary>
+    /// Construção colocada livremente no mundo pelo PAD (D21/D24): módulos da base, máquinas, veículos, móveis.
+    /// Posição na coordenada verdadeira do mapa (origem no centro, x leste, z norte) em milímetros; giro em décimos de grau.
+    /// Inteiros para ser determinístico (D5). Ainda não tem função de fábrica — a ligação com as máquinas vem no passo 8.
+    /// </summary>
+    public sealed class Structure
+    {
+        public int Id;
+        public string Def = "";     // id do catálogo (Data/buildings.json)
+        public int X, Y, Z;         // mm
+        public int Yaw;             // décimos de grau, 0..3599
+        // Câmara de ar (Def == "airlock"): estado da pressão, portas e a porta que abre quando o ciclo terminar.
+        public AirlockState Air = AirlockState.Pressurized;
+        public int AirTimer;        // ticks na etapa atual
+        public bool OuterOpen, InnerOpen;
+        public int AirPending = -1; // -1 nenhuma · 0 porta externa · 1 escotilha interna
+        public List<int> Occupants = new List<int>();   // jogadores dentro da câmara (o Unity avisa: SetAirlockOccupant)
+        public int EmptyTicks;      // ticks com porta aberta e ninguém dentro
+    }
+
+    /// <summary>Etapas da câmara de ar. Sair: Pressurized → Depressurizing → Depressurized. Entrar: Depressurized →
+    /// Cleaning (jatos de ar tiram a poeira) → Pressurizing → Pressurized.</summary>
+    public enum AirlockState { Pressurized, Depressurizing, Depressurized, Cleaning, Pressurizing }
+
     /// <summary>Tudo que é salvo. O mesmo formato serve pro sync de rede no co-op.</summary>
     public sealed class WorldState
     {
@@ -58,6 +82,9 @@ namespace Marte.Simulation
         public int ScanningSector = -1;
         public int ScanProgress;  // ticks
         public List<int> ScanQueue = new List<int>();   // setores esperando, na ordem em que foram pedidos
+        public List<Structure> Structures = new List<Structure>();   // ordenada por Id
+        /// <summary>Teste/depuração: construir sem gastar materiais (e desmontar sem devolver).</summary>
+        public bool FreeBuild;
     }
 
     // Só adicionar no fim (o save/rede guarda o número).
@@ -65,7 +92,8 @@ namespace Marte.Simulation
     {
         Place, Remove, Rotate, PickUpDrop, AddPlayer, MoveSlot, GiveItems,
         SetPlayerCell, SplitSlot, DropSlot, EquipCargoModule, UnequipCargoModule, SortInventory, ScanSector,
-        StartCollect, StopCollect, CancelScan, SetRecipe,
+        StartCollect, StopCollect, CancelScan, SetRecipe, PlaceStructure, RemoveStructure, SpawnStructure,
+        OperateDoor, CycleAirlock, SetAirlockOccupant, SetFreeBuild,
     }
 
     /// <summary>Comando = dado puro e serializável. Única forma de mudar o estado. No co-op vai pela rede.</summary>
@@ -75,7 +103,8 @@ namespace Marte.Simulation
         public BuildingType Type;
         public int X, Y, Rotation, Id;
         public int PlayerId, Item, Count, From, To, Socket;
-        public string? Recipe;
+        public string? Recipe;   // SetRecipe: receita · PlaceStructure/SpawnStructure: id do catálogo
+        public int Z;            // PlaceStructure/SpawnStructure: X, Y, Z em mm e Rotation = giro em décimos de grau
 
         public static Command Place(BuildingType type, int x, int y, int rotation) =>
             new Command { Kind = CommandKind.Place, Type = type, X = x, Y = y, Rotation = rotation };
@@ -103,6 +132,25 @@ namespace Marte.Simulation
         /// <summary>Começa a coletar à mão (laser, D18) o nó na célula (x, y); segue a cada tick até StopCollect ou inventário cheio.</summary>
         public static Command StartCollect(int playerId, int x, int y) => new Command { Kind = CommandKind.StartCollect, PlayerId = playerId, X = x, Y = y };
         public static Command StopCollect(int playerId) => new Command { Kind = CommandKind.StopCollect, PlayerId = playerId };
+        /// <summary>Constrói a estrutura do catálogo na posição (mm) e giro (décimos de grau); o custo sai do inventário.</summary>
+        public static Command PlaceStructure(int playerId, string def, int xMm, int yMm, int zMm, int yawTenths) =>
+            new Command { Kind = CommandKind.PlaceStructure, PlayerId = playerId, Recipe = def, X = xMm, Y = yMm, Z = zMm, Rotation = yawTenths };
+        /// <summary>Desmonta a estrutura; o custo volta para o inventário (o que não couber vai pro chão na célula do jogador).</summary>
+        public static Command RemoveStructure(int playerId, int id) => new Command { Kind = CommandKind.RemoveStructure, PlayerId = playerId, Id = id };
+        /// <summary>Começo do jogo: estrutura que os robôs já montaram (D19), sem custo.</summary>
+        public static Command SpawnStructure(string def, int xMm, int yMm, int zMm, int yawTenths) =>
+            new Command { Kind = CommandKind.SpawnStructure, Recipe = def, X = xMm, Y = yMm, Z = zMm, Rotation = yawTenths };
+        public const int OuterDoor = 0, InnerDoor = 1;
+        /// <summary>Pede a porta da câmara de ar (0 externa, 1 interna): fecha se estiver aberta; abre se a pressão deixar;
+        /// senão fecha a outra porta, faz o ciclo e abre esta no fim (D21: nunca as duas abertas).</summary>
+        public static Command OperateDoor(int structureId, int door) => new Command { Kind = CommandKind.OperateDoor, Id = structureId, Count = door };
+        /// <summary>Teste/depuração: liga/desliga construir sem custo.</summary>
+        public static Command SetFreeBuild(bool on) => new Command { Kind = CommandKind.SetFreeBuild, Count = on ? 1 : 0 };
+        /// <summary>O jogador entrou (inside = true) ou saiu da câmara de ar. Vazia com porta aberta por autoCloseTicks → fecha.</summary>
+        public static Command SetAirlockOccupant(int structureId, int playerId, bool inside) =>
+            new Command { Kind = CommandKind.SetAirlockOccupant, Id = structureId, PlayerId = playerId, Count = inside ? 1 : 0 };
+        /// <summary>Painel da câmara de ar: fecha as duas portas e cicla para o outro estado (sair ou entrar).</summary>
+        public static Command CycleAirlock(int structureId) => new Command { Kind = CommandKind.CycleAirlock, Id = structureId };
         /// <summary>Troca a receita do forno. O que estava dentro vai pro chão (como ao remover).</summary>
         public static Command SetRecipe(int id, string recipe) => new Command { Kind = CommandKind.SetRecipe, Id = id, Recipe = recipe };
     }
@@ -175,6 +223,9 @@ namespace Marte.Simulation
         public int ScanProgress => s.ScanProgress;
         /// <summary>Setores esperando na fila do satélite (índices z * columns + x), na ordem.</summary>
         public IReadOnlyList<int> ScanQueue => s.ScanQueue;
+        public IReadOnlyList<Structure> Structures => s.Structures;
+        public bool FreeBuild => s.FreeBuild;
+        public Structure? GetStructure(int id) => s.Structures.FirstOrDefault(x => x.Id == id);
 
         void MarkScanned(int index)
         {
@@ -200,6 +251,9 @@ namespace Marte.Simulation
                 return CommandResult.Success(p.Id);
             }
             if (c.Kind == CommandKind.ScanSector || c.Kind == CommandKind.CancelScan) return Scan(c);
+            if (c.Kind == CommandKind.SpawnStructure) return Spawn(c);
+            if (c.Kind == CommandKind.SetFreeBuild) { s.FreeBuild = c.Count == 1; return CommandResult.Success(0); }
+            if (c.Kind == CommandKind.OperateDoor || c.Kind == CommandKind.CycleAirlock || c.Kind == CommandKind.SetAirlockOccupant) return Airlock(c);
             if (c.Kind != CommandKind.Remove && c.Kind != CommandKind.Rotate && c.Kind != CommandKind.SetRecipe) return ApplyPlayer(c);
             var b = Get(c.Id);
             if (b == null) return CommandResult.Fail("unknown_entity");
@@ -246,6 +300,38 @@ namespace Marte.Simulation
                 case CommandKind.StopCollect:
                     p.Collecting = false; p.CollectProgress = 0;
                     return CommandResult.Success(p.Id);
+
+                case CommandKind.PlaceStructure:
+                {
+                    if (c.Recipe == null || !Data.CatalogById.TryGetValue(c.Recipe, out var def) || def.Model == "")
+                        return CommandResult.Fail("unknown_structure");
+                    if (def.Locked) return CommandResult.Fail("locked");
+                    if (s.FreeBuild) return Spawn(c);
+                    foreach (var cost in def.Cost)
+                        if (Inventory.CountOf(inv, Data.ItemIndex(cost.Key)) < cost.Value) return CommandResult.Fail("missing_items");
+                    foreach (var cost in def.Cost) Inventory.Remove(inv, Data.ItemIndex(cost.Key), cost.Value);
+                    return Spawn(c);
+                }
+
+                case CommandKind.RemoveStructure:
+                {
+                    var st = GetStructure(c.Id);
+                    if (st == null) return CommandResult.Fail("unknown_entity");
+                    s.Structures.Remove(st);
+                    var refund = new int[Data.Items.Count];
+                    if (s.FreeBuild) return CommandResult.Success(st.Id, refund);
+                    foreach (var cost in Data.CatalogById[st.Def].Cost)
+                    {
+                        int item = Data.ItemIndex(cost.Key);
+                        refund[item] = Inventory.Add(inv, Data, item, cost.Value);   // o que não coube
+                    }
+                    if (refund.Sum() > 0)
+                    {
+                        if (p.HasCell) AddDrop(p.X, p.Y, refund);
+                        else AddDrop(0, 0, refund);
+                    }
+                    return CommandResult.Success(st.Id, refund);
+                }
 
                 case CommandKind.MoveSlot:
                     if (!Valid(c.From) || !Valid(c.To)) return CommandResult.Fail("invalid_slot");
@@ -349,6 +435,110 @@ namespace Marte.Simulation
             return CommandResult.Success(s.ScanningSector);
         }
 
+        CommandResult Spawn(Command c)
+        {
+            if (c.Recipe == null || !Data.CatalogById.TryGetValue(c.Recipe, out var def) || def.Model == "")
+                return CommandResult.Fail("unknown_structure");
+            var st = new Structure { Id = s.NextId++, Def = c.Recipe, X = c.X, Y = c.Y, Z = c.Z, Yaw = ((c.Rotation % 3600) + 3600) % 3600 };
+            s.Structures.Add(st);
+            return CommandResult.Success(st.Id);
+        }
+
+        CommandResult Airlock(Command c)
+        {
+            var st = GetStructure(c.Id);
+            if (st == null) return CommandResult.Fail("unknown_entity");
+            if (st.Def != "airlock") return CommandResult.Fail("not_an_airlock");
+            if (c.Kind == CommandKind.SetAirlockOccupant)
+            {
+                if (GetPlayer(c.PlayerId) == null) return CommandResult.Fail("unknown_player");
+                st.Occupants.Remove(c.PlayerId);
+                if (c.Count == 1) { st.Occupants.Add(c.PlayerId); st.Occupants.Sort(); }
+                st.EmptyTicks = 0;
+                return CommandResult.Success(st.Id);
+            }
+            bool cycling = st.Air == AirlockState.Depressurizing || st.Air == AirlockState.Cleaning || st.Air == AirlockState.Pressurizing;
+            if (c.Kind == CommandKind.CycleAirlock)
+            {
+                if (cycling) return CommandResult.Fail("airlock_cycling");
+                st.OuterOpen = st.InnerOpen = false;
+                st.AirPending = -1;
+                StartCycle(st);
+                return CommandResult.Success(st.Id);
+            }
+            int door = c.Count;
+            if (door != Command.OuterDoor && door != Command.InnerDoor) return CommandResult.Fail("invalid_door");
+            bool open = door == Command.OuterDoor ? st.OuterOpen : st.InnerOpen;
+            if (open)
+            {
+                if (door == Command.OuterDoor) st.OuterOpen = false; else st.InnerOpen = false;
+                // Alguém dentro e as duas portas fechadas: o ciclo começa sozinho e abre a outra porta no fim (Caio 10/12).
+                if (st.Occupants.Count > 0 && !st.OuterOpen && !st.InnerOpen && !cycling)
+                {
+                    var target = door == Command.OuterDoor ? AirlockState.Pressurized : AirlockState.Depressurized;
+                    if (st.Air != target)
+                    {
+                        st.AirPending = door == Command.OuterDoor ? Command.InnerDoor : Command.OuterDoor;
+                        StartCycle(st);
+                    }
+                }
+                return CommandResult.Success(st.Id);
+            }
+            if (cycling) { st.AirPending = door; return CommandResult.Success(st.Id); }   // abre quando terminar
+            var ready = door == Command.OuterDoor ? AirlockState.Depressurized : AirlockState.Pressurized;
+            if (st.Air == ready)
+            {
+                if (door == Command.OuterDoor) { st.InnerOpen = false; st.OuterOpen = true; }
+                else { st.OuterOpen = false; st.InnerOpen = true; }
+                return CommandResult.Success(st.Id);
+            }
+            st.OuterOpen = st.InnerOpen = false;
+            st.AirPending = door;
+            StartCycle(st);
+            return CommandResult.Success(st.Id);
+        }
+
+        void StartCycle(Structure st)
+        {
+            st.AirTimer = 0;
+            st.Air = st.Air == AirlockState.Pressurized ? AirlockState.Depressurizing
+                   : Data.Airlock.CleanTicks > 0 ? AirlockState.Cleaning : AirlockState.Pressurizing;
+        }
+
+        void StepAirlock(Structure st)
+        {
+            var def = Data.Airlock;
+            // Ninguém dentro e uma porta aberta: depois de autoCloseTicks, fecha (a câmara nunca fica aberta à toa).
+            if ((st.OuterOpen || st.InnerOpen) && st.Occupants.Count == 0)
+            {
+                if (++st.EmptyTicks >= def.AutoCloseTicks) { st.OuterOpen = st.InnerOpen = false; st.EmptyTicks = 0; }
+            }
+            else st.EmptyTicks = 0;
+            switch (st.Air)
+            {
+                case AirlockState.Depressurizing:
+                    if (++st.AirTimer < def.DepressurizeTicks) return;
+                    st.Air = AirlockState.Depressurized;
+                    break;
+                case AirlockState.Cleaning:
+                    if (++st.AirTimer < def.CleanTicks) return;
+                    st.Air = AirlockState.Pressurizing;
+                    st.AirTimer = 0;
+                    return;
+                case AirlockState.Pressurizing:
+                    if (++st.AirTimer < def.PressurizeTicks) return;
+                    st.Air = AirlockState.Pressurized;
+                    break;
+                default:
+                    return;
+            }
+            st.AirTimer = 0;
+            if (st.AirPending == Command.OuterDoor && st.Air == AirlockState.Depressurized) st.OuterOpen = true;
+            else if (st.AirPending == Command.InnerDoor && st.Air == AirlockState.Pressurized) st.InnerOpen = true;
+            else if (st.AirPending >= 0) { StartCycle(st); return; }   // pediram a outra porta no meio do ciclo: cicla de volta
+            st.AirPending = -1;
+        }
+
         /// <summary>Passa para o próximo setor da fila (ou fica livre).</summary>
         void StartNextScan()
         {
@@ -412,6 +602,7 @@ namespace Marte.Simulation
         {
             foreach (var b in s.Buildings) Step(b, Data.Buildings[b.Type]);
             foreach (var p in s.Players) StepCollect(p);
+            foreach (var st in s.Structures) if (st.Def == "airlock") StepAirlock(st);
             if (s.ScanningSector >= 0 && ++s.ScanProgress >= Data.Satellite.ScanTicks)
             {
                 MarkScanned(s.ScanningSector);

@@ -89,6 +89,21 @@ namespace Marte.Simulation
         }
     }
 
+    /// <summary>Câmara de ar (D21): tempos do ciclo. Sair = despressurizar; entrar = limpar a poeira e pressurizar.</summary>
+    public sealed class AirlockDef
+    {
+        public AirlockDef(int depressurizeTicks, int cleanTicks, int pressurizeTicks, int autoCloseTicks = 200)
+        {
+            DepressurizeTicks = depressurizeTicks; CleanTicks = cleanTicks; PressurizeTicks = pressurizeTicks;
+            AutoCloseTicks = autoCloseTicks;
+        }
+        /// <summary>Câmara vazia com porta aberta por esse tempo → fecha as portas.</summary>
+        public int AutoCloseTicks { get; }
+        public int DepressurizeTicks { get; }
+        public int CleanTicks { get; }
+        public int PressurizeTicks { get; }
+    }
+
     /// <summary>Equipamento fixo e valores de exemplo do traje (só apresentação até a simulação do traje, Fatia 3).</summary>
     public sealed class SuitDef
     {
@@ -134,8 +149,10 @@ namespace Marte.Simulation
     {
         public BuildingDef(BuildingType? type, int ticks, int capacity, Dictionary<Grade, int>? ticksByGrade = null,
             List<string>? recipes = null, string? id = null, string? name = null, string? category = null, string? icon = null,
-            Dictionary<string, int>? cost = null, string? description = null, bool locked = false)
+            Dictionary<string, int>? cost = null, string? description = null, bool locked = false, string? model = null, double scale = 1)
         {
+            Model = model ?? "";
+            Scale = scale > 0 ? scale : 1;
             Type = type; Ticks = ticks; Capacity = capacity;
             TicksByGrade = ticksByGrade ?? new Dictionary<Grade, int>();
             Recipes = recipes ?? new List<string>();
@@ -150,6 +167,10 @@ namespace Marte.Simulation
         public Dictionary<string, int> Cost { get; }   // id do item → quantidade (sai do inventário ao construir)
         public string Description { get; }
         public bool Locked { get; }                    // requer pesquisa
+        /// <summary>Modelo 3D (caminho em Unity/Assets/Art, ex. "Base/domo_pequeno"). Vazio = ainda sem modelo, não dá para colocar.</summary>
+        public string Model { get; }
+        /// <summary>Escala do modelo na apresentação (peças da base maiores que o modelo do Blender).</summary>
+        public double Scale { get; }
         public int Ticks { get; }
         public int Capacity { get; }
         /// <summary>Extrator: ticks por item conforme o teor do depósito (D17).</summary>
@@ -175,11 +196,29 @@ namespace Marte.Simulation
         public int TicksPerPiece { get; }
     }
 
-    /// <summary>Começo do jogo: o que a caixa da base inicial já tem (carga do pouso, D19).</summary>
+    /// <summary>Estrutura já montada pelos robôs no começo (D19): posição em metros a partir do início do jogador.</summary>
+    public sealed class StartStructureDef
+    {
+        public StartStructureDef(string id, double eastM, double northM, double yawDeg)
+        {
+            Id = id; EastM = eastM; NorthM = northM; YawDeg = yawDeg;
+        }
+        public string Id { get; }       // id do catálogo (buildings.json)
+        public double EastM { get; }
+        public double NorthM { get; }
+        public double YawDeg { get; }
+    }
+
+    /// <summary>Começo do jogo: o que a caixa da base inicial já tem (carga do pouso) e o que os robôs já montaram (D19).</summary>
     public sealed class StartDef
     {
-        public StartDef(List<ItemCount>? baseBox) { BaseBox = baseBox ?? new List<ItemCount>(); }
+        public StartDef(List<ItemCount>? baseBox, List<StartStructureDef>? structures = null)
+        {
+            BaseBox = baseBox ?? new List<ItemCount>();
+            Structures = structures ?? new List<StartStructureDef>();
+        }
         public List<ItemCount> BaseBox { get; }
+        public List<StartStructureDef> Structures { get; }
     }
 
     /// <summary>Definições imutáveis carregadas de Data/*.json. Erro de dado = exceção (bug de conteúdo, não de gameplay).</summary>
@@ -201,8 +240,11 @@ namespace Marte.Simulation
 
         public GameData(IReadOnlyList<ItemDef> items, IEnumerable<RecipeDef> recipes, IReadOnlyList<BuildingDef> buildings, PlayerDef player,
             CollectionDef collection, SatelliteDef satellite, SuitDef suit,
-            IEnumerable<FabricatorRecipeDef>? fabricator = null, StartDef? start = null)
+            IEnumerable<FabricatorRecipeDef>? fabricator = null, StartDef? start = null, AirlockDef? airlock = null)
         {
+            Airlock = airlock ?? new AirlockDef(160, 50, 160);
+            if (Airlock.DepressurizeTicks <= 0 || Airlock.CleanTicks < 0 || Airlock.PressurizeTicks <= 0)
+                throw new InvalidDataException("airlock: ticks must be > 0 (clean >= 0)");
             Items = items;
             Player = player;
             Collection = collection;
@@ -257,6 +299,10 @@ namespace Marte.Simulation
                     throw new InvalidDataException($"fabricator '{f.Id}': counts/ticks must be > 0");
             }
             Start = start ?? new StartDef(null);
+            CatalogById = buildings.Where(b => b.Id != "").ToDictionary(b => b.Id);
+            foreach (var s in Start.Structures)
+                if (!CatalogById.TryGetValue(s.Id, out var def) || def.Model == "")
+                    throw new InvalidDataException($"start structures: '{s.Id}' is not a catalog entry with a model");
             foreach (var c in Start.BaseBox)
                 if (ItemIndex(c.Item) < 0 || c.Count <= 0) throw new InvalidDataException($"start baseBox: count of '{c.Item}' must be > 0");
         }
@@ -270,8 +316,10 @@ namespace Marte.Simulation
         public SuitDef Suit { get; }
         public IReadOnlyDictionary<string, FabricatorRecipeDef> Fabricator { get; }
         public StartDef Start { get; }
+        public AirlockDef Airlock { get; }
         /// <summary>Todas as entradas de buildings.json na ordem do arquivo (catálogo do PAD), inclusive as sem tipo.</summary>
         public IReadOnlyList<BuildingDef> Catalog { get; }
+        public IReadOnlyDictionary<string, BuildingDef> CatalogById { get; }
         /// <summary>Índice do item "módulo de carga" (-1 se o traje não tem encaixes).</summary>
         public int CargoModuleItem { get; } = -1;
 
@@ -287,7 +335,8 @@ namespace Marte.Simulation
             Read<SatelliteDef>(dataDir, "satellite.json"),
             Read<SuitDef>(dataDir, "suit.json"),
             Read<List<FabricatorRecipeDef>>(dataDir, "fabricator.json"),
-            Read<StartDef>(dataDir, "start.json"));
+            Read<StartDef>(dataDir, "start.json"),
+            Read<AirlockDef>(dataDir, "airlock.json"));
 
         /// <summary>Nós de recurso do mapa (conteúdo, não balanceamento). Quem converte km em células é a apresentação.</summary>
         public static List<NodeDef> LoadNodes(string dataDir) => Read<List<NodeDef>>(dataDir, "nodes.json");
