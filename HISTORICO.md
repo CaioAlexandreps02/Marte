@@ -728,3 +728,6 @@
 - Rodados no Xeon: Setup Build Models (103 prontos), Setup Kit Materials (63 peças, 294 variantes), Setup Terrain
   Material, Apply Mars Look; cena salva. Animações/texturas/modelos feitos no PC do trabalho depois do commit
   `9e4b753` não estavam no GitHub (falta push de lá).
+- **Animações de veículo importadas (Xeon, 11/12):** `Marte → Characters → Import Vehicle Animations` rodado: 5 clipes
+  (`Enter_Open`/`Exit_Open` 2,0 s, `Enter_Cab`/`Exit_Cab` 2,58 s, `Drive_Idle` 4,0 s) no `Astronaut.controller`; 3 avisos
+  genéricos de importação do Unity, sem erro. **Não testado no Play** (rover, cabine, garagem).
