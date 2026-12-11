@@ -3,7 +3,47 @@ guid: 44908d3e7b6d73441a3ef3bb37320768
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dark
+    second: {fileID: 2100000, guid: e512aa775f4aad642a4ac5a3e0ef6273, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Joint
+    second: {fileID: 2100000, guid: 4cf17863f5073a74aa0a4319fbc4b202, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Metal
+    second: {fileID: 2100000, guid: c559708c11d6efe4d8cb42309a086a26, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Panel
+    second: {fileID: 2100000, guid: ef77d44f8a3fd804d8494d28cb62d03c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Seat
+    second: {fileID: 2100000, guid: 7137d86f31d3fd844a1d42370475b8ac, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Trim
+    second: {fileID: 2100000, guid: 5fe57736a6448a64497945c24db7af80, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Tyre
+    second: {fileID: 2100000, guid: e3b5445c92e3eca478cc62500d2d258c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_White
+    second: {fileID: 2100000, guid: 0d2f135225a32b741a5648e3187a0a93, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

@@ -3,7 +3,32 @@ guid: c02936a2b3ffcfd4ea19274543776b52
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cushion
+    second: {fileID: 2100000, guid: 674785fee6c83c843bd24562a6bc9535, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Joint
+    second: {fileID: 2100000, guid: 6d017b775b9ef5248a398475725fe5b9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Metal
+    second: {fileID: 2100000, guid: 03ecda5b10e588648ad03f155d429b45, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Panel
+    second: {fileID: 2100000, guid: a3d1b51e854ede64ba251692af0e6e77, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Trim
+    second: {fileID: 2100000, guid: eb6d46a0d1dc1be43b20265ee79f5b58, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

@@ -253,6 +253,61 @@ namespace Marte.Game
             }
         }
 
+        // Self-levelling legs ("Legs" objects from Blender: foundations, miner, base modules, tubes, garage). The models
+        // are made on flat ground, so on a slope the feet float or sink. Every leg vertex within `footBand` of the
+        // lowest point (foot pads, screw, column bottom) drops by the gap to the terrain right under it; the rest stays,
+        // so the columns stretch. Sinking is capped (a foot can't rise past its own column); deeper ones stay buried.
+        void LevelLegs(GameObject go, float footBand)
+        {
+            var info = host.WorldInfo;
+            if (info == null) return;
+            var legs = new List<MeshFilter>();
+            foreach (var f in go.GetComponentsInChildren<MeshFilter>(true))
+                if (f.sharedMesh != null && f.sharedMesh.isReadable && f.name.StartsWith("Legs")) legs.Add(f);   // Read/Write: Setup Build Models
+            if (legs.Count == 0) return;
+
+            // Leg vertices in this root's space (= true map position, what SampleHeight takes).
+            var all = new List<Vector3[]>();
+            float yMin = float.MaxValue;
+            foreach (var f in legs)
+            {
+                var v = f.sharedMesh.vertices;
+                for (int i = 0; i < v.Length; i++)
+                {
+                    v[i] = transform.InverseTransformPoint(f.transform.TransformPoint(v[i]));
+                    yMin = Mathf.Min(yMin, v[i].y);
+                }
+                all.Add(v);
+            }
+            float maxRise = footBand * 0.4f;
+            for (int k = 0; k < legs.Count; k++)
+            {
+                var f = legs[k];
+                var v = all[k];
+                for (int i = 0; i < v.Length; i++)
+                {
+                    if (v[i].y > yMin + footBand) { v[i] = f.transform.InverseTransformPoint(transform.TransformPoint(v[i])); continue; }
+                    float shift = Mathf.Min(info.SampleHeight(v[i]) - yMin, maxRise);   // < 0: floating, drop to the ground
+                    v[i].y += shift;
+                    v[i] = f.transform.InverseTransformPoint(transform.TransformPoint(v[i]));
+                }
+                // Per instance (the imported mesh is shared). A fresh Mesh, not Instantiate: a copy of an imported mesh
+                // can come out non-readable ("Not allowed to call RecalculateBounds()").
+                var src = f.sharedMesh;
+                var mesh = new Mesh { name = src.name + "_Levelled", indexFormat = src.indexFormat };
+                mesh.vertices = v;
+                mesh.normals = src.normals;
+                mesh.tangents = src.tangents;
+                mesh.uv = src.uv;
+                mesh.uv2 = src.uv2;
+                mesh.colors = src.colors;
+                mesh.subMeshCount = src.subMeshCount;
+                for (int sm = 0; sm < src.subMeshCount; sm++) mesh.SetTriangles(src.GetTriangles(sm), sm);
+                mesh.RecalculateBounds();
+                f.sharedMesh = mesh;
+            }
+        }
+
         GameObject Build(Structure st)
         {
             var def = host.Data.CatalogById[st.Def];
@@ -265,6 +320,8 @@ namespace Marte.Game
             go.transform.localPosition = new Vector3(st.X / 1000f, st.Y / 1000f, st.Z / 1000f);
             go.transform.localRotation = Quaternion.Euler(0f, st.Yaw / 10f, 0f);
             go.transform.localScale = Vector3.one * (float)def.Scale;
+            bool moves = host.Data.Vehicles.ContainsKey(def.Id) || host.Data.Power.RobotById.ContainsKey(def.Id);
+            if (!moves) LevelLegs(go, 0.2f * (float)def.Scale);   // before the colliders, so they get the stretched legs
             foreach (var filter in go.GetComponentsInChildren<MeshFilter>())
                 if (filter.GetComponent<Collider>() == null) filter.gameObject.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
             MakeGlassClear(go);

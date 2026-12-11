@@ -40,11 +40,16 @@ namespace Marte.EditorTools
                 string path = $"Assets/Art/{model}.fbx";
                 var importer = AssetImporter.GetAtPath(path) as ModelImporter;
                 if (importer == null) { Debug.LogWarning($"[Marte] Build model not found: {path}"); missing++; continue; }
-                if (!importer.bakeAxisConversion || importer.importAnimation || importer.animationType != ModelImporterAnimationType.None)
+                // Self-levelling legs (StructureViews.LevelLegs) stretch the "Legs" mesh at runtime: needs Read/Write.
+                var loaded = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                bool hasLegs = loaded != null && loaded.GetComponentsInChildren<Transform>(true).Any(t => t.name.StartsWith("Legs"));
+                if (!importer.bakeAxisConversion || importer.importAnimation || importer.animationType != ModelImporterAnimationType.None
+                    || (hasLegs && !importer.isReadable))
                 {
                     importer.bakeAxisConversion = true;
                     importer.importAnimation = false;
                     importer.animationType = ModelImporterAnimationType.None;
+                    if (hasLegs) importer.isReadable = true;
                     importer.SaveAndReimport();
                 }
                 asset.entries.Add(new BuildModels.Entry { model = model, prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path) });

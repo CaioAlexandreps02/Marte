@@ -463,7 +463,10 @@ def setup_render(res=(1600, 900), samples=96):
     sc.cycles.use_denoising = True
     sc.cycles.device = "CPU"
     prefs = bpy.context.preferences.addons["cycles"].preferences
-    for kind in ("OPTIX", "CUDA"):  # GTX 1660: OPTIX se o driver aceitar, senão CUDA
+    # GTX 1660: OPTIX se o driver aceitar, senão CUDA. MARTE_GPU=CUDA força CUDA (no PC Xeon a OptiX do Blender 5.2
+    # não compila os kernels: "unimplemented PTX intrinsics").
+    kinds = [os.environ["MARTE_GPU"]] if os.environ.get("MARTE_GPU") else ["OPTIX", "CUDA"]
+    for kind in kinds:
         try:
             prefs.compute_device_type = kind
             prefs.get_devices()

@@ -267,7 +267,39 @@ def forma_de_relevo(src, u, R, m):
     forma = rel / rel[r < R / 2].max() * (1 - suave(np.clip((r - 0.8 * R) / (0.2 * R), 0, 1)))
     topo = np.minimum(forma / m.get("topo_plano", 1.0), 1.0)
     p = m.get("paredao", 0.0)
-    return (1 - p) * topo + p * suave(np.clip((forma - 0.12) / 0.28, 0, 1))
+    out = (1 - p) * topo + p * suave(np.clip((forma - 0.12) / 0.28, 0, 1))
+    return erodir(out, u, m) if m.get("erosao", 0.0) > 0 else out
+
+
+def erodir(forma, u, m):
+    """Erosao de mesa sedimentar (Caio 11/12, ref. hud_B.jpg): o contorno deixa de ser um disco (lobos e esporoes:
+    o raio de amostragem varia com o angulo) e o paredao ganha ravinas verticais (entalhes estreitos que descem do
+    topo). `erosao` 0..1 = forca; `semente` muda o desenho."""
+    from scipy.ndimage import map_coordinates
+    e = float(m["erosao"])
+    rng = np.random.default_rng(int(m.get("semente", 0)) + 7919 * len(m.get("nome", "")))
+    step = float(u[1] - u[0])
+    R = float(u[-1])
+    uu, vv = np.meshgrid(u, u)
+    r = np.hypot(uu, vv)
+    th = np.arctan2(vv, uu)
+    lob = np.zeros_like(th)
+    for k, amp in ((2, 0.5), (3, 0.8), (5, 0.6), (8, 0.35), (13, 0.2)):
+        lob += amp * np.sin(k * th + rng.uniform(0, 2 * np.pi))
+    lob /= 1.6
+    rw = r * (1 + 0.16 * e * lob)                                    # >1 encolhe a mesa nessa direcao, <1 cria esporao
+    src = [(rw * np.sin(th) + R) / step, (rw * np.cos(th) + R) / step]
+    f = map_coordinates(forma, src, order=1, mode="constant", cval=0.0)
+    # ravinas: entalhes estreitos (largura em metros) espalhados no contorno, mais fundos no meio do paredao
+    g = np.zeros_like(th)
+    for _ in range(int(14 + 10 * e)):
+        a0 = rng.uniform(-np.pi, np.pi)
+        w = rng.uniform(8, 22)
+        d = np.abs((th - a0 + np.pi) % (2 * np.pi) - np.pi) * np.maximum(r, 1.0)
+        g = np.maximum(g, rng.uniform(0.5, 1.0) * np.exp(-(d / w) ** 2))
+    # so no paredao: 0 no topo plano e no pe, 1 no meio da parede (a ravina entra um pouco na borda do topo)
+    parede = np.clip(4 * f * (1 - f), 0, 1) ** 0.7
+    return np.clip(f - 0.5 * e * g * parede, 0, 1)
 
 
 def stamp_da_grade(z, d, cx, cz, R, m, res=10.0):

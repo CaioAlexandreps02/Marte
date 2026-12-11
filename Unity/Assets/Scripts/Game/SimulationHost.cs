@@ -14,6 +14,8 @@ namespace Marte.Game
         const int MaxTicksPerFrame = 5;
 
         [SerializeField] Marte.World.JezeroWorldInfo world;
+        /// <summary>Terrain info (true-position height samples), for views that sit things on the ground.</summary>
+        public Marte.World.JezeroWorldInfo WorldInfo => world;
 
         public GameData Data { get; private set; }
         public Simulation.World World { get; private set; }

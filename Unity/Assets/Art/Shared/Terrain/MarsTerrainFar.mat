@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: MarsTerrainFar
+  m_Shader: {fileID: 4800000, guid: 6735f51d5b1c9e947ad0628f6e23a672, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _Gravel:
+        m_Texture: {fileID: 2800000, guid: a1ab4aa8707292e4aa4a99785cb975f5, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Macro:
+        m_Texture: {fileID: 2800000, guid: ede700ec21f75f34780177331762992b, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Rock:
+        m_Texture: {fileID: 2800000, guid: 10d8966b215be294b92f910d3821f58a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Sand:
+        m_Texture: {fileID: 2800000, guid: 0dfaeb01b317517479510f81c5a9a404, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AOFromHeight: 0.5
+    - _Contrast: 0.9
+    - _GravelAmount: 0.45
+    - _GravelTiling: 3
+    - _MacroScale: 300
+    - _NormalStrength: 1
+    - _RockTiling: 10
+    - _SandTiling: 4
+    - _SlopeEnd: 0.3
+    - _SlopeStart: 0.16
+    - _Smoothness: 0.08
+    - _StrataContrast: 0.7
+    - _StrataHeight: 7
+    m_Colors:
+    - _GravelColor: {r: 0.561, g: 0.35699996, b: 0.22399998, a: 1}
+    - _RockColorA: {r: 0.47799987, g: 0.28599998, b: 0.17599997, a: 1}
+    - _RockColorB: {r: 0.725, g: 0.525, b: 0.34099993, a: 1}
+    - _RockDark: {r: 0.39599997, g: 0.22699997, b: 0.13299996, a: 1}
+    - _SandColor: {r: 0.725, g: 0.525, b: 0.34099993, a: 1}
+    - _SandLight: {r: 0.788, g: 0.651, b: 0.49, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

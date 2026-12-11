@@ -1,0 +1,13 @@
+Gere UMA imagem (use a sua ferramenta de geracao de imagem) e salve como PNG em design/prototipos/cenario-marte/cenario_marte_referencia.png.
+
+Referencia principal: a primeira imagem anexada (hud_B.jpg). O cenario de fundo dela (mesas em camadas, escarpas, ceu) e o estilo que queremos.
+A segunda imagem (jogo_atual.webp) e como o jogo esta hoje: as mesas estao lisas, arredondadas e com listras que parecem curvas de nivel. Queremos corrigir isso.
+
+Peca: uma vista em primeira pessoa, no nivel do chao, de uma planicie marciana com mesas sedimentares ao fundo, no estilo do fundo da hud_B.jpg, mas MAIS PARECIDO COM MARTE REAL (fotos do Curiosity em Gale e do Perseverance em Jezero):
+- mesas de topo plano com paredoes ingremes em camadas sedimentares (camadas finas e grossas, algumas mais claras e resistentes formando degraus/beirais);
+- muitas ravinas verticais de erosao descendo pelas laterais, esporoes e reentrancias no contorno (nada de formas arredondadas ou lisas);
+- taludes de detritos e blocos caidos na base dos paredoes;
+- chao de regolito avermelhado com pedrinhas e afloramentos; poeira fina no ar, ceu cor de caramelo/rosado;
+- SEM fabrica, SEM HUD, SEM pessoas, SEM vegetacao. So o terreno.
+Formato 16:9, fotorealista, iluminacao de fim de tarde vindo da esquerda.
+Isso vai servir de referencia para desenhar o terreno do jogo, entao deixe a geometria das mesas e a erosao das laterais bem legiveis.

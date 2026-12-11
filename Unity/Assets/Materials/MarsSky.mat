@@ -27,18 +27,41 @@ Material:
     m_Ints: []
     m_Floats:
     - _AtmosphereThickness: 1.8
-    - _Exponent: 0.8
+    - _CloudAngle: 25
+    - _CloudCover: 0.52
+    - _CloudOpacity: 0.35
+    - _CloudScale: 1.4
+    - _CloudSoftness: 0.26
+    - _CloudSpeed: 0.004
+    - _CloudStretch: 8
+    - _Exponent: 1
     - _Exposure: 1.2
     - _HaloSize: 10
+    - _MidHeight: 0.22
+    - _Night: 0
+    - _PhobosSize: 0.0035
+    - _StarDensity: 0.982
+    - _SunDiscDeg: 0.7
     - _SunDisk: 2
+    - _SunGlowSize: 24
+    - _SunGlowStrength: 0.7
     - _SunSize: 0.03
     - _SunSizeConvergence: 5
+    - _SunsetSharpness: 5
     m_Colors:
-    - _GroundColor: {r: 0.89, g: 0.77, b: 0.6, a: 1}
-    - _HorizonColor: {r: 0.89, g: 0.77, b: 0.6, a: 1}
+    - _CloudColor: {r: 0.98999995, g: 0.8, b: 0.65999997, a: 1}
+    - _DeimosDir: {r: 0, g: -1, b: 0, a: 0}
+    - _EarthDir: {r: 0, g: -1, b: 0, a: 0}
+    - _GroundColor: {r: 0.86, g: 0.53, b: 0.4, a: 1}
+    - _HorizonColor: {r: 0.97, g: 0.69, b: 0.5, a: 1}
+    - _MidColor: {r: 0.83, g: 0.55, b: 0.44, a: 1}
+    - _PhobosColor: {r: 0.41999996, g: 0.37999994, b: 0.34999996, a: 1}
+    - _PhobosDir: {r: 0, g: -1, b: 0, a: 0}
     - _SkyTint: {r: 0.92, g: 0.55, b: 0.3, a: 1}
     - _SunColor: {r: 1, g: 0.96999997, b: 0.9, a: 1}
+    - _SunDir: {r: 0.5, g: 0.75, b: -0.3, a: 0}
+    - _SunGlowColor: {r: 1, g: 0.86, b: 0.72, a: 1}
     - _SunHaloColor: {r: 0.663, g: 0.776, b: 0.902, a: 1}
-    - _TopColor: {r: 0.706, g: 0.533, b: 0.35699996, a: 1}
+    - _TopColor: {r: 0.7, g: 0.47, b: 0.42, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

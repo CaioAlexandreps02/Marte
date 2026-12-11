@@ -3,6 +3,8 @@
 // O MOXIE inicial tem RTG próprio (D34): é uma rede de uma peça só e não precisa de cabo.
 // structures = o que já está no chão no início (MOXIE montado + o 1º robô, que veio na cápsula de entrega, D33) antes do jogador chegar: id do catálogo (buildings.json), posição em metros
 // a leste (eastM) e ao norte (northM) do início do jogador (pad de pouso) e giro em graus (0 = como o modelo foi feito).
+// TESTE — vitrine da base (módulo + câmara de ar + Fabricador, caixa, Forno, poste, recarga e rover), a partir de base_module:
+// contraria a D29 (só o MOXIE pronto) de propósito, pra visualizar a base junto das vitrines de fábrica (Caio 11/12). Tirar depois.
 {
   "baseBox": [
     { "item": "iron_ore",  "count": 40 },
@@ -13,6 +15,15 @@
   ],
   "structures": [
     { "id": "moxie",         "eastM": 10,  "northM": 46,    "yawDeg": 0 },
-    { "id": "robot_multi",   "eastM": 6,   "northM": 40,    "yawDeg": 0 }
+    { "id": "robot_multi",   "eastM": 6,   "northM": 40,    "yawDeg": 0 },
+
+    { "id": "base_module",   "eastM": -25, "northM": 40,    "yawDeg": 0 },
+    { "id": "airlock",       "eastM": -25, "northM": 30.43, "yawDeg": 90 },
+    { "id": "fabricator",    "eastM": -37, "northM": 32,    "yawDeg": 90 },
+    { "id": "Storage",       "eastM": -37, "northM": 28,    "yawDeg": 0 },
+    { "id": "Smelter",       "eastM": -48, "northM": 38,    "yawDeg": 90 },
+    { "id": "power_pole",    "eastM": -32, "northM": 27,    "yawDeg": 0 },
+    { "id": "charging_post", "eastM": -13, "northM": 33,    "yawDeg": 0 },
+    { "id": "rover_open",    "eastM": -9,  "northM": 31,    "yawDeg": 0 }
   ]
 }

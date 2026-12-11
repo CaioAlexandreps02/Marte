@@ -128,7 +128,10 @@ def aplicar_mapa(z, d, xr0, zr0, cfg, mesas=(), protegidos=(), faixa=256):
         anel, topo = (r > 1.05 * R) & (r < 1.35 * R), r < 0.4 * R
         if anel.sum() > 8 and topo.any():
             w = peso_mesa(xr, zr, zg, dict(me, pe_m=float(np.median(zg[anel]))), e)
-            ms.append((me["nome"], w, dict(e, referencia_m=float(zg[topo].max()), variacao_degrau=0.0)))
+            em = dict(e, variacao_degrau=0.0)
+            em.update(e.get("mesas_jogaveis", {}).get("degraus", {}))   # camadas proprias das mesas jogaveis
+            em["referencia_m"] = float(zg[topo].max())
+            ms.append((me["nome"], w, em))
     pm = np.max([w for _, w, _ in ms], axis=0) if ms else np.zeros_like(zg)
     res = {"peso_fora_max": round(float(pex.max()), 3), "peso_mesas_max": round(float(pm.max()), 3),
            "mesas": [n for n, _, _ in ms], "protegidos": {}}

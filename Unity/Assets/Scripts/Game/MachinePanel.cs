@@ -37,6 +37,7 @@ namespace Marte.Game
         Button recipeButton, upgradeButton;
         int machineId;
         int closedFrame = -1;
+        int openedFrame = -1;   // the E that opened the panel must not close it in the same frame (Update order)
         string signature;
 
         public bool IsOpen { get; private set; }
@@ -118,6 +119,7 @@ namespace Marte.Game
             message.text = "";
             panel.style.display = DisplayStyle.Flex;
             IsOpen = true;
+            openedFrame = Time.frameCount;
             if (controller != null) controller.InputEnabled = false;
             Marte.Player.FirstPersonController.LockCursor(false);
             Refresh();
@@ -137,7 +139,7 @@ namespace Marte.Game
         {
             var k = Keyboard.current;
             if (!IsOpen || k == null) return;
-            if (Time.frameCount != closedFrame && (k.eKey.wasPressedThisFrame || k.escapeKey.wasPressedThisFrame)) Close();
+            if (Time.frameCount != closedFrame && Time.frameCount != openedFrame && (k.eKey.wasPressedThisFrame || k.escapeKey.wasPressedThisFrame)) Close();
         }
 
         void Refresh()

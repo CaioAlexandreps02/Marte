@@ -716,3 +716,15 @@
   → registrado no ROADMAP. **Nada testado no Unity.**
 - Convivência com o `Marte/Terrain` (plano de texturas, outra sessão): ele fica nos tiles; o horizonte/fundo passa
   para o `Marte/Mountains` quando o Apply Mars Look roda (depois do Import Jezero).
+- **Céu (11/12, Caio):** sol com tamanho angular de verdade (`_SunDiscDeg`, 0,7°, borda suave) em vez do disco gigante
+  de borda dura; brilho em volta suavizado; nuvens altas (cirros) removidas do `MarsSky.shader` (pareciam fumaça).
+
+### 11/12/2026 — Pés das pernas no chão e menus de setup no PC Xeon
+- **Pés auto-niveladores (Caio: "os pés não estão se ajustando ao chão"):** o objeto `Legs` dos modelos (fundações,
+  minerador, módulo, tubos, garagem) nunca era ajustado no Unity. `StructureViews.LevelLegs` agora, ao criar a peça,
+  desce até o terreno (`JezeroWorldInfo.SampleHeight`, exposto em `SimulationHost.WorldInfo`) tudo o que está até
+  0,2 m acima do pé mais baixo; o resto fica, então a coluna estica. Subida limitada a 8 cm; rovers e robôs ficam de
+  fora. Precisa de Read/Write na malha: `Setup Build Models` liga só nos FBX com `Legs`. **Visto no Play: ainda não.**
+- Rodados no Xeon: Setup Build Models (103 prontos), Setup Kit Materials (63 peças, 294 variantes), Setup Terrain
+  Material, Apply Mars Look; cena salva. Animações/texturas/modelos feitos no PC do trabalho depois do commit
+  `9e4b753` não estavam no GitHub (falta push de lá).

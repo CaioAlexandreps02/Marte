@@ -277,8 +277,19 @@
     "_comentario_mesas": "Dentro da area jogavel: so estas mesas (edicoes.json -> mesas) ganham terracos leves, e so acima do pe (mediana do anel 1,05-1,35 x base_raio_m) + margem_pe_m. A base (nivelamento) fica intacta (exportar_heightmap confere).",
     "mesas_jogaveis": {
       "nomes": ["mesa_do_terraco", "mesa_kodiak", "mesa_santa_cruz", "mesa_proa", "mesa_ancora", "grande_mesa_leste", "mesa_estratificada_1", "mesa_estratificada_2", "mesa_estratificada_3"],
-      "forca": 0.6,
-      "margem_pe_m": 25
+      "forca": 0.9,
+      "margem_pe_m": 25,
+      "_comentario_degraus": "Caio 11/12: camadas proprias das mesas jogaveis (substituem os degraus do cenario distante, de 80 m, que numa mesa de 50-100 m viravam um morro liso). Degraus de ~12 m reais (~24 m no jogo) com alturas variadas, paredao ingreme e talude curto: as faixas de rocha do shader aparecem nos paredoes.",
+      "degraus": {
+        "degrau_m": 12,
+        "talude": 0.3,
+        "talude_largura": 0.35,
+        "paredao_largura": 0.3,
+        "variacao_degrau": 0.5,
+        "manter": 0.05,
+        "irregularidade": 0.25,
+        "ruido_escala_m": 400
+      }
     }
   },
   "_comentario_tamanho": "Tiles continuam 28x25 (e nao 28x22 da proposta): os 3-4 km ao norte do limite ficam em alta resolucao no streaming (raio 2,5 km) e a referencia/cos(lat) nao muda. Ver README."

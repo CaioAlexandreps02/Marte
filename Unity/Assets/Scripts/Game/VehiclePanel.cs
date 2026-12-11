@@ -33,6 +33,7 @@ namespace Marte.Game
         Label title, message;
         int garageId = -1, vehicleId = -1;   // bench → garageId; trunk → vehicleId
         int closedFrame = -1;
+        int openedFrame = -1;   // the E that opened the panel must not close it in the same frame (Update order)
         string signature;
         readonly List<VisualElement> trunkSlots = new List<VisualElement>(), invSlots = new List<VisualElement>();
 
@@ -87,6 +88,7 @@ namespace Marte.Game
             panel.style.marginTop = -halfHeight;
             panel.style.display = DisplayStyle.Flex;
             IsOpen = true;
+            openedFrame = Time.frameCount;
             if (controller != null) controller.InputEnabled = false;
             Marte.Player.FirstPersonController.LockCursor(false);
             Refresh();
@@ -106,7 +108,7 @@ namespace Marte.Game
         {
             var k = Keyboard.current;
             if (!IsOpen || k == null) return;
-            if (Time.frameCount != closedFrame && (k.eKey.wasPressedThisFrame || k.escapeKey.wasPressedThisFrame)) Close();
+            if (Time.frameCount != closedFrame && Time.frameCount != openedFrame && (k.eKey.wasPressedThisFrame || k.escapeKey.wasPressedThisFrame)) Close();
         }
 
         void Refresh()

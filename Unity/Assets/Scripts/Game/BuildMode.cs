@@ -81,7 +81,12 @@ namespace Marte.Game
             if (keyboard == null || mouse == null || host == null || host.World == null) return;
             bool playing = controller == null || (controller.InputEnabled && controller.enabled);   // not while driving
 
-            if (keyboard.f3Key.wasPressedThisFrame) host.Apply(Command.SetFreeBuild(!host.World.FreeBuild));
+            if (keyboard.f3Key.wasPressedThisFrame)
+            {
+                host.Apply(Command.SetFreeBuild(!host.World.FreeBuild));
+                flashText = host.World.FreeBuild ? "CONSTRUÇÃO LIVRE ligada (F3) — sem custo e sem pesquisa" : "Construção livre desligada (F3)";
+                flashUntil = Time.time + 2.5f;
+            }
             if (!IsActive)
             {
                 if (playing) UpdateAim(keyboard, mouse);
@@ -126,8 +131,8 @@ namespace Marte.Game
         /// <summary>Empty when it can be built; otherwise what is missing ("faltam 30 Concreto, 2 Kit eletrônico").</summary>
         string Missing()
         {
-            if (def.Locked) return "Requer pesquisa";
-            if (host.World.FreeBuild) return "";
+            if (host.World.FreeBuild) return "";        // F3: ignores cost AND research (like the tablet)
+            if (def.Locked) return "Requer pesquisa (F3: construção livre)";
             var inv = host.LocalPlayer.Inventory;
             var parts = new List<string>();
             foreach (var c in def.Cost)
@@ -147,19 +152,27 @@ namespace Marte.Game
             // Closest pair (connection point of the ghost, free-looking connection point of a built piece).
             Transform best = null, bestPiece = null, mine = null;
             float bestDist = snapDistance;
+            bool ghostTube = IsTube(def);
             foreach (var piece in structures.Instances)
             {
                 if (piece == null || (piece.transform.position - aim).sqrMagnitude > 900f) continue;   // only pieces within 30 m
+                var view = piece.GetComponent<StructureView>();
+                var st = view != null ? host.World.GetStructure(view.Id) : null;
+                bool pieceTube = st != null && IsTube(host.Data.CatalogById[st.Def]);
                 foreach (var t in piece.GetComponentsInChildren<Transform>())
                 {
                     bool port = BuildModels.IsPort(t.name);
                     if (!port && !BuildModels.IsConnector(t.name)) continue;
                     foreach (var g in ghostSockets)
                     {
-                        // A machine port only takes a tube end (Socket_A/B); ports never snap to each other or to
-                        // foundation/module sockets.
+                        // Tubes (Caio 11/12) connect ONLY at their own fittings: a tube end takes another tube end or a
+                        // machine port (In_N/Out_N) — never a foundation edge, a base module or a machine's side. Base
+                        // and foundation sockets only join each other. Ports never snap to each other.
                         bool ghostPort = BuildModels.IsPort(g.name);
-                        if ((port || ghostPort) && (port == ghostPort || !IsTubeEnd(port ? g.name : t.name))) continue;
+                        bool ghostEnd = ghostTube && !ghostPort, targetEnd = pieceTube && !port;
+                        if (port && ghostPort) continue;
+                        if (port || ghostPort) { if (!(port ? ghostEnd : targetEnd)) continue; }
+                        else if (ghostEnd != targetEnd) continue;
                         float d = Vector3.Distance(Flat(t.position), Flat(g.position));
                         if (d < bestDist) { bestDist = d; best = t; bestPiece = piece.transform; mine = g; }
                     }
@@ -177,7 +190,7 @@ namespace Marte.Game
         }
 
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
-        static bool IsTubeEnd(string name) => name == "Socket_A" || name == "Socket_B";
+        static bool IsTube(BuildingDef d) => d.Machine == MachineKind.Tube || d.Machine == MachineKind.Connector;
 
         // ---------------------------------------------------------------- dismantling
 
@@ -260,8 +273,12 @@ namespace Marte.Game
             }
         }
 
+        string flashText = "";
+        float flashUntil;
+
         void SetLabel(string text)
         {
+            if (Time.time < flashUntil) text = text == "" ? flashText : flashText + "\n" + text;
             if (label != null && label.text != text) label.text = text;
         }
 

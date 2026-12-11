@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_Panel__tubo_transporte_conector
+  m_Shader: {fileID: 4800000, guid: ac4f5bb64ca1beb4c9439d4dc3e35bdc, type: 3}
+  m_Parent: {fileID: 2100000, guid: dd2b66634f2407c4ba1a91b99e33ba11, type: 2}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _MaskMap:
+        m_Texture: {fileID: 2800000, guid: 1ca1b242f63b5e643a323f2c331d1105, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _HasMask: 1
+    m_Colors:
+    - _BaseColor: {r: 0.81176466, g: 0.717647, b: 0.61176467, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

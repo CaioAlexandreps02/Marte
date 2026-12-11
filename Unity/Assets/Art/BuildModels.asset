@@ -15,12 +15,14 @@ MonoBehaviour:
   entries:
   - model: Fabrica/minerador
     prefab: {fileID: 919132149155446097, guid: 8b82e9f01d7eb9943b51343c11bbc040, type: 3}
+  - model: Fabrica/extrator_umidade
+    prefab: {fileID: 919132149155446097, guid: b751f2b62a6d97942943d4468b8eb527, type: 3}
+  - model: Fabrica/extrator_umidade_domo
+    prefab: {fileID: 919132149155446097, guid: 67c49cd9b819c0243baa7dd1fdff39ce, type: 3}
   - model: Fabrica/forno_reducao
     prefab: {fileID: 919132149155446097, guid: 891ff73d00031444c8921ba473f53dde, type: 3}
   - model: Fabrica/fabricador
     prefab: {fileID: 919132149155446097, guid: ef492a0cbfbd6d8408f6f5cf2d99093a, type: 3}
-  - model: Fabrica/sinterizadora
-    prefab: {fileID: 919132149155446097, guid: 692928be9501a1c418517bf99be71704, type: 3}
   - model: Fabrica/moxie
     prefab: {fileID: 919132149155446097, guid: 460dfdf8ae8809b4999da964bee2137d, type: 3}
   - model: Fabrica/sabatier
@@ -33,12 +35,38 @@ MonoBehaviour:
     prefab: {fileID: 919132149155446097, guid: 9cf395d5160606e418ecd419c9af0842, type: 3}
   - model: Fabrica/tubo_transporte_suporte
     prefab: {fileID: 919132149155446097, guid: b85a295d41afdf44d8aa57ff6ce2469c, type: 3}
+  - model: Fabrica/tubo_transporte_conector
+    prefab: {fileID: 919132149155446097, guid: 92bbe2a172613bd449621222d29e86f1, type: 3}
+  - model: Fabrica/cano_reto
+    prefab: {fileID: 919132149155446097, guid: a46c512918bf81e488e863f0d836e41c, type: 3}
+  - model: Fabrica/cano_curva
+    prefab: {fileID: 919132149155446097, guid: 9c33a723083e7e740bb448390c06b38d, type: 3}
+  - model: Fabrica/cano_t
+    prefab: {fileID: 919132149155446097, guid: 026bbe751ff80a5408f5118fb8248e08, type: 3}
+  - model: Fabrica/cano_valvula
+    prefab: {fileID: 919132149155446097, guid: ec69e3ea76d4fd94cbfa3c8589207d8c, type: 3}
+  - model: Fabrica/cano_suporte
+    prefab: {fileID: 919132149155446097, guid: 352ce0cf175e0ef49be73ed487b4761e, type: 3}
+  - model: Fabrica/cano_parede
+    prefab: {fileID: 919132149155446097, guid: 1068eae580833ea4083de3c0d8aa417a, type: 3}
+  - model: Pouso/pad_pouso
+    prefab: {fileID: 919132149155446097, guid: 874a8a29219cf444fb6c17822c04d0b8, type: 3}
   - model: Fabrica/fundacao_4x4
     prefab: {fileID: 919132149155446097, guid: 525170dc09d450141bdacebac547b67e, type: 3}
+  - model: Fabrica/fundacao_parede
+    prefab: {fileID: 919132149155446097, guid: 3f37e1389e647294db831e89aa525840, type: 3}
+  - model: Fabrica/painel_solar
+    prefab: {fileID: 919132149155446097, guid: 68392a608d0794042a01e87bac2232e9, type: 3}
+  - model: Fabrica/painel_rastreador
+    prefab: {fileID: 919132149155446097, guid: ba7e4f06fc976c14fb2351c033c219a3, type: 3}
+  - model: Fabrica/bateria
+    prefab: {fileID: 919132149155446097, guid: 6665556ea4ab837468d7be569a37b2e9, type: 3}
   - model: Fabrica/poste_energia
     prefab: {fileID: 919132149155446097, guid: a3dc4bab4813e26429ec5635ed2d3ac0, type: 3}
   - model: Base/Moveis/caixa_armazenamento
     prefab: {fileID: 919132149155446097, guid: f7cf5681f9372cc4b859356256d1397e, type: 3}
+  - model: Fabrica/tanque_fluido
+    prefab: {fileID: 919132149155446097, guid: f3a5a7f3d11b25c49a7426d842a68ada, type: 3}
   - model: Base/domo_pequeno
     prefab: {fileID: 919132149155446097, guid: 31431630097474645894c93ef23c25b0, type: 3}
   - model: Base/tubo_curto
@@ -57,6 +85,8 @@ MonoBehaviour:
     prefab: {fileID: 919132149155446097, guid: e8614e86f301fe642b08165ff64d1f98, type: 3}
   - model: Base/camara_de_ar
     prefab: {fileID: 919132149155446097, guid: c5efb9e642d726b4fa6f2034e913528f, type: 3}
+  - model: Base/garagem
+    prefab: {fileID: 919132149155446097, guid: ab7ff3157fb651f48969ffff2941e4ac, type: 3}
   - model: Base/antepara
     prefab: {fileID: 919132149155446097, guid: b886fecf66c4d2a408fc82d441fc795d, type: 3}
   - model: Base/Moveis/beliche
@@ -73,6 +103,8 @@ MonoBehaviour:
     prefab: {fileID: 919132149155446097, guid: 3baf2f2c273112845a763876f9cd12f3, type: 3}
   - model: Base/Moveis/terminal_parede
     prefab: {fileID: 919132149155446097, guid: 2726828d9d04c674bb9d75c51c4fa919, type: 3}
+  - model: Base/Moveis/computador_comando
+    prefab: {fileID: 919132149155446097, guid: bb0bd7effa875e945ba1bc93553b54cf, type: 3}
   - model: Veiculos/rover_aberto
     prefab: {fileID: 919132149155446097, guid: ec6aeaa81f4815547a7e898c3eadb4f4, type: 3}
   - model: Veiculos/rover_minerador
@@ -83,9 +115,107 @@ MonoBehaviour:
     prefab: {fileID: 919132149155446097, guid: 6cf623422e7fb4143a1a4cdd08c8ba44, type: 3}
   - model: Veiculos/trator_terraplanagem
     prefab: {fileID: 919132149155446097, guid: d6f9703c5d51a854aaea1a2c5bd4d11e, type: 3}
-  - model: Veiculos/robo_auxiliar_braco
-    prefab: {fileID: 919132149155446097, guid: 39ca9526764e7354e858c080a25a6b52, type: 3}
-  - model: Veiculos/robo_auxiliar_limpeza
-    prefab: {fileID: 919132149155446097, guid: 0832edb9bf44f464a87ff80246bc5fb3, type: 3}
   - model: Veiculos/poste_recarga
     prefab: {fileID: 919132149155446097, guid: 3d5723ec6e993694ea6d5cd4beb5c628, type: 3}
+  - model: Veiculos/robo
+    prefab: {fileID: 919132149155446097, guid: 00390be778a57054ca9726a999286f07, type: 3}
+  - model: Base/estacao_robos
+    prefab: {fileID: 919132149155446097, guid: e63e117254e92cb4f9da1fe48e9d2c0e, type: 3}
+  - model: Fabrica/habitat_coberto
+    prefab: {fileID: 919132149155446097, guid: 27174482472221f42837e724b8e3f9b4, type: 3}
+  - model: Fabrica/bandeja
+    prefab: {fileID: 919132149155446097, guid: 85b494a91b257f041b4ef27ef10d9ccd, type: 3}
+  - model: Pouso/capsula_suprimentos
+    prefab: {fileID: 919132149155446097, guid: 0cd6356149944634c85434b168b556ff, type: 3}
+  - model: Pouso/foguete_carga
+    prefab: {fileID: 919132149155446097, guid: 1ab3925305fcde34487695667c7cca8e, type: 3}
+  - model: Materiais/martian_soil
+    prefab: {fileID: 919132149155446097, guid: 08af2c54fc8bbb34b9d08b04e20d21c6, type: 3}
+  - model: Materiais/iron_ore
+    prefab: {fileID: 919132149155446097, guid: 17f36d87df4616b4f88bc8575e132511, type: 3}
+  - model: Materiais/cargo_module
+    prefab: {fileID: 919132149155446097, guid: c0166c0c3d3727b4fa60d6ee6b27c949, type: 3}
+  - model: Materiais/martian_brick
+    prefab: {fileID: 919132149155446097, guid: 5da8d61c58eddd84a8e901bcbbb4b620, type: 3}
+  - model: Materiais/iron_plate
+    prefab: {fileID: 919132149155446097, guid: e14ed207e5ea7ea459c37b90198f6f21, type: 3}
+  - model: Materiais/iron_beam
+    prefab: {fileID: 919132149155446097, guid: 8b7f1aa99f2e9b94ea8013c79a661819, type: 3}
+  - model: Materiais/electronics_kit
+    prefab: {fileID: 919132149155446097, guid: 9c14c670bd20b65479d86cdfe5656ff9, type: 3}
+  - model: Materiais/silica
+    prefab: {fileID: 919132149155446097, guid: f209b419f4942e14bb01f06340940b13, type: 3}
+  - model: Materiais/basalt
+    prefab: {fileID: 919132149155446097, guid: 3fa1266d1e282af4c84707f79f2dc8c9, type: 3}
+  - model: Materiais/ice
+    prefab: {fileID: 919132149155446097, guid: 0ffd2ea4c96b33f41a1b96909f7a9808, type: 3}
+  - model: Materiais/gypsum
+    prefab: {fileID: 919132149155446097, guid: 76b67300bc6692647bfaa7d96ce025bd, type: 3}
+  - model: Materiais/white_stone
+    prefab: {fileID: 919132149155446097, guid: 0694657587898cf4b9e739ff68d62a76, type: 3}
+  - model: Materiais/olivine
+    prefab: {fileID: 919132149155446097, guid: cf77fc50c63438d48b754837bf831a38, type: 3}
+  - model: Materiais/serpentine
+    prefab: {fileID: 919132149155446097, guid: 8841da5752221ea4687446b1d0ce2644, type: 3}
+  - model: Materiais/carbonate
+    prefab: {fileID: 919132149155446097, guid: 47653858ac504aa47b3f6c00a98d3014, type: 3}
+  - model: Materiais/apatite
+    prefab: {fileID: 919132149155446097, guid: 5675853ac89e54e45a4a1d08291ebeca, type: 3}
+  - model: Materiais/heavy_sand
+    prefab: {fileID: 919132149155446097, guid: 57187452ab288114784c4314054755e7, type: 3}
+  - model: Materiais/fluorite
+    prefab: {fileID: 919132149155446097, guid: 7f396af2a19706149844278ba2f4f3a8, type: 3}
+  - model: Materiais/iron_nickel
+    prefab: {fileID: 919132149155446097, guid: 9bc049e4e09fd9b4f9ce32686e1568c4, type: 3}
+  - model: Materiais/samples
+    prefab: {fileID: 919132149155446097, guid: 765308f5d18c3e448a1f1bec5f197865, type: 3}
+  - model: Materiais/co2
+    prefab: {fileID: 919132149155446097, guid: f9c4ecd0051613e41841988ef9a054a4, type: 3}
+  - model: Materiais/nitrogen
+    prefab: {fileID: 919132149155446097, guid: 058b0586e832cf34b8e2a94d6bfc4719, type: 3}
+  - model: Materiais/hydrogen
+    prefab: {fileID: 919132149155446097, guid: 515ebfaf9138ca547b6ef63bd4375ab7, type: 3}
+  - model: Materiais/catalyst
+    prefab: {fileID: 919132149155446097, guid: cfbf69e69a547cb44900fdba8f1676f6, type: 3}
+  - model: Materiais/seeds
+    prefab: {fileID: 919132149155446097, guid: bf9f38d24aeb39847b4e88016f7e9b75, type: 3}
+  - model: Materiais/nuclear_fuel
+    prefab: {fileID: 919132149155446097, guid: d1541d3f434347b4ea0a62be6212c2d8, type: 3}
+  - model: Materiais/polymers
+    prefab: {fileID: 919132149155446097, guid: 870329954128bc94b9435458cc3d5d8b, type: 3}
+  - model: Materiais/upgrade_kit
+    prefab: {fileID: 919132149155446097, guid: 36e4e67f83af78e448179d2b73df861e, type: 3}
+  - model: Materiais/copper_ore
+    prefab: {fileID: 919132149155446097, guid: 18fe05240c7b9494a9d2fdb4af0de5ce, type: 3}
+  - model: Materiais/copper_ingot
+    prefab: {fileID: 919132149155446097, guid: 78a62b99fda85cc49bd48e0ff6d3a2e2, type: 3}
+  - model: Materiais/power_cable
+    prefab: {fileID: 919132149155446097, guid: 7b39414732058b74da8f10238df22886, type: 3}
+  - model: Depositos/iron_ore
+    prefab: {fileID: 919132149155446097, guid: e307df7b7b98ac44387ab32ca6de8119, type: 3}
+  - model: Depositos/silica
+    prefab: {fileID: 919132149155446097, guid: 58aa0dd58e374ea41814b15b2fc828b4, type: 3}
+  - model: Depositos/basalt
+    prefab: {fileID: 919132149155446097, guid: 38027c19c45373846a754d28f90c30c4, type: 3}
+  - model: Depositos/ice
+    prefab: {fileID: 919132149155446097, guid: 74036d6cc129aa74f97ee655d66e7ff3, type: 3}
+  - model: Depositos/gypsum
+    prefab: {fileID: 919132149155446097, guid: 0b43cf898dadaba4baf830910cd172e7, type: 3}
+  - model: Depositos/white_stone
+    prefab: {fileID: 919132149155446097, guid: 02ca446941038344bb95a2f8c641a62e, type: 3}
+  - model: Depositos/olivine
+    prefab: {fileID: 919132149155446097, guid: 491501380f0e05a4a8f7b5a944037cd9, type: 3}
+  - model: Depositos/serpentine
+    prefab: {fileID: 919132149155446097, guid: 5bae5947bbb95b648af82ede34877d26, type: 3}
+  - model: Depositos/carbonate
+    prefab: {fileID: 919132149155446097, guid: 80d7e2ff8da1e914aa50b6c3f4db788d, type: 3}
+  - model: Depositos/apatite
+    prefab: {fileID: 919132149155446097, guid: 781e438f37d719a46828b7bda1da3946, type: 3}
+  - model: Depositos/heavy_sand
+    prefab: {fileID: 919132149155446097, guid: 26507b6a1547efe4a981d1257d0c1826, type: 3}
+  - model: Depositos/fluorite
+    prefab: {fileID: 919132149155446097, guid: 6a33db3cd05a62c4b81485e965fec5b8, type: 3}
+  - model: Depositos/iron_nickel
+    prefab: {fileID: 919132149155446097, guid: 31873b08cf34df444959409c65e64919, type: 3}
+  - model: Depositos/copper_ore
+    prefab: {fileID: 919132149155446097, guid: 0dbf13bde074d324592ad023ba06a984, type: 3}

@@ -1,0 +1,73 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Kit_Rough
+  m_Shader: {fileID: 4800000, guid: ac4f5bb64ca1beb4c9439d4dc3e35bdc, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _DetailMap:
+        m_Texture: {fileID: 2800000, guid: ede700ec21f75f34780177331762992b, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DetailNormal:
+        m_Texture: {fileID: 2800000, guid: ea572eb25833c414ba549ea10e5bf096, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MaskMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _PlateMask:
+        m_Texture: {fileID: 2800000, guid: 810969ab2555b27489e6fe03dfc379d4, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _PlateNormal:
+        m_Texture: {fileID: 2800000, guid: 396f2da692336774ea181152f1054428, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.8
+    - _CavityDust: 0.5
+    - _DetailTiling: 1
+    - _EdgeWear: 0.2
+    - _HasMask: 0
+    - _Metallic: 0
+    - _NormalStrength: 0.8
+    - _PlateTiling: 1
+    - _Plates: 0
+    - _Scratches: 0
+    - _Smoothness: 0.1
+    - _Streaks: 0.1
+    - _TopDust: 0.3
+    - _Variation: 0.2
+    - _WornFromBase: 1
+    - _WornMetallic: 0
+    - _WornSmoothness: 0.1
+    m_Colors:
+    - _BaseColor: {r: 0.8, g: 0.8, b: 0.8, a: 1}
+    - _DustColor: {r: 0.65999997, g: 0.4699999, b: 0.32999998, a: 1}
+    - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _StreakColor: {r: 0.41999996, g: 0.24999997, b: 0.14999998, a: 1}
+    - _UVScroll: {r: 0, g: 0, b: 0, a: 0}
+    - _WornColor: {r: 1, g: 1, b: 1, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

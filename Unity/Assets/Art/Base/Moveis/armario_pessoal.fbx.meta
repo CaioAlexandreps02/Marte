@@ -3,7 +3,22 @@ guid: 4af24a3b2ec9725499004698c38eb49e
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Joint
+    second: {fileID: 2100000, guid: 5d1ff76c5b9551a4eb3b28ab6dcdcbb9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Panel
+    second: {fileID: 2100000, guid: 79609d3ce11c11847bd052c6a5a4af6d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Trim
+    second: {fileID: 2100000, guid: 55e0be18a279d5c4eaebc5a04f39fe80, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

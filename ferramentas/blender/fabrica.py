@@ -264,11 +264,13 @@ class Mach:
         self.parts = []      # (nome, MB, pivô, pai)
         self.ready = []      # objetos prontos (nome-pai None)
         self.sockets = []    # (nome, matriz)
+        self.power_req = []  # tomadas de energia: resolvidas no done(), no teto da peça
 
     def part(self, name, mb, pivot, parent=None):
         self.parts.append((name, mb, Vector(pivot), parent))
 
     def done(self, body_name="Body"):
+        self._place_power()
         root = root_empty(self.name)
         objs = []
         if self.body.v:
@@ -327,9 +329,26 @@ class Mach:
         self.sockets.append((name, fr))
 
     def power(self, pos, n, post=False):
-        """Tomada de energia (D40): caixinha + empty Socket_Power (kit_comum.power_socket / power_post)."""
-        fr = K.power_post(self.body, pos[0], pos[1], n, pos[2]) if post else K.power_socket(self.body, pos, n)
-        self.sockets.append(("Socket_Power", fr))
+        """Tomada de energia (D40): caixinha + empty Socket_Power. Sempre NO TETO da peça (Caio 11/12/2026: os fios
+        chegam por cima, nunca por baixo): `pos`/`n` dizem de que lado fica; no done() a tomada recua 0,4 m pra dentro
+        e sobe até a superfície mais alta do corpo naquele ponto, virada pra cima."""
+        self.power_req.append((Vector(pos), Vector(n)))
+
+    def _place_power(self):
+        for pos, n in self.power_req:
+            side = Vector((n.x, n.y))
+            side = side.normalized() if side.length > 1e-6 else Vector((0, 0))
+            c = Vector((pos.x, pos.y)) - side * 0.4
+            top = None
+            for r in (0.3, 0.6, 1.2):
+                zs = [v.z for v in self.body.v if (Vector((v.x, v.y)) - c).length < r]
+                if zs:
+                    top = max(zs)
+                    break
+            if top is None:
+                top = max(v.z for v in self.body.v)
+            fr = K.power_socket(self.body, (c.x, c.y, top + 0.04), (0, 0, 1))
+            self.sockets.append(("Socket_Power", fr))
 
     def status(self, pos, n=(0, 0, 1), k=1.0):
         fr = frame(Vector(pos), Vector(n)) @ Matrix.Scale(k, 4)

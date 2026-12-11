@@ -66,8 +66,8 @@ namespace Marte.Game
             if (arms != null) arms.ToolHidden = p.LaserHolstered;
             if (p.LaserHolstered) canUse = false;
 
-            Vector3 hit = default;
-            Structure frame = canUse ? AimFrame(out var frameHit) : null;
+            Vector3 hit = default, frameHit = default;
+            Structure frame = canUse ? AimFrame(out frameHit) : null;
             ResourceNode node = canUse && frame == null ? Aim(out hit) : null;
             bool holding = canUse && mouse.leftButton.isPressed;
             bool analyzing = canUse && !holding && mouse.rightButton.isPressed && node != null;

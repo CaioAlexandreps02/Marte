@@ -1,7 +1,7 @@
 // Gradient sky in the D12 palette: caramel zenith, dusty horizon (same colour as the fog), bluish sun halo.
 // Mars look (scenery reference design/prototipos/hud-barra/hud_B.jpg, Marte → Visual → Apply Mars Look): three-stop
 // caramel gradient (horizon glow → _MidColor → zenith), small whitish hazy sun with a warm forward-scatter glow by day
-// and the BLUE halo only near sunset (low sun, D12), thin high cirrus (slow animated noise) that fade at night.
+// and the BLUE halo only near sunset (low sun, D12). No clouds (Caio 11/12: the cirrus read as smoke).
 // Night (SunCycle, D34): procedural stars, the two moons and the Earth. SunCycle sets every direction from the
 // simulation clock: _SunDir, _PhobosDir (irregular dark disc with phases, crosses west → east in a few minutes),
 // _DeimosDir (bright star-like point, slow east → west), _EarthDir (bluish "evening star" near the Sun), _Night (0..1).
@@ -15,7 +15,7 @@ Shader "Marte/Sky Gradient"
         _Exponent ("Horizon falloff", Range(0.2, 4)) = 0.8
         _SunColor ("Sun", Color) = (1, 0.97, 0.9, 1)
         _SunHaloColor ("Sun halo", Color) = (0.663, 0.776, 0.902, 1)
-        _SunSize ("Sun size", Range(0.0005, 0.02)) = 0.0025
+        _SunDiscDeg ("Sun disc diameter (degrees)", Range(0.2, 3)) = 0.7
         _HaloSize ("Halo size", Range(1, 64)) = 10
         _SunDir ("Sun direction", Vector) = (0.5, 0.75, -0.3, 0)
         _MidColor ("Mid sky (between horizon and zenith)", Color) = (0.83, 0.55, 0.44, 1)
@@ -24,14 +24,6 @@ Shader "Marte/Sky Gradient"
         _SunGlowSize ("Hazy sun glow tightness", Range(1, 256)) = 24
         _SunGlowStrength ("Hazy sun glow strength", Range(0, 2)) = 0.7
         _SunsetSharpness ("Blue halo: sun height where it fades", Range(1, 20)) = 5
-        _CloudColor ("Clouds", Color) = (0.99, 0.80, 0.66, 1)
-        _CloudOpacity ("Clouds opacity", Range(0, 1)) = 0.35
-        _CloudCover ("Clouds threshold (higher = fewer)", Range(0, 1)) = 0.52
-        _CloudSoftness ("Clouds softness", Range(0.01, 0.6)) = 0.26
-        _CloudScale ("Clouds scale", Float) = 1.4
-        _CloudStretch ("Clouds stretch (along the wind)", Float) = 8
-        _CloudAngle ("Wind direction (degrees)", Range(0, 360)) = 25
-        _CloudSpeed ("Clouds drift speed", Float) = 0.004
         _Night ("Night (0 day, 1 night)", Range(0, 1)) = 0
         _StarDensity ("Star density", Range(0.9, 0.999)) = 0.982
         _PhobosDir ("Phobos direction", Vector) = (0, -1, 0, 0)
@@ -52,9 +44,8 @@ Shader "Marte/Sky Gradient"
             #pragma fragment frag
             #include "UnityCG.cginc"
 
-            fixed4 _TopColor, _HorizonColor, _GroundColor, _SunColor, _SunHaloColor, _PhobosColor, _MidColor, _SunGlowColor, _CloudColor;
-            half _Exponent, _SunSize, _HaloSize, _Night, _StarDensity, _MidHeight, _SunGlowSize, _SunGlowStrength, _SunsetSharpness;
-            half _CloudOpacity, _CloudCover, _CloudSoftness, _CloudScale, _CloudStretch, _CloudAngle, _CloudSpeed;
+            fixed4 _TopColor, _HorizonColor, _GroundColor, _SunColor, _SunHaloColor, _PhobosColor, _MidColor, _SunGlowColor;
+            half _Exponent, _SunDiscDeg, _HaloSize, _Night, _StarDensity, _MidHeight, _SunGlowSize, _SunGlowStrength, _SunsetSharpness;
             float _PhobosSize;
             float4 _SunDir, _PhobosDir, _DeimosDir, _EarthDir;
 
@@ -108,20 +99,6 @@ Shader "Marte/Sky Gradient"
                     ? (e < m ? lerp(_HorizonColor.rgb, mid, e / m) : lerp(mid, _TopColor.rgb, (e - m) / (1 - m)))
                     : lerp(_HorizonColor.rgb, _GroundColor.rgb, saturate(-d.y * 8));
 
-                // Thin high clouds: noise on a high plane, stretched along the wind, drifting slowly.
-                if (d.y > 0.01 && _CloudOpacity > 0)
-                {
-                    float2 uv = d.xz / (d.y + 0.08) * _CloudScale;
-                    float ca = radians(_CloudAngle);
-                    uv = float2(uv.x * cos(ca) - uv.y * sin(ca), uv.x * sin(ca) + uv.y * cos(ca));
-                    uv.x /= _CloudStretch;
-                    uv += _Time.y * _CloudSpeed * float2(1, 0.15);
-                    float cl = smoothstep(_CloudCover, _CloudCover + _CloudSoftness, fbm(uv * 3.0));
-                    cl *= smoothstep(0.03, 0.25, d.y) * _CloudOpacity;
-                    float3 cloud = lerp(_CloudColor.rgb, col * 0.55, _Night);
-                    col = lerp(col, cloud, cl);
-                }
-
                 // Stars: one per random cell of a 3D grid around the view direction; dust hides them near the horizon.
                 float3 p = d * 260.0;
                 float3 c = floor(p);
@@ -140,10 +117,14 @@ Shader "Marte/Sky Gradient"
                 float3 sunDir = normalize(_SunDir.xyz);
                 float s = saturate(dot(d, sunDir));
                 float dayK = (1 - _Night) * saturate(sunDir.y * 6 + 0.3);
-                col += _SunGlowColor.rgb * (pow(s, _SunGlowSize) * _SunGlowStrength + pow(s, 900) * 0.6) * dayK * above;
+                // Glow: a wide soft scatter plus a tighter one around the disc — both fade smoothly (no visible rim).
+                col += _SunGlowColor.rgb * (pow(s, _SunGlowSize) * _SunGlowStrength * 0.6 + pow(s, 2500) * 0.35) * dayK * above;
                 float blueK = 1 - saturate(sunDir.y * _SunsetSharpness);
-                col = lerp(col, _SunHaloColor.rgb, pow(s, _HaloSize) * 0.6 * above * blueK);
-                float disc = smoothstep(1 - _SunSize, 1 - _SunSize * 0.5, s);
+                col = lerp(col, _SunHaloColor.rgb, pow(s, _HaloSize) * 0.45 * above * blueK);
+                // Disc: angular size in degrees (Sun seen from Mars ≈ 0.35°, a bit larger for readability), soft limb.
+                float ang = degrees(acos(min(s, 0.9999999)));
+                float r = _SunDiscDeg * 0.5;
+                float disc = 1 - smoothstep(r * 0.75, r * 1.15, ang);
                 col += _SunColor.rgb * disc;
 
                 // Phobos: small irregular ("potato") disc lit by the Sun — phases come out of the lighting. Drawn after
