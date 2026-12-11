@@ -7,7 +7,7 @@
 .root { flex-grow: 1; }
 
 /* ---------- HUD ---------- */
-.hud { position: absolute; right: 16px; bottom: 12px; }
+.hud { position: absolute; right: 16px; bottom: 84px; }   /* acima da barra de itens (D42) */
 .hud-hint { color: rgba(242, 243, 245, 0.8); font-size: 14px; }
 
 /* Mira, status da coleta (CollectorTool) e destino marcado no mapa (Waypoint) */
@@ -27,6 +27,16 @@
     position: absolute; left: 0; right: 0; top: 8%; -unity-text-align: middle-center;
     color: #FFC247; font-size: 16px; text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.85);
 }
+/* Veículo (RoverView): "[E] Dirigir" a pé; dirigindo, bateria, velocidade e teclas */
+.hud-vehicle {
+    position: absolute; left: 0; right: 0; bottom: 7%; -unity-text-align: middle-center;
+    color: #8CF2FF; font-size: 16px; text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.85);
+}
+/* Energia (SunCycle, D34): hora do sol e a rede mais perto */
+.hud-power {
+    position: absolute; right: 16px; top: 12px; -unity-text-align: upper-right;
+    color: #F2F3F5; font-size: 14px; text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.85);
+}
 .hud-waypoint { position: absolute; align-items: center; width: 120px; margin-left: -60px; margin-top: -14px; display: none; }
 .hud-waypoint--on { display: flex; }
 .hud-waypoint-icon { color: #FFC247; font-size: 20px; padding: 0; text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8); }
@@ -39,8 +49,11 @@
 .map-deposit--iron .glyph { -unity-background-image-tint-color: #E8743C; }
 .map-deposit--soil { border-color: #F0E1B4; }
 .map-deposit--soil .glyph { -unity-background-image-tint-color: #F0E1B4; }
+.map-deposit--basalt { border-color: #9EA8B8; }
+.map-deposit--basalt .glyph { -unity-background-image-tint-color: #9EA8B8; }
 .legend-deposit--iron .glyph { -unity-background-image-tint-color: #E8743C; }
 .legend-deposit--soil .glyph { -unity-background-image-tint-color: #F0E1B4; }
+.legend-deposit--basalt .glyph { -unity-background-image-tint-color: #9EA8B8; }
 .map-target { border-color: #FFC247; }
 .map-target .glyph { -unity-background-image-tint-color: #FFC247; }
 
@@ -196,15 +209,73 @@
 
 /* Arte dos itens: classe item--<id> (Data/items.json). Sem arte própria → ícone genérico. */
 .item-icon { -unity-background-scale-mode: scale-to-fit; background-image: url("Images/item_generic.png"); }
-.item-icon.item--martian_soil { background-image: url("Images/item_regolith.png"); }
+.item-icon.item--martian_soil { background-image: url("Images/item_martian_soil.png"); }
 .item-icon.item--iron_ore { background-image: url("Images/item_iron_ore.png"); }
-.item-icon.item--iron_ingot { background-image: url("Images/item_iron_ingot.png"); }
 .item-icon.item--cargo_module { background-image: url("Images/item_cargo_module.png"); }
 .item-icon.item--silica { background-image: url("Images/item_silica.png"); }
 .item-icon.item--beam { background-image: url("Images/item_beam.png"); }
-.item-icon.item--iron_beam { background-image: url("Images/item_beam.png"); }
 .item-icon.item--pipe { background-image: url("Images/item_pipe.png"); }
 .item-icon.item--sample { background-image: url("Images/item_sample.png"); }
+/* Ícones dos materiais (design/materiais/icones, Codex, aprovados 10/12) */
+.item-icon.item--electronics_kit { background-image: url("Images/item_electronics_kit.png"); }
+.item-icon.item--silica { background-image: url("Images/item_silica.png"); }
+.item-icon.item--basalt { background-image: url("Images/item_basalt.png"); }
+.item-icon.item--ice { background-image: url("Images/item_ice.png"); }
+.item-icon.item--gypsum { background-image: url("Images/item_gypsum.png"); }
+.item-icon.item--white_stone { background-image: url("Images/item_white_stone.png"); }
+.item-icon.item--olivine { background-image: url("Images/item_olivine.png"); }
+.item-icon.item--serpentine { background-image: url("Images/item_serpentine.png"); }
+.item-icon.item--carbonate { background-image: url("Images/item_carbonate.png"); }
+.item-icon.item--apatite { background-image: url("Images/item_apatite.png"); }
+.item-icon.item--heavy_sand { background-image: url("Images/item_heavy_sand.png"); }
+.item-icon.item--fluorite { background-image: url("Images/item_fluorite.png"); }
+.item-icon.item--iron_nickel { background-image: url("Images/item_iron_nickel.png"); }
+.item-icon.item--martian_brick { background-image: url("Images/item_martian_brick.png"); }
+.item-icon.item--samples { background-image: url("Images/item_samples.png"); }
+.item-icon.item--co2 { background-image: url("Images/item_co2.png"); }
+.item-icon.item--nitrogen { background-image: url("Images/item_nitrogen.png"); }
+.item-icon.item--hydrogen { background-image: url("Images/item_hydrogen.png"); }
+.item-icon.item--catalyst { background-image: url("Images/item_catalyst.png"); }
+.item-icon.item--seeds { background-image: url("Images/item_seeds.png"); }
+.item-icon.item--nuclear_fuel { background-image: url("Images/item_nuclear_fuel.png"); }
+.item-icon.item--polymers { background-image: url("Images/item_polymers.png"); }
+/* Materiais produzidos (D39; arte em design/materiais/produzidos-v1). Ids futuros já com ícone. */
+.item-icon.item--iron_ingot { background-image: url("Images/item_iron_ingot.png"); }
+.item-icon.item--concrete { background-image: url("Images/item_concrete.png"); }
+.item-icon.item--iron_plate { background-image: url("Images/item_iron_plate.png"); }
+.item-icon.item--iron_beam { background-image: url("Images/item_iron_beam.png"); }
+.item-icon.item--iron_pipe { background-image: url("Images/item_iron_pipe.png"); }
+.item-icon.item--water { background-image: url("Images/item_water.png"); }
+.item-icon.item--oxygen { background-image: url("Images/item_oxygen.png"); }
+.item-icon.item--methane { background-image: url("Images/item_methane.png"); }
+.item-icon.item--plastic { background-image: url("Images/item_plastic.png"); }
+.item-icon.item--glass { background-image: url("Images/item_glass.png"); }
+.item-icon.item--steel { background-image: url("Images/item_steel.png"); }
+.item-icon.item--basalt_fiber { background-image: url("Images/item_basalt_fiber.png"); }
+.item-icon.item--sulfur { background-image: url("Images/item_sulfur.png"); }
+.item-icon.item--glass_panel { background-image: url("Images/item_glass_panel.png"); }
+.item-icon.item--membrane { background-image: url("Images/item_membrane.png"); }
+.item-icon.item--ilmenite_concentrate { background-image: url("Images/item_ilmenite_concentrate.png"); }
+.item-icon.item--chromite_concentrate { background-image: url("Images/item_chromite_concentrate.png"); }
+.item-icon.item--magnesium { background-image: url("Images/item_magnesium.png"); }
+.item-icon.item--aluminium { background-image: url("Images/item_aluminium.png"); }
+.item-icon.item--nickel { background-image: url("Images/item_nickel.png"); }
+.item-icon.item--platinoids { background-image: url("Images/item_platinoids.png"); }
+.item-icon.item--silicon { background-image: url("Images/item_silicon.png"); }
+.item-icon.item--titanium { background-image: url("Images/item_titanium.png"); }
+.item-icon.item--stainless_steel { background-image: url("Images/item_stainless_steel.png"); }
+.item-icon.item--fertilizer { background-image: url("Images/item_fertilizer.png"); }
+.item-icon.item--aluminium_sheet { background-image: url("Images/item_aluminium_sheet.png"); }
+.item-icon.item--cable { background-image: url("Images/item_cable.png"); }
+.item-icon.item--power_cable { background-image: url("Images/item_cable.png"); }
+.item-icon.item--copper_ore { background-image: url("Images/item_copper_ore.png"); }   /* PROVISÓRIO (D40): olivina recolorida */
+.item-icon.item--copper_ingot { background-image: url("Images/item_copper_ingot.png"); }   /* PROVISÓRIO (D40): lingote de ferro recolorido */
+.item-icon.item--motor { background-image: url("Images/item_motor.png"); }
+.item-icon.item--nife_battery { background-image: url("Images/item_nife_battery.png"); }
+.item-icon.item--solar_cell { background-image: url("Images/item_solar_cell.png"); }
+.item-icon.item--pressure_tank { background-image: url("Images/item_pressure_tank.png"); }
+.item-icon.item--greenhouse_gas { background-image: url("Images/item_greenhouse_gas.png"); }
+.item-icon.item--aerogel { background-image: url("Images/item_aerogel.png"); }
 
 .pages { flex-grow: 1; }
 .page { flex-grow: 1; display: none; padding: 26px 29px 22px 29px; }
@@ -402,8 +473,9 @@
     border-width: 1px; border-color: #2c485a; border-radius: 8px; background-color: #132836;
 }
 .building:hover { border-color: #56899a; background-color: #183646; }
-.building--selected { border-color: #56899a; background-color: #183646; }
 .building .glyph { width: 26px; height: 26px; margin-bottom: 7px; }
+/* Imagem da construção (Resources/BuildThumbs/<model>.png, gerada no Blender). */
+.building-thumb { height: 96px; margin-bottom: 7px; -unity-background-scale-mode: scale-to-fit; }
 .building-name { font-size: 15px; -unity-font-style: bold; color: #F2F3F5; white-space: normal; margin-bottom: 7px; }
 .building--locked .building-name { color: #A3AAB2; }
 .building-locked { color: #FFC247; font-size: 12px; margin-top: 4px; }
@@ -412,10 +484,6 @@
 .cost .item-icon { width: 26px; height: 26px; }
 .cost-text { font-size: 13px; color: #D9DDE2; }
 .cost--missing .cost-text { color: #FFC247; }
-.build-detail { padding-top: 13px; margin-top: 6px; border-top-width: 1px; border-color: #263c4a; display: none; }
-.build-detail--visible { display: flex; }
-.build-detail .muted { margin-bottom: 10px; }
-.build-detail .control { align-self: flex-start; }
 .fabricator { width: 300px; padding: 14px; border-width: 1px; border-color: #2c4655; border-radius: 10px; background-color: #0b1b28; }
 .fabricator > .glyph { margin-bottom: 6px; }
 .fabricator .control { align-self: flex-start; margin: 8px 0 10px 0; }
@@ -423,3 +491,74 @@
 .print-line { flex-direction: row; justify-content: space-between; }
 .print-name { font-size: 14px; color: #F2F3F5; }
 .print-time { font-size: 14px; color: #8CF2FF; }
+
+/* Fabricador no PAD (D19/D37): pedido por receita (+1 / +lote) e fila com cancelar */
+.print-recipe { flex-direction: row; align-items: center; margin-top: 6px; }
+.print-recipe .item-icon { width: 26px; height: 26px; margin-right: 6px; }
+.print-recipe .control { margin: 0 0 0 6px; min-height: 26px; padding: 2px 8px; }
+.print-recipe .control-text { font-size: 13px; }
+.print-cancel { margin: 0 0 0 6px; min-height: 22px; padding: 0 6px; }
+
+/* Painel da máquina (D36, MachinePanel.cs): no centro da tela, estilo do PAD */
+.machine-panel {
+    position: absolute; left: 50%; top: 50%; width: 600px; margin-left: -300px; margin-top: -230px;
+    padding: 18px 20px; border-width: 1px; border-color: #2c4655; border-radius: 12px; background-color: rgba(11, 27, 40, 0.96);
+}
+.machine-row { margin-top: 10px; }
+.machine-label { margin-top: 12px; }
+.machine-slots { flex-direction: row; flex-wrap: wrap; min-height: 10px; }
+.machine-slot { width: 72px; height: 72px; }
+.machine-state { font-size: 15px; -unity-font-style: bold; color: #FFC247; }
+.machine-state--ok { color: #4CFF80; }
+.machine-state--off { color: #E5484D; }
+/* ---------- Barra de ferramentas do traje (D24, layout da D40): borda direita, vertical, 4 espaços (ToolBar.cs) ----------
+   Estilo do PAD: azul-marinho translúcido, contorno ciano; ativa em ciano com o nome ao lado. */
+.toolbar {
+    position: absolute; right: 16px; top: 50%; translate: 0 -50%; padding: 6px;
+    border-width: 1px; border-color: rgba(64, 217, 255, 0.55); border-radius: 12px;
+    background-color: rgba(10, 24, 38, 0.72);
+}
+.tool {
+    width: 60px; height: 60px; margin: 3px 0;
+    align-items: center; justify-content: center;
+    border-width: 1px; border-color: #2b4657; border-radius: 10px;
+    background-color: rgba(20, 41, 55, 0.85);
+}
+.tool--active { border-width: 2px; border-color: #40D9FF; background-color: rgba(32, 83, 105, 0.92); }
+.tool .glyph { width: 30px; height: 30px; -unity-background-image-tint-color: #9FB4C2; }
+.tool--active .glyph { -unity-background-image-tint-color: #40D9FF; }
+.tool-key { position: absolute; left: 5px; top: 1px; padding: 0; font-size: 11px; color: rgba(242, 243, 245, 0.65); }
+.tool-count { position: absolute; right: 5px; bottom: 1px; padding: 0; font-size: 12px; color: #F2F3F5; -unity-font-style: bold; }
+.tool-name {
+    position: absolute; right: 70px; top: 18px; padding: 2px 8px; display: none; white-space: nowrap;
+    font-size: 13px; color: #8CF2FF; border-radius: 6px; background-color: rgba(10, 24, 38, 0.72);
+}
+.tool--active .tool-name { display: flex; }
+.hud-tool {
+    position: absolute; left: 0; right: 0; top: 66%; -unity-text-align: middle-center; white-space: normal;
+    color: #8CF2FF; font-size: 15px; text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+}
+/* ---------- Barra de itens (D42, versão B): embaixo no centro, 8 espaços (ItemBar.cs) ----------
+   Mesmo estilo da barra de ferramentas. Fica por cima do PAD (só a borda de baixo do aparelho) para receber o arraste. */
+.hotbar { position: absolute; left: 0; right: 0; bottom: 10px; align-items: center; }
+.hotbar-row {
+    flex-direction: row; padding: 5px;
+    border-width: 1px; border-color: rgba(64, 217, 255, 0.55); border-radius: 12px;
+    background-color: rgba(10, 24, 38, 0.72);
+}
+.hotbar-slot {
+    width: 54px; height: 54px; margin: 0 3px;
+    align-items: center; justify-content: center;
+    border-width: 1px; border-color: #2b4657; border-radius: 10px;
+    background-color: rgba(20, 41, 55, 0.85);
+}
+.hotbar-slot .item-icon { width: 40px; height: 40px; }
+.hotbar-slot--empty { background-color: rgba(12, 28, 40, 0.55); border-color: #233b49; }
+.hotbar-slot--zero .item-icon { opacity: 0.3; }
+.hotbar-slot--zero .tool-count { color: rgba(242, 243, 245, 0.45); }
+.hotbar-slot--active { border-width: 2px; border-color: #40D9FF; background-color: rgba(32, 83, 105, 0.92); }
+.hotbar-slot--drag { opacity: 0.5; }
+.hotbar-name {
+    margin-bottom: 6px; padding: 2px 10px; white-space: nowrap;
+    font-size: 14px; color: #8CF2FF; border-radius: 6px; background-color: rgba(10, 24, 38, 0.72);
+}

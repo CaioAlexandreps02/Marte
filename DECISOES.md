@@ -96,6 +96,7 @@
 - **Aviso de alagamento (obrigatório):** o jogador precisa saber que o fundo do lago vai alagar. Formato definido: (1) **aviso ao posicionar** uma construção abaixo do nível futuro da água; (2) **alerta antes do marco** de terraformação que enche o lago, com prazo pra realocar. **Sem** linha d'água no modo construção (decisão do Caio).
 - **Versão do Unity: 6.3 LTS** (ver também D6) (suporte até dez/2027). Fixar durante o desenvolvimento.
 - **MicroSplat:** Core (grátis) + **"MicroSplat - URP for Unity 6.3"** (US$20, em promoção por US$10 em 24/09/2026). Compra única, licença padrão da Asset Store (1 assento por instalação). Pacote é por versão do Unity → trocar de versão pode exigir comprar outro módulo.
+  - **Atualização (Caio, 11/12/2026):** sem compra por agora. Primeiro o caminho **grátis**: shader próprio `Marte/Terrain` (rocha por inclinação em projeção triplanar com faixas de camadas, areia/cascalho no plano, texturas CC0 do ambientCG repintadas na paleta D12, sem splat map). MicroSplat fica como **segunda opção** se o grátis não bastar.
 
 ## D9 — Pilares do jogo (24/09/2026)
 
@@ -121,6 +122,10 @@
 - **Sem fome nem sede** do personagem.
 - Traje evolui com a progressão (tanques maiores → expedições mais longas). A sobrevivência limita a exploração, como no Subnautica.
 - **Se o O₂ acabar:** desmaia/morre e reaparece na base, **perdendo os itens do inventário** (estilo Subnautica). Sem morte permanente.
+- **Energia do traje por bateria (Caio, 11/12/2026):** gasta fora da base (mais com o laser coletando) e **não recarrega
+  sozinha**: dentro da base o jogador **pendura o traje na estação do traje** e ele carrega pela rede; depois veste de
+  novo. Sem traje não sai da base (a câmara de ar não despressuriza). Bateria vazia: o laser para (consequência maior
+  junto com o O₂). Recarga em veículos/postos de campo: depois.
 
 **Colonos (estilo Surviving Mars):**
 - Depende da causa: algumas falhas **matam** colonos (ex: falta de O₂, água, comida), outras fazem colonos **quererem voltar pra Terra** (ex: conforto baixo, insatisfação).
@@ -159,28 +164,35 @@
   - Alertas: âmbar #FFC247 #F5A000 #C77700 · vermelho #E5484D #A8262B
   - Terraformação: céu #9FB0B8 → #4F86C4 · água #3FA6A0 / #1D6A86 · musgo #465F38 #587644 #728A52
 
-## D13 — MVP: "Do pouso ao primeiro domo com colonos" (24/09/2026)
+## D13 — MVP: "Do pouso à base autossustentável" (24/09/2026, reescrita 11/12/2026)
 
-Fatia vertical de **1–2 h de jogo**, base da futura demo do Steam.
+Fatia vertical de **~4 h de jogo** (fases 0–2 de [design/balanceamento.md](design/balanceamento.md)), base da futura
+demo do Steam. Termina com a **base se sustentando sozinha** e o **aquecedor de metano** (1ª máquina de
+terraformação, D31) como gancho. Domo e colonos ficam para depois (D26).
 
 | Entra | Fica pra depois |
 |---|---|
-| Região inicial (~2×2 km dos 8×8), terreno real | Resto do mapa |
-| Traje O₂/energia, morte e reaparecimento | Evoluções do traje |
-| 3–4 recursos (proposta: gelo, regolito, ferro, sílica — **a definir**) | Recursos raros |
-| 5–6 máquinas + esteiras + fundações | Canos, **drones, trens** |
-| 1 cadeia completa até o domo | Árvore de tecnologia completa |
-| Energia solar + 1 tempestade de poeira | Radiação, meteoritos, estações |
-| 1 domo + 5 primeiros colonos (como números) | Colonos avançados |
-| 1 medidor de terraformação (sem mudança visual) | Visuais da terraformação |
-| Rover simples | Outros veículos |
+| Região inicial (~2×2 km), terreno real | Resto do mapa |
+| Traje O₂/energia, morte e reaparecimento (revisar D10) | Evoluções do traje |
+| Recursos: solo marciano, basalto, minério de ferro, água; O₂ e metano (D26, D29, D31) | Sílica, metais além do ferro, raros |
+| Máquinas: Extrator, Extrator de umidade, Forno (3 receitas), Fabricador, MOXIE, Reator de metano, Montadora | Outras máquinas |
+| Tubo de cápsulas (sólidos) + **canos** (água, O₂, metano — D31) + fundações | Drones, trens |
+| Energia: painéis solares, baterias, postes; dia/noite; 1 tempestade de poeira | Radiação, meteoritos, estações |
+| 12 tecnologias (D31), Ciência + protótipo (D28) | Árvore completa |
+| 1 janela de lançamento com o foguete e pedidos (D30) | — |
+| Robô multitarefa + estação de robôs; plantas de construção (D29) | Robô de carga pesada (se não couber) |
+| Rover aberto (D32) e garagem (D27) | Outros veículos |
+| Aquecedor de metano + 1 medidor de terraformação (sem visual) | Domo, colonos, visuais da terraformação |
 | Save/load | — |
-| Arte provisória (cubos → básica) | Arte final, áudio completo, história |
+| Arte básica (modelos do Blender) | Arte final, áudio completo, história |
 
-**Ordem de construção:** (1) andar em 1ª pessoa no terreno real → (2) coletar/máquina/esteira/baú com cubos → (3) fundações → (4) traje, energia, tempestade → (5) cadeia até o domo + colonos → (6) save/load → (7) arte básica.
+**Ordem de construção:** (1) andar no terreno real ✅ → (2) coletar, máquinas e tubo → (3) fundações → (4) energia e
+traje → (5) cadeia até o aquecedor de metano → (6) save/load → (7) arte básica.
 
 **Sessão de design futura adicionada:**
 - [ ] **Recursos de Marte** — como funcionam na realidade (gelo, regolito, minerais, atmosfera de CO₂, percloratos etc.) e como traduzir pro jogo. Define a lista final de recursos do MVP.
+
+> ⚠️ **Revisada em 11/12/2026 (D26):** o MVP termina antes do domo e dos colonos — base autossustentável + primeira máquina de terraformação ou primeira estrutura do domo.
 
 ## D14 — Nivelamento de terreno (24/09/2026)
 
@@ -210,9 +222,9 @@ Detalhes: [design/fabricacao-e-base-inicial.md](design/fabricacao-e-base-inicial
 
 - **Traje não fabrica nada** (só coleta, D18).
 - **Fabricador** (impressora 3D industrial) na base inicial: **fila que roda sozinha**, uma peça por vez, com tempo por receita e gasto de energia; muitas receitas, devagar → automação (montadora etc., D17) vale a pena. É máquina da simulação (D5).
-- **Base inicial montada pelos robôs** antes do jogador: módulo habitat (recarga do traje), Fabricador, painéis solares + bateria, caixa de armazenamento e os **robôs com rodas estacionados** (ajudam a construir depois, D17).
-- **Primeiro domo:** o jogador **escolhe onde e quando** (continua sendo o objetivo do MVP, D13).
-- **Impressão em lotes (Caio, 26/09/2026):** pedido pelo tablet de qualquer lugar, **material sai do inventário na hora do pedido**; cada receita tem **máximo por impressão** (20 pedidos com máximo 10 = 2 lotes); **tempo = base + um pouco por peça**; lote pronto vai para a **bandeja** (recolher **só indo até a impressora**); **bandeja cheia → caixa da base**. Animação da impressão depois.
+- ~~**Base inicial montada pelos robôs**~~ (revisada pela **D29**: só o MOXIE vem pronto) antes do jogador: módulo habitat (recarga do traje), Fabricador, painéis solares + bateria, caixa de armazenamento e os **robôs com rodas estacionados** (ajudam a construir depois, D17).
+- **Primeiro domo:** o jogador **escolhe onde e quando** (o domo saiu do MVP na revisão da D13, 11/12/2026).
+- **Impressão em lotes (Caio, 26/09/2026):** pedido pelo tablet de qualquer lugar, **material sai do inventário na hora do pedido**; cada receita tem **máximo por impressão** (20 pedidos com máximo 10 = 2 lotes); **tempo = base + um pouco por peça**; lote pronto vai para a **bandeja** (recolher **só indo até a impressora**); **bandeja cheia → caixa da base**. Animação da impressão: feita em demo (11/12/2026, `FabricatorView`), liga na fila quando ela existir.
 
 ## D20 — PAD aprovado: visual das 4 abas (10/12/2026)
 
@@ -255,7 +267,7 @@ Referência: Subnautica (encaixe modular) + projetos reais da NASA (módulos cil
 - **Tubo de transporte (Caio, 10/12/2026):** **fino (~0,8 m)**, no **mesmo estilo da estrutura** (metal com painéis, parafusos, anéis amarelo-laranja) e **só com janelas de vidro** para ver os itens flutuando — **não** inteiro de vidro. Marcação de portas: **azul = entrada, laranja = saída** (vermelho fica para alerta). Fundo das cenas com os **módulos opacos** da base (sem domos de vidro).
 - **Conceitos aprovados (Caio, 10/12/2026):** `design/fabrica/conceitos-v2/` (visual das máquinas e do tubo). O tubo deve ficar **mais fino (~0,8 m) na modelagem** — as imagens valem pelo estilo, não pela medida.
 - **Energia:** **cabos pelas fundações** (o que está em fundações conectadas compartilha energia) **+ postes e cabos** para levar energia a áreas distantes.
-- Padrões adotados até o Caio mudar: lista do MVP = minerador, sinterizadora, forno de redução, montadora, MOXIE, Sabatier (+ Fabricador na base, D19); fundação 4×4 m e máquinas em múltiplos; abastecer à mão no começo + tubo depois; visual no estilo da base (branco/cinza gasto + destaques amarelo-laranja, ciano em telas/status); luz de estado (verde trabalhando, âmbar falta/saída cheia, vermelho sem energia); silhueta que mostra o processo; poeira baixa o rendimento aos poucos (robôs/vento limpam).
+- Padrões adotados até o Caio mudar: lista do MVP = Extrator, Extrator de umidade, Forno (3 receitas), Fabricador, MOXIE, Reator de metano, Montadora (atualizada 11/12/2026: a sinterizadora virou receita do Forno, D31); fundação 4×4 m e máquinas em múltiplos; abastecer à mão no começo + tubo depois; visual no estilo da base (branco/cinza gasto + destaques amarelo-laranja, ciano em telas/status); luz de estado (verde trabalhando, âmbar falta/saída cheia, vermelho sem energia); silhueta que mostra o processo; poeira baixa o rendimento aos poucos (robôs/vento limpam).
 
 ## D23 — Veículos (10/12/2026)
 
@@ -283,11 +295,12 @@ Caio concordou com tudo. Todos elétricos (D17), 3ª pessoa (D7).
 - **Terraformação:** Caio quer entender a ciência a fundo e como reproduzir no jogo da melhor forma → sessão dedicada.
 - **Suprimentos da Terra:** usar o **Surviving Mars como referência** (fazer algo parecido).
 - **Itens de máquina removida caem no chão e ficam lá** (estilo Minecraft/Satisfactory), não somem.
-- **Água em duas frentes (aprovado como direção):** (1) **hidrogênio da Terra + CO₂ do ar** (Sabatier) → água + metano/combustível; (2) **gelo escondido em cavernas** (e locais especiais) como alternativa [JOGO].
+- ~~**Água em duas frentes**~~ (substituída pela **D31**: extrator de umidade + gelo das cavernas, sem hidrogênio): (1) **hidrogênio da Terra + CO₂ do ar** (Sabatier) → água + metano/combustível; (2) **gelo escondido em cavernas** (e locais especiais) como alternativa [JOGO].
 - **Alumínio:** meio-termo de energia (não tão caro quanto na vida real).
 - **Nome do regolito:** ~~finalistas Basalto e Solo Marciano~~ → **Solo Marciano** (decidido 27/09/2026). Basalto
   continua como outro recurso (rocha, pedreira).
-- **Solo Marciano (27/09/2026, versão simples escolhida pelo Caio):**
+- **Solo Marciano (27/09/2026)** — ⚠️ superado: hoje sai de **qualquer chão** (D26/D32), quem tem depósitos é o
+  **basalto** e o concreto é de **basalto** (D29); o solo vira **tijolo marciano** no Forno (D31). Registro antigo:
   - **Tem depósitos** (ponto específico), **vários e fáceis de achar/identificar** — não sai de qualquer chão.
     (Descartado: "qualquer lugar + rendimento por terreno", achado complexo demais.) **Sempre visíveis, sem satélite:**
     cada depósito é uma **mancha** de solo mais claro e fofo, bem diferente do chão em volta, e já aparece no mapa do
@@ -362,3 +375,346 @@ Critérios usados: Surviving Mars (espinha da colônia) × Satisfactory (fábric
 - **Cavernas só para explorar e coletar** (sem construir dentro). Scanner = radar de subsolo + espectrômetro; sem jetpack. História: decidir depois.
 
 **Sessões de design novas:** sistema de construção por planta; colônia leve (indicador por domo); revisão da D10.
+
+## D25 — Texturas: o que fica no Blender e o que fica no Unity (11/12/2026)
+
+- **Blender (por script, depende da forma de cada peça):** mapeamento UV de todas as peças do kit e o *bake* das
+  informações da geometria em imagens por peça — **oclusão** (sombra nas frestas), **bordas/quinas** (onde a tinta
+  gasta) e **cavidades** (onde a poeira entra); detalhes finos como relevo falso (normal map) quando valer.
+- **Unity (a "pele" e tudo que muda no jogo):** **poucos materiais compartilhados e repetíveis** (metal pintado, metal
+  cru, borracha, vidro…) usados por todas as peças, para base, fábrica e veículos terem o mesmo acabamento; **um
+  shader** que usa as máscaras do Blender para gastar a tinta e acumular sujeira; e o **dinâmico**: poeira acumulando
+  com o tempo, **soterramento pelo vento** (D21), limpeza (robôs, vento, câmara de ar), janelas e luzes de estado.
+- **Por quê:** material procedural do Blender não passa no FBX (só a cor básica); textura pintada única por peça pesa
+  na memória, é difícil manter igual entre dezenas de peças e congela a poeira.
+
+## D26 — Balanceamento: depósitos e coleta (11/12/2026)
+
+- **Depósitos mistos (opção C):** depósitos grandes são **infinitos** (o teor define a velocidade, como no
+  Satisfactory); os **raros são finitos** — meteoritos de ferro-níquel, amostras dos marcos, rochas soltas de coleta à
+  mão — e alguns reaparecem por evento.
+- **Solo marciano se coleta em qualquer lugar** (é o chão). **Basalto tem depósitos próprios**, comuns, como o
+  calcário/concreto do Satisfactory.
+- **Método:** balancear pelo **tempo** (metas de duração por fase → velocidades de coleta → custos). Detalhes e
+  números em [design/balanceamento.md](design/balanceamento.md).
+
+- **Ritmo do jogo (11/12/2026):** campanha de **~60 h** (ajustável). **Janela de lançamento a cada 1 h** de jogo.
+  Domo, colonos e terraformação são **megaprojetos longos** (domo em etapas, colonos só na janela). A
+  **terraformação começa sem colonos**, mas chega um ponto em que **precisa de pessoas para continuar** (motivo a
+  decidir). Fases e metas em [design/balanceamento.md](design/balanceamento.md).
+- **⚠️ Revisão da D13 (MVP, 11/12/2026):** o MVP **não chega ao domo nem aos colonos**. Termina com a **base se
+  sustentando sozinha + a primeira máquina de terraformação ou a primeira estrutura do domo** como gancho.
+- **Começo do jogo (11/12/2026, Caio):** a **caixa do pouso traz só alguns materiais** (provisório: 40 minério de
+  ferro, 20 hidrogênio, 10 sementes), nada de peças prontas nem kits. *(Atualizado: água no lugar do hidrogênio — D31 —
+  e 3 kits eletrônicos como material — D29; ver `Data/start.json`.)* O **MOXIE já vem instalado** e é ele que dá o
+  **oxigênio da base**. Extrator, Forno e Sinterizadora não pedem kit eletrônico (fases 0–1 sem depender da Terra);
+  os kits chegam pelas janelas de lançamento. Custos ×6 comuns, ×4 miúdos, ×12 marcos (`Data/buildings.json`).
+- **Regra (Caio, 11/12/2026): nunca há construção pronta dentro de caixas** (carga do pouso, foguetes, achados). O
+  que uma caixa pode trazer são **os materiais necessários para construir** aquela construção.
+- **Depósitos perto da base (11/12/2026):** um de **ferro** (~280 m) e um de **basalto** (~260 m) feitos à mão. O
+  basalto aparece **sem satélite**, como o solo marciano.
+
+## D27 — Garagem de veículos (11/12/2026, revisa a D23)
+
+- **Sai o acoplamento direto** do rover pressurizado na base (D23). No lugar, um **módulo de garagem** ligado à base:
+  cabem **2 veículos pequenos ou 1 grande**.
+- **Entrar e sair é uma animação travada** (estilo Subnautica): o jogador chega perto da porta e confirma; o veículo
+  entra/estaciona sozinho, a porta fecha. O jogador **não estaciona** na mão.
+- Proposta (a confirmar com o conceito): a garagem é uma **câmara de ar de veículos** — fecha, limpa a poeira (jatos,
+  como a câmara de ar), pressuriza; lá dentro o veículo **recarrega** e o jogador sai direto na base.
+- Modelo do rover pressurizado: tirar o colar de acoplamento (backlog de modelagem).
+
+## D28 — Pesquisa e árvore de tecnologia (11/12/2026, sessão em andamento)
+
+- **Como se paga (opção C):** cada tecnologia custa **Ciência** (das amostras analisadas na bancada de laboratório)
+  **+ um protótipo** (alguns materiais da fábrica). Liga exploração (amostras), fábrica (protótipo) e Terra (pacotes
+  nas janelas de lançamento, D17).
+- Mantém da D17: pesquisa local com amostras, **pacotes de tecnologia da Terra** nos foguetes (janela a cada 1 h) e
+  **descobertas escondidas nos marcos**. As construções hoje `locked` passam a sair da árvore.
+- **Uma moeda só (11/12/2026):** **Ciência**. Tecnologias locais = Ciência + protótipo; tecnologias da Terra =
+  Ciência + esperar a próxima janela. O **envio para a Terra** deve ter algo especial (em discussão).
+- **Envio para a Terra (11/12/2026, as três juntas):** (1) **pedidos da Terra** a cada janela — 2–3 instituições
+  fictícias (agência → Ciência; universidade → tecnologias exclusivas; empresa → carga extra no próximo foguete);
+  (2) **carregar o foguete de volta** no pad (tubo, rover ou à mão); ele precisa de **metano marciano** para voltar e
+  **o combustível tem um limite** (tanque máximo do foguete), então a carga de volta também tem teto; contagem
+  regressiva até a janela fechar; (3) **o lançamento** visto da base a cada janela; descobertas importantes enviadas
+  trazem uma resposta da Terra que avança a história.
+
+## D29 — Robôs, plantas de construção e estação de robôs (11/12/2026)
+
+- **Início (revisa D19/D26):** Extrator, Forno e Fabricador vêm **liberados, mas não instalados** — o jogador coleta e
+  monta. Só o **MOXIE** já vem instalado. Para não travar: Forno = minério de ferro + basalto + solo; Fabricador =
+  lingote + basalto + 3 kits eletrônicos (os kits vêm na caixa do pouso, como material). Cadeia: coletar → Forno →
+  lingotes → Fabricador → placas/vigas → Extrator.
+- **Construir:** com os itens no inventário, constrói **na hora**. Sem os itens, fica uma **planta** fixa. Os itens
+  chegam à planta pelos robôs **ou pelo jogador** (entrega manual), mas **só um robô monta**: a construção vai
+  aparecendo aos poucos. Construções grandes (domo etc.) são sempre planta montada por robôs.
+- **Robôs:** **um robô multitarefa** (construção, limpeza e reparo, revezando as tarefas) + **um robô de carga
+  pesada** só para os componentes grandes (que não cabem no inventário nem no tubo). Os modelos atuais (braço e
+  limpeza) serão **redesenhados**.
+- **Estação de robôs:** aparelho **pequeno**, instalado **dentro da base** ou **numa parede** — uma fundação de parede
+  que ainda vamos criar. Recarrega os robôs e define o raio de trabalho; mais estações = mais área.
+- **Atualização (11/12/2026, Caio):** **o jogador monta tudo — só o MOXIE vem pronto** (start.json só com o MOXIE).
+- **Solo marciano fora de uso por enquanto:** o **basalto é o "concreto"** — o Forno faz concreto de basalto, e os
+  custos que pediam solo passaram a pedir basalto. Os nós de solo do mapa viraram nós de basalto (o item continua
+  no catálogo, sem uso).
+- **Depósitos estilo Satisfactory:** uma **mancha grande no chão** com **uma parte pequena saliente** em cima. A parte
+  de cima dá uma quantidade de coleta à mão; ao acabar, **ela quebra** e fica **só a mancha do chão**, onde se coloca
+  o extrator (infinita, D26). Falta: implementar na simulação (estoque da parte de cima por nó) e modelar.
+- **Confirmado (11/12/2026):** as construções pedem **concreto (feito de basalto)** e as estruturas também pedem
+  **basalto**. **Só a parte saliente do depósito é coletável à mão**; a mancha do chão é **só para o extrator**.
+- **Garagem aprovada** (conceito `design/veiculos/garagem-v1/`) → em modelagem.
+
+## D30 — Foguete e cápsula de suprimentos (11/12/2026, em desenho)
+
+- O **foguete** pousa no pad nas janelas (D17/D28) e tem **dois engates de tubo de transporte**: um de **entrada**
+  (carga que vai para a Terra) e um de **saída** (suprimentos que chegam).
+- **Cápsula de suprimentos:** depois de esvaziada, o jogador **desmonta** a cápsula e recebe um pouco de metal e
+  peças (ex.: lingotes + placas). Números a definir no balanceamento.
+- **Fechado (11/12/2026):** (1) o **foguete traz tudo** — o jogador escolhe a carga numa tela de pedido, como no
+  Surviving Mars (materiais, kits, pacotes de tecnologia, colonos); a **cápsula de suprimentos** traz **só alguns
+  materiais**. (2) Desmontar a cápsula vazia dá **10 lingotes de ferro + 4 placas de ferro + 2 polímeros**.
+  (3) O jogador pode **construir outros pads de pouso**; cada pad tem um **controle** onde se **vincula um foguete**,
+  e aquele foguete passa a pousar ali.
+- **Computador de comando (11/12/2026):** um **móvel construível** da base (catálogo de móveis). **Só por ele** o
+  jogador controla a Terra e os foguetes: pedidos (tela estilo Surviving Mars), pouso (vincular foguete ↔ pad),
+  envios e pedidos das instituições. O PAD não faz isso. Entra na fila de modelagem.
+- **Foguete:** a cápsula v1 está aprovada; o foguete vai ser redesenhado tomando o **Starship** como referência de
+  forma (alto, cilíndrico, aço inox), com desenho próprio (sem logos/marcas).
+- **Usos do metano (11/12/2026):** combustível do foguete; **plástico** (metano → etileno → polímeros, fim da
+  dependência da Terra para polímeros); **pirólise** (carbono para o aço/fibra + hidrogênio de volta ao ciclo);
+  **aquecer o planeta** (prédio de terraformação inicial); **energia de reserva** (gerador metano + O₂);
+  **receita alternativa de ferro** (redução com metano). **Sem comida de metano** (Caio não quis).
+
+## D31 — Ar, água e metano simplificados (11/12/2026, revisa o ciclo do hidrogênio da D17)
+
+- O jogador lida só com **água, oxigênio e metano**. O **ar (CO₂) é automático** (as máquinas puxam). **O hidrogênio
+  some como item**; sai o coletor atmosférico e a eletrólise separada; a caixa do pouso traz **água** no lugar do
+  hidrogênio.
+- **Água:** **extrator de umidade** (qualquer chão, ritmo moderado — o começo nunca trava) e **gelo das cavernas**
+  (o mesmo extrator num depósito de gelo, muito mais rápido — a escala grande).
+- **Oxigênio:** MOXIE (ar → oxigênio). **Metano:** **Reator de metano** (água + ar + energia → metano + oxigênio; é a
+  soma real eletrólise + Sabatier) e **bolsões de metano escondidos** (descoberta rara, finitos, sem gastar água).
+- **Ar da base:** o módulo tem suporte de vida embutido (filtra CO₂ e recicla quase toda a água e o ar); a base só
+  precisa de **reposição por cano** (oxigênio e água). Falta de oxigênio = ar piorando aos poucos com alerta, não morte
+  instantânea. Pós-MVP: **separador de ar** (nitrogênio/argônio) como melhoria.
+- **Árvore de tecnologia (11/12/2026):** lista das 12 tecnologias do MVP **aprovada** (energia solar, robótica
+  básica, sinterização, montagem automática, química do metano, radar de subsolo, veículos, garagem + rover
+  pressurizado, carga pesada, plásticos, habitat de basalto, primeiro passo da terraformação). **Gancho do fim do MVP:
+  o aquecedor de metano** (primeira máquina de terraformação).
+- **Sinterizadora removida (11/12/2026):** a função vai para o **Forno**, que passa a ter receitas: basalto → concreto
+  (já existe) e solo marciano → (a definir: proposta "bloco sinterizado" para paredes, pad e proteção contra radiação).
+  A tecnologia "Sinterização" passa a liberar essa receita no Forno.
+- **Forno com 3 receitas (11/12/2026):** minério → lingote; basalto → concreto; **solo marciano → tijolo marciano** (sinterizado)
+  . Tijolo = paredes/revestimento, pad de pouso, proteção contra radiação.
+
+## D32 — Dirigir veículos (11/12/2026)
+
+- **Câmera em 3ª pessoa**, com **V** para a 1ª pessoa dentro da cabine. Física arcade com o toque da baixa gravidade
+  (pula mais, cai devagar, derrapa um pouco), suspensão por roda, botão de desvirar. Entrar/sair com animação travada.
+  Bateria (gasta andando; recarrega no poste, na garagem, devagar no painel do teto). Poeira, faróis, marcas de pneu.
+- **Começa pelo rover aberto**; o pressurizado (suitport) e o minerador automático reaproveitam o mesmo controle.
+- **Rover minerador:** minera longe da base sem infraestrutura — vai sozinho ao depósito marcado, perfura a mancha,
+  enche a caçamba e volta para descarregar; limitado por bateria e caçamba; quebra meteoritos.
+- **Rover pressurizado vai ser redesenhado:** parecia caminhão. Novo: **dois vidros grandes na frente**, **arredondado,
+  comprido**, mas **menor** que um caminhão. **Estilo de referência: `design/veiculos/conceitos-v1/vei_06_tempestade.jpg`** (casco facetado, para-brisa grande dividido em dois, janelas octogonais, suspensão laranja), mas **menor (~6,5 m) e com menos lugares** (2 bancos + área pequena atrás).
+- **Solo marciano em qualquer chão (11/12/2026, confirma D26):** a coleta à mão em chão sem depósito dá solo marciano
+  (teor baixo). Item novo do Forno: **Tijolo marciano** (`martian_brick`).
+- **Tijolo marciano aprovado (11/12/2026)** (ícone + 3D em `design/materiais/`).
+- **Foguete v3 pedido:** mais **gordinho** (menos afinado), **cores da cápsula** (bege/branco com cintas laranja) e
+  **3 engates**: entrada (azul), saída (laranja) e **combustível** (terceiro engate, para o metano).
+- **Depósitos v3 reprovados:** pareciam só uma mancha no chão. Próxima versão: base de **rocha** do próprio mineral.
+
+## D33 — Primeiro robô e receita do robô (11/12/2026)
+
+- **O primeiro robô multitarefa chega na cápsula de entrega do pouso**, junto com os materiais vindos da Terra
+  (`Data/start.json`). Não fere a regra da D26 ("caixa nunca traz construção pronta"): o robô é uma **unidade**
+  (como um veículo), não uma construção. É ele que monta as primeiras plantas (D29).
+- **Receita do robô multitarefa (proposta, a confirmar no balanceamento):** 36 placas de ferro + 8 vigas de ferro +
+  2 kits eletrônicos, montado pelo PAD como os veículos. Os kits vêm da Terra, então os robôs seguintes dependem das
+  janelas de lançamento (ritmo de expansão controlado). O robô de carga pesada fica para depois da sessão de energia.
+
+## D34 — Energia: dia/noite, falta de energia e MOXIE inicial (11/12/2026)
+
+Detalhes e números provisórios: [design/energia.md](design/energia.md).
+- **1 sol de jogo = 30 min reais:** ~20 min de luz + ~10 min de noite. O sol vem do tempo da simulação.
+- **Falta de energia = prioridade + divisão proporcional:** a rede atende **Vida** (módulos, câmaras de ar, MOXIE),
+  depois **Recarga** (traje, robôs, veículos), depois **Produção**. O grupo que não coube inteiro anda mais devagar na
+  mesma proporção (70% da energia → 70% da velocidade). Nada desliga de vez; luz âmbar = parcial, vermelha = zero.
+- **MOXIE inicial com RTG embutido** (como o Perseverance real): só dá conta dele, então o O₂ da base nunca para,
+  mesmo antes do primeiro painel.
+- **Dois painéis solares (Caio, 11/12/2026):** o **fixo** (inclinado, barato, desde o começo) e o **rastreador**
+  (gira seguindo o Sol, rende ~35% a mais no dia). O rastreador custa **só um pouco mais** — o bastante para o fixo
+  continuar valendo no começo e no meio do jogo — e é liberado pela tecnologia **Energia solar** (D31).
+- **Máquina parada gasta, mas bem menos (Caio, 11/12/2026):** sem entrada ou com a saída cheia, a máquina gasta
+  ~10% do consumo (`idlePercent`). Parada por falta de energia continua pedindo tudo.
+- **Robôs têm bateria (Caio, 11/12/2026)** e se recarregam sozinhos no **poste de recarga dos veículos** (ou na
+  garagem): com a carga baixa (~20%) vão até o poste mais perto, recarregam e voltam ao posto. Sem energia no poste,
+  ficam esperando lá.
+
+## D35 — Logística: tubos e canos simples (11/12/2026)
+
+- **Sólidos:** tubo de cápsulas magnético (D22) ligado nas portas das máquinas. **Toda máquina tem pelo menos uma
+  entrada (azul) e uma saída (laranja).**
+- **Líquidos e gases (água, O₂, metano):** **canos**, com a mesma lógica dos tubos (saída → entrada), mas **sem a
+  complexidade do Satisfactory**. Padrão adotado até o Caio mudar:
+  - **Sem pressão, bomba, altura nem vazamento** — o cano só tem uma vazão máxima.
+  - **Um fluido por rede de cano**: o primeiro que entra define; a cor do cano mostra qual é. Misturar não deixa ligar.
+  - **Tanque** opcional como reserva no meio do caminho.
+  - A **base puxa sozinha** o O₂ e a água de que precisa quando um cano chega nela (D31).
+- **Aprovados (11/12/2026):** depósitos v4 (laje de rocha do mineral + aglomerado coletável; fenda para o extrator),
+  rover pressurizado v2 (`design/veiculos/rover-pressurizado-v2/`). Foguete v3 aprovado no corpo/cores/3 engates, mas
+  **ponta mais pontuda** (v4 pedido).
+
+## D36 — Máquinas funcionando (11/12/2026)
+
+- **Esqueleto comum:** estoque de **entrada** (tubo pela porta azul ou à mão) → **receita** (gasta a entrada, leva
+  um tempo) → estoque de **saída** (tubo pela porta laranja ou à mão). Velocidade = fração de energia (D34). Saída
+  cheia ou entrada vazia = a máquina **para e espera** (nada se perde); no tubo os itens fazem fila.
+- **Receita: o jogador escolhe** (uma por vez, no painel da máquina).
+- **À mão:** pode pôr e tirar itens dos estoques da máquina a qualquer momento.
+- **Extrator:** um por depósito, sobre a laje; ritmo pelo **teor** + **melhorias** (Mk2/Mk3, pós-MVP).
+- **Conector de tubo:** simples (divide por igual / junta). **Filtro por item = melhoria futura.**
+- **Desmontar com itens dentro:** os itens **caem no chão** (pilhas no mundo).
+- **Interação:** olhar + **E** abre o painel da máquina (receita, estoques, progresso, ritmo, estado). Sem abrir:
+  luz de estado (verde/âmbar/vermelha) e o holograma de ritmo em cima (D4).
+
+- **Vitrine de fábrica (11/12/2026, TEMPORÁRIA, só para teste):** uma área de fábrica pronta perto da base
+  (`Data/demo.json`, gerado por `ferramentas/vitrine/gerar_vitrine.py`; teste `DemoTests`) para ver máquinas, tubos e
+  energia funcionando sem montar tudo à mão. **Contraria a D29 de propósito** (no jogo só o MOXIE vem pronto) — não é o
+  começo do jogo. Desligar: `"enabled": false` em `Data/demo.json`; apagar o arquivo quando não servir mais.
+
+## D37 — Fabricador, Montadora e melhorias das máquinas (11/12/2026)
+- **Papéis (11/12/2026, Caio):** **Fabricador = impressora 3D pequena dentro da base**, a "bancada de trabalho" do
+  jogador (usado pelo PAD, com fila; faz construções e equipamentos). **Montadora = máquina automática da fábrica**
+  (entra por tubo, sai por tubo; peças em série).
+- **Melhoria Mk2/Mk3 = kit de melhoria aplicado no lugar** (olhar + E na máquina): sobe de nível sem desmontar e sem
+  perder os tubos.
+- **Extrator pode ser posto com o aglomerado ainda inteiro:** ao colocar, o aglomerado se desfaz e as pedras dele caem
+  no chão para pegar.
+- **Acelerar máquina (overclock):** fora do MVP; pode entrar no futuro.
+
+## D38 — Foguetes da Terra a cada 2 sóis e estação em órbita (11/12/2026)
+- **Liberdade de jogo (Caio):** os foguetes continuam **vindo da Terra a cada ~2 sóis** (1 h de jogo, D17/D28/D30).
+  O jogo **não simula** a viagem de meses nem a janela real de 26 meses — é uma abstração aceita para manter o ritmo.
+- **Sem frotas periódicas** (a proposta de frota estacionada em órbita foi descartada).
+- **Estação em órbita (ideia aberta):** uma **base espacial** em órbita de Marte, com **utilidade própria a definir**
+  (sessão futura; não entra no MVP). Ideias levantadas: entreposto/armazém de carga, mira de satélites e
+  mapeamento (casa com os depósitos por satélite da D29), retransmissão com a Terra, estaleiro para megaprojetos
+  (terraformação, espelhos orbitais), destino de colonos antes de descer.
+- **Animações das máquinas (11/12/2026, aprovado):** leves — só peças girando/deslizando + luz pulsando + poucas
+  partículas pontuais; animam **só trabalhando**, a ≤ ~60 m e visíveis; ritmo = fração de energia. Extrator: broca gira
+  e "soca" (poeira); Forno: janela pulsa (calor/fumaça na chaminé às vezes); Montadora: braços atrás do vidro
+  (faísca); MOXIE: ventoinha + luz respirando; Reator de metano: serpentina brilha, ponteiro oscila, sopro de vapor;
+  Extrator de umidade: brocas giram, nível de água no visor, vapor; Impressora 3D: peça crescendo + cabeçote;
+  caixa: luz pisca ao receber. Luz de estado em todas; som em loop depois. Fazer **depois** das máquinas funcionando.
+
+## D39 — Materiais produzidos (11/12/2026)
+- **Aprovada (Caio) a lista de [design/materiais-produzidos.md](design/materiais-produzidos.md)**: ~30 produtos em
+  4 níveis (MVP, início, meio, fim); todo coletável tem uso; a dependência da Terra cai aos poucos (polímeros no MVP
+  → catalisador no meio → kit eletrônico no fim; combustível nuclear sempre da Terra).
+- **Plástico no MVP:** 2ª receita do **Reator de metano** (metano → plástico), liberada pela tecnologia Plásticos.
+- **Aço:** lingote de ferro + **carbonato** no Forno; **atalho**: ferro-níquel fundido direto vira aço.
+- **3 máquinas novas depois do MVP:** **Reator químico**, **Separador** (areia pesada → ilmenita + cromita) e
+  **Refinaria elétrica** (magnésio e alumínio) + **Forno Mk2** (silício, titânio, inox).
+- **Alumínio no meio do jogo** (com cabo, motor e célula solar); antes disso cabos e painéis seguem de ferro/Terra.
+- Fora: hidrogênio, CO, amônia, Marscrete, deutério; comida e solo cultivável ficam para a sessão da colônia.
+  Quantidades e tempos: balanceamento.
+- **Robô único (11/12/2026, Caio — revisa a D29):** **um robô só**, unificado, que faz tudo (construir, entregar
+  itens da planta, limpar, reparar e carregar peças). Corpo **vertical, meio humanoide** (tronco + braços, cabeça de
+  sensores; não 100% humanoide), **esteiras no lugar dos pés**. Sai o robô de carga pesada separado. Os modelos
+  `robo_multitarefa`/`robo_carga` da proposta ficam descartados; conceito novo pedido ao Codex.
+- **Foguete v4 aprovado provisoriamente** (Caio quer mudar no futuro). **Fluidos aprovados** (`design/fabrica/fluidos-v1/`):
+  canos nas 3 cores, extrator de umidade, tanques com visor.
+- **Robô único aprovado (11/12/2026):** conceito `design/veiculos/robo-unico-v1/` (tronco + 2 braços com garra/solda/
+  escova, cabeça de sensores, esteiras, estação de recarga de parede). Vai para a modelagem.
+- **Extrator de umidade:** o conceito/modelo atual (3 brocas sob pórtico) "parece outra coisa" para o Caio. Mantém a
+  modelagem em curso; pedido um conceito **diferente** ao Codex — modelar as duas e decidir depois.
+
+## D39 — Garagem: bancada de mecânico e porta-malas dos veículos (11/12/2026)
+
+- **Garagem recarrega** os veículos parados nas vagas (feito na simulação).
+- **Bancada de mecânico** dentro da garagem: o jogador acessa e vê a **tela de vida dos veículos**; pode **consertar**,
+  e o conserto **exige itens — quanto mais danificado, mais itens**.
+- **Porta-malas:** todo veículo tem **inventário interno**, do tamanho do veículo (pequeno = poucos espaços, grande =
+  muitos).
+- **Implementado (11/12/2026, números provisórios em `Data/vehicles.json`):** vida em ‰ (batidas no Unity; 0 = não anda),
+  conserto = `repairPer10` × cada 10% de dano; porta-malas 8/16/20/40; a bancada é parte do modelo da garagem.
+- **Engates do foguete (11/12/2026, Caio — revisado):** a baía com os 3 engates (azul entrada, laranja saída, verde
+  metano) fica **embutida no casco inferior do foguete, acima das pernas, na mesma altura das aletas** (face da frente, sem aleta). O **pad tem um
+  suporte elevado acoplado** que **se conecta sozinho** à baía quando o foguete pousa (braços/mangueiras que encostam
+  e soltam antes da decolagem) e **desce até as entradas do pad, na altura dos tubos (~1 m)**. O jogador liga os tubos
+  **no suporte do pad**, nunca direto no foguete.
+- **Extrator de umidade v2 escolhido (11/12/2026, Caio): ideia B, "domo coletor"** (`design/fabrica/extrator-umidade-v2/umi_B.jpg`):
+  domo de vidro baixo sobre o chão, solo aquecido brilhando por baixo, gotas condensando no vidro e escorrendo para
+  canaleta + tanque com visor. Modelar como segunda versão e comparar com a atual (3 brocas).
+
+## D40 — Barra na tela e cabos de energia (11/12/2026, sessão em andamento)
+
+- **Barra de ferramentas do lado direito, 4 espaços** (Caio). Mockups das duas versões pedidos ao Codex para escolher
+  (só ferramentas à direita × ferramentas à direita + barra de itens de 8 embaixo no meio).
+- **Energia por cabo (revisa a D34):** **só fundações conectadas** se ligam sozinhas; **o resto precisa de cabo**
+  (máquinas fora de fundação, postes, painéis, baterias, base). **Estruturas não conduzem** (módulos/corredores não
+  passam energia entre si sem cabo).
+- **O cabo é de COBRE** (Caio): ferro conduz mal. **Depósitos pequenos de cobre perto da base**, coleta fácil;
+  Forno → lingote de cobre → impressora/montadora → cabo. A cápsula do pouso traz um rolo de cabo inicial. Depois, cabo
+  de **alumínio** (meio do jogo) com alcance maior. Base real: o Curiosity achou rochas com cobre acima do normal na
+  cratera Gale (região Kimberley) — indício de minério na fonte; jazida em Jezero é licença do jogo (como o gelo).
+- **Cabo como item (Caio):** empilhável no espaço do inventário (estilo Minecraft); ao lançar uma conexão **gasta 1
+  cabo a cada 0,5 m** do comprimento.
+- **Extrator de umidade:** as **duas versões ficam construíveis no jogo** (v1 brocas, v2 domo) para o Caio comparar
+  antes de escolher.
+- **Robôs:** saem o robô de braço e o de limpeza; **fica só o robô único** (`robot_multi`), inclusive na base inicial.
+- **Implementado (11/12/2026, números provisórios em `Data/`):** fundações encostadas (`foundationM` 4) ligam o que
+  está em cima; o resto por cabo (`ConnectCable`/`RemoveCable`), alcance 25 m entre tomadas (poste: 50 m e 10 cabos;
+  demais peças 4 cabos por tomada), 1 cabo a cada 0,5 m, pilha de 200; o `reachM` saiu. Toda peça de `power.json` tem
+  tomada; corredores/hubs/anteparas não. Forno 1 minério → 1 lingote; Montadora 1 lingote → 8 cabos; Fabricador → 6.
+  3 depósitos de cobre a 180–350 m do pad; o pouso traz 100 cabos. Barra à direita: 1 Coletor · 2 Projetor ·
+  3 Desmontar · 4 Cabo. **A barra de itens de 8 ainda depende da escolha do mockup.**
+
+## D41 — Laser da mão: coletar, analisar e montar aos poucos (11/12/2026)
+
+- **O laser é uma ferramenta que se guarda:** o jogador pode tirar da mão e ficar de mãos vazias (andar, usar a
+  base); saca de novo quando precisa.
+- **Um laser, três usos (revisa D18/D24):** **coletar** (como antes), **analisar** recursos e **montar** construções.
+- **Construção aos poucos, estilo Subnautica (revisa D29):** colocar a construção cria a **estrutura em montagem**
+  (o material sai do inventário na hora); o jogador **monta segurando o laser** apontado e ela vai aparecendo aos
+  poucos. Só funciona quando termina. **Robôs** continuam montando sozinhos as **plantas** que o jogador deixar e as
+  construções **grandes** (domo etc.).
+- **Analisar um recurso** dá: **informação do depósito** (material, teor, quanto resta), **Ciência** na primeira
+  análise de cada material (D28) e **libera receitas/construções** que usam aquele material (como os fragmentos do
+  Subnautica).
+- **Módulos da base conduzem (Caio, 11/12/2026):** módulos/corredores conectados da base **são energizados** e alimentam
+  os móveis dentro deles; ligar a base à rede ainda exige cabo. As **estruturas de base das fábricas** não conduzem
+  (ver pergunta sobre fundações em aberto).
+- **Barra:** o Caio gostou do visual da **versão B** (`design/prototipos/hud-barra/hud_B.jpg`), mas questionou a utilidade
+  da barra de itens de baixo — em aberto.
+
+## D42 — História, narração e línguas (11/12/2026)
+- **Premissa "A Pioneira" (Caio):** a primeira pessoa enviada para preparar Jezero para os colonos; a Terra
+  acompanha pelo rádio e manda foguetes; cada marco libera a próxima fase; fim da campanha = lago de Jezero de volta
+  e colonos descendo. Mistério leve proposto: destroços de uma missão de carga anterior que perdeu contato (sem vilão).
+- **Narração por IA, com legendas (Caio):** três vozes — **IA do PAD** (tutorial e alertas, a maioria das falas),
+  **Controle da Missão** na Terra (mensagens gravadas por marco) e a **voz do próprio astronauta** (poucas vezes).
+- **Voz em 4 línguas (Caio):** inglês, português BR, espanhol e chinês simplificado. **Legendas em mais línguas**
+  (proposta: + alemão, francês, russo, japonês, coreano, polonês, turco, italiano). Idioma do texto e da voz
+  escolhidos separados.
+- **Mistério leve aprovado (Caio):** destroços de uma missão de carga anterior que perdeu contato; foi Marte, não
+  sabotagem; o último registro dela leva ao gancho final.
+- **Cutscene de abertura (Caio):** o astronauta olha Marte pela janela da **estação em órbita** (D38), entra na
+  **cápsula de descida**, a descida, e sai da cápsula em Jezero — a câmera passa para a 1ª pessoa e o jogo começa.
+  Pode pular. Roteiro de 8 planos no documento abaixo.
+- **O jogador escolhe o nome** (Caio). As vozes chamam pelo indicativo ("Pioneira/Pioneiro"); o nome só aparece no texto.
+- Detalhes, pipeline de produção e o **menu de configurações** (proposta, a revisar):
+  [design/historia-narracao-e-configuracoes.md](design/historia-narracao-e-configuracoes.md).
+- **Condução de energia — definitivo (Caio, 11/12/2026):** **só as peças da base** (módulos, corredores, hubs, câmara
+  de ar, garagem — e os móveis dentro) conduzem entre si. **Fundações, paredes e pisos das estruturas NÃO conduzem**:
+  máquinas e o resto da fábrica precisam de cabo. (Revisa a parte "fundações se ligam sozinhas" da D40/D22.)
+- **Barra: versão B** — ferramentas à direita (4) **e** barra de itens embaixo (8), mesmo sem uso forte agora (vira
+  atalho dos consumíveis depois). O Caio pode tirar a de baixo no futuro.
+- **Implementado (11/12/2026):** condução pela base com `baseM` em `power.json` (alcance do encaixe; móveis dentro do
+  alcance de uma peça da base); `foundationM` saiu. Barra de itens: teclas **5 6 7 8 9 0 - =** (1–4 seguem com as
+  ferramentas); cada espaço aponta para um tipo de item (`Player.Hotbar`, vai no save).
+- **Cenário (Caio):** deixar o mapa com a cara de `design/prototipos/hud-barra/hud_B.jpg` — principalmente as
+  **montanhas do fundo** (mesas/escarpas em camadas horizontais, paredões íngremes, topo plano), céu caramelo com
+  nuvens finas, névoa de poeira na distância e luz quente.

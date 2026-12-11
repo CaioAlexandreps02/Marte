@@ -130,6 +130,7 @@ namespace Marte.World
             var terrain = go.GetComponent<Terrain>();
             terrain.heightmapPixelError = pixelError;
             terrain.drawInstanced = true;
+            if (world.terrainMaterial != null) terrain.materialTemplate = world.terrainMaterial;
             terrain.groupingID = TerrainGroup;
             terrain.allowAutoConnect = true;
             loaded[key] = terrain;

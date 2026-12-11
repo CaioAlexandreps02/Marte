@@ -1,0 +1,22 @@
+You are REVISING concept images for a Mars colony + light factory game (first person, semi-realistic stylized like Subnautica / Planet Crafter; Mars in caramel/ochre/rust; human tech white/grey with yellow-orange accents and cyan lights). Use your image generation tool. Save PNGs in the current directory with the exact names below, 1536x1024.
+
+FEEDBACK on the previous version (ref_v1_folha.png): the deposits are FAR TOO BIG — whole hills and cliffs. Redesign them SMALL, like resource nodes in Satisfactory, or a middle ground: a compact node about 3–5 m wide and 0.5–1.5 m tall sitting on otherwise normal Martian ground (a cluster of rocks/crystals/a patch), clearly a distinct "spot" you walk up to and that one extractor machine (about 4x4 m footprint) could sit on top of. Keep the same material identity and colors as the previous version and the approved material images (ref_<material>.jpg). A white-suited astronaut (1.8 m tall, orange details) MUST stand next to EVERY node for scale. Camera: 3/4 view, eye level slightly above, ~8 m away, node centered, flat ochre ground around, caramel sky, background hills small and far.
+
+Also: make serpentine clearly different from olivine — serpentine is pale sea-green with white "snake-skin" mottling/veins; olivine is dark rock with olive-green glassy grains.
+
+Images:
+dep_01_ferro.png (iron oxide: rusty dark-red rock cluster + grey spherules "blueberries"),
+dep_02_basalto.png (dark grey porous basalt block cluster),
+dep_03_silica.png (milky white opaline silica nodules),
+dep_04_gelo.png (ice: a small patch of blue-cyan layered ice in the floor/wall INSIDE a lava-tube cave, headlamp light),
+dep_05_gipsita.png (white fibrous gypsum crystals in a reddish rock),
+dep_06_pedra_branca.png (pale cream kaolinite boulders),
+dep_07_olivina.png, dep_08_serpentina.png,
+dep_09_carbonato.png (small layered beige/tan strata block),
+dep_10_apatita.png (rock with small bluish-green hexagonal crystals — crystals hand-sized, not giant),
+dep_11_areia_pesada.png (small dark glittering sand patch in a dry channel),
+dep_12_fluorita.png (rare: small cluster of purple/green cubic crystals faintly glowing, in a tiny crater),
+dep_13_ferro_niquel.png (iron-nickel meteorite ~1 m, half buried in a small fresh crater ~4 m),
+dep_14_teores_ferro.png (the same small iron node in three grades side by side: low / medium / high; labels "BAIXO" "MÉDIO" "ALTO" only),
+dep_15_folha.png (contact sheet of the 13 nodes, labeled: Ferro, Basalto, Sílica, Gelo, Gipsita, Pedra branca, Olivina, Serpentina, Carbonato, Apatita, Areia pesada, Fluorita, Ferro-níquel).
+No other text, no logos, no UI. Consistent style across all.

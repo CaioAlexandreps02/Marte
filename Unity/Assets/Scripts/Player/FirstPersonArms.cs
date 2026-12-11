@@ -6,6 +6,10 @@ namespace Marte.Player
     // shadow for the local player. Arms hang naturally, so they are seen when running or looking down. Using the
     // collector raises the right hand into view (IK); opening the tablet raises the left forearm with the wrist tablet
     // (D18) in front of the eyes. The collector and the tablet screen are placeholder primitives attached to the bones.
+    // Vehicles (D32): Enter_*/Exit_*/Drive_Idle states of Astronaut.controller (clips from animacoes_astronauta.py); while
+    // in a vehicle the body is pinned to the seat (Pin), not to the player.
+    // Runs after the vehicle views (RoverView/GarageView place the player and the pin in their LateUpdate/coroutines).
+    [DefaultExecutionOrder(100)]
     [RequireComponent(typeof(Animator))]
     public class FirstPersonArms : MonoBehaviour
     {
@@ -21,6 +25,8 @@ namespace Marte.Player
         [SerializeField] Vector3 tabletPlateNormal = new Vector3(-0.921f, 0.385f, -0.057f);
         [Tooltip("The head tilts down this much (degrees) to look at the raised wrist tablet.")]
         [SerializeField] float tabletLookDown = 30f;
+        [Tooltip("Calibration of the vehicle clips: added to the pinned body root, in the seat frame (x right, y up, z forward).")]
+        [SerializeField] Vector3 seatCalibration = Vector3.zero;
 
         static readonly Color SuitWhite = new Color(0.85f, 0.87f, 0.89f);    // D12 #D9DDE2
         static readonly Color SuitGrey = new Color(0.37f, 0.40f, 0.44f);     // #5E6670
@@ -50,6 +56,10 @@ namespace Marte.Player
         Quaternion[] rightFingersRest;
         Material emitter;
         Vector3 basePosition;
+        Quaternion baseRotation;
+        bool pinned;
+        Vector3 pinPosition;
+        Quaternion pinRotation;
         Vector3 headFollow;   // body offset (player space, horizontal) that keeps the animated head under the camera
         Transform headBone;
         float lookBack;
@@ -57,6 +67,9 @@ namespace Marte.Player
 
         /// <summary>Beam origin of the hand tool (world space).</summary>
         public Transform ToolTip { get; private set; }
+        /// <summary>Laser put away (D41): empty hand.</summary>
+        public bool ToolHidden { set { if (toolRoot != null) toolRoot.gameObject.SetActive(!value); } }
+        Transform toolRoot;
         /// <summary>0 = arm down, 1 = tablet in front of the eyes. The tablet UI opens once this is high enough.</summary>
         public float TabletRaise => tablet;
         public bool Aiming { get; set; }
@@ -65,11 +78,62 @@ namespace Marte.Player
         public bool Firing { get; set; }
         /// <summary>When >= 0, drives the locomotion animation instead of the real speed (tests, cutscenes).</summary>
         public float SpeedOverride { get; set; } = -1f;
+        /// <summary>In a vehicle seat: Drive_Idle (the fallback when no Enter clip played). PlayEnter/PlayExit set it.</summary>
+        public bool Seated
+        {
+            get => seated;
+            set { seated = value; if (animator != null) animator.SetBool("Seated", value); }
+        }
+        bool seated;
+        /// <summary>Draw the helmet normally (third-person vehicle camera); otherwise it only casts a shadow.</summary>
+        public bool ShowHead { get; set; }
+
+        /// <summary>Vehicle clip family: 0 = open (rover_open: Enter_Open/Exit_Open), 1 = cab (the rest, incl. rover_miner).</summary>
+        public float PlayEnter(int kind) => Play("Enter", kind, true);
+        public float PlayExit(int kind) => Play("Exit", kind, false);
+
+        // Returns the clip length (s) so the caller moves the body in step with it.
+        float Play(string trigger, int kind, bool seat)
+        {
+            if (animator == null) animator = GetComponent<Animator>();
+            animator.SetInteger("VehicleKind", kind);
+            animator.ResetTrigger(seat ? "Exit" : "Enter");
+            animator.SetTrigger(trigger);
+            Seated = seat;
+            return ClipLength($"{trigger}_{(kind == 0 ? "Open" : "Cab")}");
+        }
+
+        float ClipLength(string name)
+        {
+            var controller = animator.runtimeAnimatorController;
+            if (controller != null)
+                foreach (var clip in controller.animationClips)
+                    if (clip.name == name) return clip.length;
+            return 1.5f;   // clips not imported yet (Marte → Characters → Import Vehicle Animations)
+        }
+
+        /// <summary>Pins the body root to a world pose for this frame (vehicle clips: root = seated hips, see
+        /// animacoes_astronauta.py). Call every frame while in a vehicle; Unpin returns the body to the player.</summary>
+        public void Pin(Vector3 position, Quaternion rotation)
+        {
+            pinned = true;
+            pinPosition = position;
+            pinRotation = rotation;
+        }
+
+        public void Unpin()
+        {
+            pinned = false;
+            transform.localRotation = baseRotation;
+            transform.localPosition = basePosition;
+            headFollow = Vector3.zero;
+        }
 
         void Start()
         {
             animator = GetComponent<Animator>();
             basePosition = transform.localPosition;
+            baseRotation = transform.localRotation;
             headBone = animator.GetBoneTransform(HumanBodyBones.Head);
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
@@ -115,8 +179,8 @@ namespace Marte.Player
             cameraTransform.localRotation = Quaternion.Euler(tabletLookDown * Smooth(tablet), 0f, 0f);
             float down = Mathf.Max(0f, -cameraTransform.parent.forward.y);    // sine of the look-down angle
             lookBack = lookDownShift * down;
-            transform.localPosition = basePosition + headFollow + Vector3.back * lookBack;
-            animator.speed = Mathf.Clamp(speed / runClipSpeed, 1f, 2f);
+            if (!pinned) transform.localPosition = basePosition + headFollow + Vector3.back * lookBack;
+            animator.speed = pinned ? 1f : Mathf.Clamp(speed / runClipSpeed, 1f, 2f);
 
             if (emitter != null)
                 emitter.SetColor("_EmissionColor", ColdCyan * (Firing ? 3f + 2f * Mathf.Sin(Time.time * 40f) : 1.5f));
@@ -203,7 +267,11 @@ namespace Marte.Player
             }
             CurlRightFingers();
             TurnTabletToEyes();
-            FollowHead();
+            if (head != null)
+                head.shadowCastingMode = ShowHead ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+            // Moving the root after the animation moves the posed bones with it (same frame).
+            if (pinned) transform.SetPositionAndRotation(pinPosition + pinRotation * seatCalibration, pinRotation);
+            else FollowHead();
         }
 
         // Twist the left forearm about its own axis so the tablet plate faces the eyes (the hand turns with it).
@@ -250,7 +318,7 @@ namespace Marte.Player
         // Laser collector (D18) held along the fingers of the right hand.
         void BuildTool()
         {
-            var tool = new GameObject("CollectorTool").transform;
+            var tool = toolRoot = new GameObject("CollectorTool").transform;
             tool.SetParent(rightHand, false);
             // Hand frame: z = fingers (forward when aiming), y = thumb (up), x = back of the hand. Pistol-like grip: the
             // handle sits in the curled fingers, the body rests on top of the hand.

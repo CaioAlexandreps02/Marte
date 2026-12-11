@@ -1,0 +1,22 @@
+You are generating CONCEPT IMAGES for a Mars colony + light factory game (first person, semi-realistic stylized look like Subnautica / Planet Crafter; Mars in caramel, ochre and rust tones; human tech white/grey with yellow-orange accents and cyan lights). Use your image generation tool. Save every image as PNG in the current directory with the exact file names below.
+
+TASK: show how each RESOURCE DEPOSIT looks in the game world, BASED ON the already approved material images (attached as ref_<material>.jpg — the deposit must clearly read as the same material: same colors, shapes, crystals, textures). A deposit is a natural spot in the terrain where the player extracts that material by hand (laser) or by placing an extractor on it. It must be readable from ~20–40 m away (distinct silhouette and color against the Martian ground) and feel grounded in real Mars geology. Deposits are infinite (only the richness/grade changes). Scale reference: an astronaut (white suit, orange details) or a small rover can appear near some deposits. ref_base.jpg is only for the overall game look, terrain and sky.
+
+One image per deposit, same camera style (3/4 view, eye level slightly above, ~15 m away, deposit centered, Martian terrain around, caramel sky), 1536x1024:
+- dep_01_ferro.png — iron oxide (hematite): rusty dark-red outcrop with clusters of small grey-black spherules ("blueberries") scattered around.
+- dep_02_basalto.png — basalt: dark grey-black volcanic outcrop, blocky columns/slabs, porous; COMMON deposit type (like limestone in factory games).
+- dep_03_silica.png — opaline silica: whitish milky nodules and pale crust patches with soft opal sheen.
+- dep_04_gelo.png — ice: INSIDE A CAVE (lava tube), a wall/floor of translucent blue-cyan ice layers with dust bands, cold mist, astronaut headlamp light.
+- dep_05_gipsita.png — gypsum: bright white veins and fibrous crystals cutting through reddish layered rock.
+- dep_06_pedra_branca.png — kaolinite "white stone": pale cream-white blocks/boulders on the delta, light-toned layered rock.
+- dep_07_olivina.png — olivine: dark rock field with green crystal grains, sandy dune area (Séítah).
+- dep_08_serpentina.png — serpentine: green "snake-skin" mottled rock outcrop on a rocky slope/trail.
+- dep_09_carbonato.png — carbonate: layered beige/tan strata, horizontal bands, on an ancient lake margin.
+- dep_10_apatita.png — apatite: rocks with bluish-green hexagonal crystals in a dry riverbed.
+- dep_11_areia_pesada.png — heavy mineral sand: dark glittering sand patches concentrated in an old riverbed channel.
+- dep_12_fluorita.png — fluorite: RARE; purple and green cubic crystals glowing faintly inside a small crater, special and valuable look.
+- dep_13_ferro_niquel.png — iron-nickel meteorite: a metallic meteorite half-buried in a small fresh impact crater, cut face showing a metallic crisscross pattern; FINITE (special find).
+- dep_14_teores_ferro.png — the SAME iron deposit in three richness grades side by side (low, medium, high): low = few spherules and faint rust, high = dense rich rusty outcrop with many spherules; small labels "BAIXO", "MÉDIO", "ALTO" only.
+- dep_15_folha.png — a contact sheet with all 13 deposits small, labeled with their Portuguese names (Ferro, Basalto, Sílica, Gelo, Gipsita, Pedra branca, Olivina, Serpentina, Carbonato, Apatita, Areia pesada, Fluorita, Ferro-níquel).
+
+No other text, no logos, no UI. Keep style consistent across all images.

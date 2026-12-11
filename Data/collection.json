@@ -1,6 +1,21 @@
 // PROVISÓRIO — coleta à mão com o laser (D18). Lenta de propósito: o extrator é 3–4× mais rápido.
 // handTicksPerItem = ticks por item conforme o teor do nó (80/60/40 = 15/20/30 por min). handRangeM = alcance do laser (m).
+// Laser (D41, PROVISÓRIO):
+//   build = tempo para montar com o laser: ticks = soma dos itens do custo × ticksPerCostItem, entre minTicks e maxTicks
+//           (base_module: 602 itens × 2 = 1204 ticks = 1 min; poste de recarga ~2 s).
+//   analyzeTicks = segurar o laser no depósito para analisar (3 s). sciencePerNewItem = Ciência na 1ª análise do material.
+//   unlocks = material analisado → construções liberadas (enquanto não analisar, o PAD não deixa construir).
 {
   "handTicksPerItem": { "Low": 80, "Medium": 60, "High": 40 },
-  "handRangeM": 8
+  "handRangeM": 8,
+  "ticksPerCostItem": 2,
+  "minBuildTicks": 40,
+  "maxBuildTicks": 2400,
+  "analyzeTicks": 60,
+  "sciencePerNewItem": 10,
+  "unlocks": {
+    "iron_ore": [ "Smelter" ],
+    "basalt": [ "foundation_4x4", "wall_foundation" ],
+    "ice": [ "moisture_extractor" ]
+  }
 }

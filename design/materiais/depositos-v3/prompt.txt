@@ -1,0 +1,13 @@
+You are REVISING concept images for a Mars colony + light factory game (first person, semi-realistic stylized like Subnautica / Planet Crafter; Mars in caramel/ochre/rust). Use your image generation tool. Save PNGs in the current directory with the exact names below, 1536x1024.
+
+Keep the materials, colors and small scale of ref_v2_folha.png (approved identity), but CHANGE THE SHAPE to work like resource nodes in Satisfactory:
+- Each deposit is a LARGE FLAT PATCH on the ground, about 6–8 m wide, flush with the terrain (a stained/cracked/mineral-colored area of the material, slightly sunken or with a low rim), clearly readable from above.
+- In its center sits a SMALL RAISED PART: a low cluster of the material only 0.5–1 m tall (the part the player collects by hand with a laser).
+- When the raised part is used up it BREAKS, leaving ONLY the flat ground patch, where the extractor machine (about 4x4 m) is placed.
+A white-suited astronaut (1.8 m, orange details) stands next to every deposit for scale. Camera: 3/4 view from slightly higher (~35°), ~10 m away, deposit centered, flat ochre ground, caramel sky, distant small hills.
+
+Images:
+dep_01_ferro.png, dep_02_basalto.png, dep_03_silica.png, dep_04_gelo.png (inside a lava-tube cave, headlamp), dep_05_gipsita.png (make the white gypsum veins strong so it does not look like iron), dep_06_pedra_branca.png, dep_07_olivina.png, dep_08_serpentina.png, dep_09_carbonato.png, dep_10_apatita.png (make the bluish-green crystals brighter and more visible), dep_11_areia_pesada.png, dep_12_fluorita.png, dep_13_ferro_niquel.png (special: a ~1 m meteorite in a small crater; no flat patch needed),
+dep_14_ciclo_ferro.png — the SAME iron deposit in 3 panels side by side: (1) full, with the raised part; (2) the raised part broken into fragments after hand collection; (3) only the flat patch with an extractor machine placed on it (white/beige industrial machine with yellow-orange accents, drill going into the patch). Small labels only: "COLETA À MÃO", "QUEBROU", "EXTRATOR".
+dep_15_folha.png — contact sheet of the 13 deposits labeled: Ferro, Basalto, Sílica, Gelo, Gipsita, Pedra branca, Olivina, Serpentina, Carbonato, Apatita, Areia pesada, Fluorita, Ferro-níquel.
+No other text, no logos, no UI. Consistent style.

@@ -109,10 +109,11 @@ namespace Marte.Game
                 g.Card.EnableInClassList("equipment--empty", !equipped);
             }
 
-            // ponytail: O₂ and energy are example values from Data/suit.json until the suit simulation exists (Fatia 3).
+            // ponytail: O₂ is an example value from Data/suit.json until the suit's oxygen is simulated; energy is real.
             var suit = host.Data.Suit;
             SetReadout(oxygen, $"{suit.OxygenMinutes} min", suit.OxygenMaxMinutes > 0 ? (float)suit.OxygenMinutes / suit.OxygenMaxMinutes : 0f);
-            SetReadout(energy, $"{suit.EnergyPercent}%", suit.EnergyPercent / 100f);
+            float charge = (float)host.World.SuitCharge01(p);
+            SetReadout(energy, p.SuitDock >= 0 ? $"{charge * 100:0}% (na estação)" : $"{charge * 100:0}%", charge);
             int used = 0;
             foreach (var s in p.Inventory) if (!s.Empty) used++;
             SetReadout(cargo, $"{used}/{p.Inventory.Length}", (float)used / p.Inventory.Length);

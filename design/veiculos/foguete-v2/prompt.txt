@@ -1,0 +1,12 @@
+You are REVISING concept images for a Mars colony game (semi-realistic stylized like Subnautica / Planet Crafter; Mars caramel/ochre; human tech white/beige/steel with yellow-orange accents and cyan lights). Use your image generation tool. Save PNGs, 1536x1024, exact names below. No text, logos, flags or brand marks.
+
+Redesign ONLY the CARGO ROCKET. Use the general SHAPE LANGUAGE of a modern stainless-steel methane/oxygen super-heavy lander (tall slender cylinder ~9 m diameter and ~50 m tall, brushed stainless steel skin, ogive nose, two small forward fins and two larger aft fins/flaps, landing legs, raptor-style engine cluster), but make it OUR OWN design: add the game's yellow-orange bands and cyan status lights, panel lines and industrial details so it belongs to the base family; do not reproduce any real company's markings.
+Keep from the previous version (ref_engates_v1.png): at the bottom of the rocket a CARGO BAY with TWO TRANSPORT-TUBE COUPLINGS — INPUT with a BLUE ring (cargo to Earth), OUTPUT with an ORANGE ring (supplies arriving) — with the thin metal transport tubes attached, items visible through the tube windows; and a separate fuel hose port (methane/oxygen). A cargo elevator/crane on the side is welcome.
+The supply capsule (ref_capsula_v1.png) is approved; only show it small for scale where useful.
+
+Images:
+- fog2_01_pad.png — rocket landed on the landing pad next to the base modules, two tubes connected, fuel hose connected, astronaut and rover for scale (the rocket must look TALL).
+- fog2_02_acoplamento.png — close-up of the cargo bay couplings with tubes.
+- fog2_03_lancamento.png — lift-off at blue Martian sunset, dust cloud, base in the foreground.
+- fog2_04_pad_controle.png — an empty landing pad (concrete/basalt slab, guidance lights, a small pad control pillar/console) with the two tube end-caps closed waiting for the rocket.
+- fog2_05_folha.png — model sheet on neutral background: rocket front and side with human figure for scale, detail of the couplings, the capsule small beside it.

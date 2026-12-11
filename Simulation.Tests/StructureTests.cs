@@ -39,10 +39,15 @@ namespace Marte.Simulation.Tests
         {
             var (w, p) = NewPlayer();
             Assert.That(w.Apply(Command.PlaceStructure(p, "nope", 0, 0, 0, 0)).Reason, Is.EqualTo("unknown_structure"));
-            Assert.That(w.Apply(Command.PlaceStructure(p, "solar_panel", 0, 0, 0, 0)).Reason, Is.EqualTo("unknown_structure"), "sem modelo");
+            // Todo o catálogo tem modelo hoje (11/12/2026); a regra "sem modelo = não coloca" vale para entradas novas.
+            foreach (var modelless in Data.Catalog.Where(b => b.Model == ""))
+                Assert.That(w.Apply(Command.PlaceStructure(p, modelless.Id, 0, 0, 0, 0)).Reason, Is.EqualTo("unknown_structure"), "sem modelo");
             var locked = Data.Catalog.First(b => b.Locked && b.Model != "");
             GiveCost(w, p, locked);
             Assert.That(w.Apply(Command.PlaceStructure(p, locked.Id, 0, 0, 0, 0)).Reason, Is.EqualTo("locked"));
+            w.Apply(Command.SetFreeBuild(true));
+            Assert.That(w.Apply(Command.PlaceStructure(p, locked.Id, 0, 0, 0, 0)).Ok, Is.True, "construção livre ignora a pesquisa");
+            w.Apply(Command.SetFreeBuild(false));
             Assert.That(w.Apply(Command.PlaceStructure(999, "corridor_short", 0, 0, 0, 0)).Reason, Is.EqualTo("unknown_player"));
         }
 

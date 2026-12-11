@@ -405,6 +405,101 @@ def caixa_armazenamento():
     return mb, dict(sectors=0, slot="ring", layer="cheio", width=2 * a)
 
 
+# ---------------------------------------------------------------- 9. computador de comando (2 setores, D30)
+def screen_panel(mb, x, y, zc, w, h, ang=0.0, content="globo"):
+    """Monitor em pé: moldura laranja + tela escura + desenho ciano. Gira `ang` (rad) em torno do eixo Z em x."""
+    m4 = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(ang, 4, "Z")
+    box(mb, -w / 2 - 0.03, 0.0, zc - h / 2 - 0.03, w / 2 + 0.03, 0.05, zc + h / 2 + 0.03, "M_Trim", m4)
+    box(mb, -w / 2, -0.004, zc - h / 2, w / 2, 0.0, zc + h / 2, "M_Joint", m4)
+    s = -0.008
+    if content == "globo":  # Terra (disco) + órbita tracejada + cápsula/foguete — pedidos e pouso
+        r = h * 0.3
+        gx = -w * 0.2
+        C.prism(mb, m4 @ Matrix.Translation((gx, -0.0042, zc)) @ Matrix.Rotation(math.pi / 2, 4, "X"),
+              circle_pts(r, 16), 0.0, 0.0015, "M_Glass")
+        for i in range(16):
+            a0, a1 = 2 * math.pi * i / 16, 2 * math.pi * (i + 1) / 16
+            p0 = Vector((gx + r * math.cos(a0), s, zc + r * math.sin(a0)))
+            p1 = Vector((gx + r * math.cos(a1), s, zc + r * math.sin(a1)))
+            cyl(mb, m4 @ p0, m4 @ p1, 0.007, "M_Screen", 4)
+        for i in range(0, 24, 2):
+            a = 2 * math.pi * i / 24
+            cbox(mb, gx + 1.65 * r * math.cos(a), s, zc + 0.7 * r * math.sin(a), 0.035, 0.004, 0.016, "M_Screen", m4)
+        cbox(mb, gx + 1.65 * r, s - 0.002, zc, 0.05, 0.004, 0.05, "M_Fruit", m4)
+        for k, f in enumerate((0.34, 0.26, 0.3, 0.18, 0.28)):
+            box(mb, w * 0.1, s, zc + h * 0.3 - k * 0.075, w * (0.1 + f), s - 0.004,
+                zc + h * 0.3 - k * 0.075 + 0.02, "M_Screen", m4)
+    elif content == "barras":
+        for k, hh in enumerate((0.3, 0.5, 0.42, 0.7, 0.55)):
+            x0 = -w * 0.38 + k * w * 0.15
+            box(mb, x0, s, zc - h * 0.38, x0 + w * 0.09, s - 0.004, zc - h * 0.38 + hh * h * 0.7, "M_Screen", m4)
+    else:  # lista
+        for k in range(6):
+            box(mb, -w * 0.4, s, zc + h * 0.35 - k * h * 0.13, w * (-0.1 + 0.18 * ((k * 7) % 3)), s - 0.004,
+                zc + h * 0.35 - k * h * 0.13 + 0.016, "M_Screen", m4)
+
+
+def computador_comando():
+    """Console de comando (D30): único lugar para falar com a Terra — pedidos, pouso (foguete ↔ pad) e envios.
+    Mesa de console com tampo inclinado de controles, 3 telas (a do meio maior) e luminária. Camada 'cheio'."""
+    mb = MB()
+    W = 2.6
+    yf = backer(mb, W, 0, 1.9, 0.03)
+    cap_top(mb, W, 1.9, 0.03)
+    box(mb, -1.2, yf, 1.82, 1.2, yf - 0.05, 1.86, "M_Light")
+    box(mb, -1.22, yf, 1.86, 1.22, yf - 0.08, 1.9, "M_Joint")
+    D = 0.78
+    yb = yf - D
+    # corpo do console: dois gaveteiros + vão das pernas
+    for xa, xb in ((-1.25, -0.45), (0.45, 1.25)):
+        guarded(mb, xa, yf - 0.02, 0.06, xb, yb + 0.08, 0.76, top=False)
+        box(mb, xa + 0.02, yf - 0.02, 0, xb - 0.02, yb + 0.12, 0.06, "M_Joint")
+        louvers(mb, xa + 0.15, xb - 0.15, yb + 0.08, 0.16)
+        seam_h(mb, xa + 0.03, xb - 0.03, yb + 0.08, 0.5)
+        handle_h(mb, (xa + xb) / 2, yb + 0.08, 0.62, 0.24)
+    box(mb, -0.45, yf, 0.06, 0.45, yf - 0.05, 0.76, "M_Joint")
+    box(mb, -0.45, yf - 0.02, 0.62, 0.45, yb + 0.1, 0.76, "M_Panel")
+    # tampo plano atrás + tampo inclinado de controles na frente (borda laranja)
+    box(mb, -1.3, yf, 0.76, 1.3, yb + 0.36, 0.8, "M_Panel")
+    tilt = Matrix.Translation((0, yb + 0.36, 0.8)) @ Matrix.Rotation(math.radians(14), 4, "X")
+    box(mb, -1.3, -0.42, -0.06, 1.3, 0.0, 0.0, "M_Panel", tilt)
+    box(mb, -1.3, -0.44, -0.07, 1.3, -0.42, 0.01, "M_Trim", tilt)
+    box(mb, -1.0, -0.36, 0.0, 1.0, -0.06, 0.008, "M_Joint", tilt)               # painel escuro de teclas
+    for i in range(22):
+        for j in range(3):
+            if (i + j) % 5 == 0:
+                mat = "M_Fruit"
+            elif (i * 3 + j) % 4 == 0:
+                mat = "M_Screen"
+            else:
+                mat = "M_Metal"
+            cbox(mb, -0.82 + i * 0.078, -0.3 + j * 0.08, 0.016, 0.05, 0.05, 0.016, mat, tilt)
+    for x in (-0.82, 0.82):  # manches/joysticks
+        p = tilt @ Vector((x * 1.12, -0.2, 0.0))
+        cyl(mb, p, p + Vector((0, 0, 0.05)), 0.05, "M_Joint", 10)
+        cyl(mb, p + Vector((0, 0, 0.05)), p + Vector((0, -0.02, 0.17)), 0.018, "M_Metal", 6)
+        ico(mb, p + Vector((0, -0.02, 0.19)), 0.03, "M_Trim", 1)
+    # 3 telas: a do meio grande (Terra/órbita), as laterais anguladas
+    ys = yf - 0.12
+    box(mb, -0.08, yf, 0.8, 0.08, ys + 0.02, 1.0, "M_Joint")
+    screen_panel(mb, 0.0, ys, 1.32, 1.0, 0.6, 0.0, "globo")
+    for sg, cont in ((-1, "barras"), (1, "lista")):
+        x = sg * 0.86
+        box(mb, x - 0.05, yf, 0.8, x + 0.05, ys + 0.06, 1.0, "M_Joint")
+        screen_panel(mb, x, ys + 0.05, 1.28, 0.62, 0.48, -sg * math.radians(22), cont)
+    # microfone de pescoço flexível (canal com a Terra)
+    mp = [Vector((0.6, yb + 0.42, 0.8)), Vector((0.6, yb + 0.4, 0.9)), Vector((0.56, yb + 0.33, 0.98))]
+    cyl(mb, mp[0] - Vector((0, 0, 0.01)), mp[0] + Vector((0, 0, 0.02)), 0.04, "M_Joint", 8)
+    pipe(mb, mp, 0.008, "M_Metal", 6)
+    ico(mb, mp[-1], 0.022, "M_Joint", 1, (1, 1.6, 1))
+    # LEDs de status + canaleta de cabos até o teto
+    for x in (-0.3, 0.0, 0.3):
+        led(mb, x, ys - 0.01, 1.7, 0.06)
+    pipe(mb, [(1.18, yf - 0.03, 0.8), (1.18, yf - 0.03, 1.82)], 0.022, "M_Metal")
+    pipe(mb, [(-1.18, yf - 0.03, 0.8), (-1.18, yf - 0.03, 1.82)], 0.022, "M_Metal")
+    return mb, dict(sectors=2, slot="wall", layer="cheio", width=W, back_z=(0, 1.93))
+
+
 ITEMS = {
     "beliche": beliche,
     "armario_pessoal": armario_pessoal,
@@ -414,6 +509,7 @@ ITEMS = {
     "mesa_refeicao": mesa_refeicao,
     "terminal_parede": terminal_parede,
     "caixa_armazenamento": caixa_armazenamento,
+    "computador_comando": computador_comando,
 }
 
 

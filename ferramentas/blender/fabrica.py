@@ -77,6 +77,10 @@ def reset_scene():
         "M_Holo": plain("M_Holo", lin("1A8090"), 0.2, alpha=0.35, emis=lin("5FE6F0"), es=2.0),
         "M_HoloBar": plain("M_HoloBar", lin("5FE6F0"), 0.2, alpha=0.9, emis=lin("7FF2FF"), es=5.0),
         "M_ViewGlass": plain("M_ViewGlass", lin("8FC8D0"), 0.03, alpha=0.05),
+        "M_Solar": principled("M_Solar", lin("152A5C"), 0.12, metal=0.35, noise=0.04, ao=0.6),
+        "M_Charge": plain("M_Charge", lin("1AB8C8"), 0.25, emis=lin("5FF0FF"), es=6.0),
+        # serpentina do reator: cobre; o brilho (laranja) é aceso pelo Unity quando a máquina trabalha
+        "M_Coil": plain("M_Coil", lin("B8703A"), 0.35, metal=0.85, emis=lin("FF5A10"), es=0.0),
     })
     return MATS
 
@@ -321,6 +325,11 @@ class Mach:
             for q in circle(0.47, 10, math.pi / 10):
                 bolt(self.bolts, fr @ Vector((q[0], q[1], 0.0)), d, r=0.024, h=0.016)
         self.sockets.append((name, fr))
+
+    def power(self, pos, n, post=False):
+        """Tomada de energia (D40): caixinha + empty Socket_Power (kit_comum.power_socket / power_post)."""
+        fr = K.power_post(self.body, pos[0], pos[1], n, pos[2]) if post else K.power_socket(self.body, pos, n)
+        self.sockets.append(("Socket_Power", fr))
 
     def status(self, pos, n=(0, 0, 1), k=1.0):
         fr = frame(Vector(pos), Vector(n)) @ Matrix.Scale(k, 4)
@@ -815,7 +824,9 @@ def build_forno():
     ap = Rb * cosk
     fw = F(0, -ap, 1.95, (0, -1, 0))
     prism(mb, fw, cham(1.85, 0.95, 0.16), 0.0, 0.1, "M_Joint", inner=cham(1.55, 0.68, 0.12))
-    prism(mb, fw, cham(1.6, 0.72, 0.12), -0.02, 0.0, "M_Hot")
+    gm = MB()   # metal derretido (animado: MachineAnimator pulsa a emissão)
+    prism(gm, fw, cham(1.6, 0.72, 0.12), -0.02, 0.0, "M_Hot")
+    m.part("Glow", gm, fw @ Vector((0, 0, -0.01)))
     for x in (-0.4, 0.0, 0.4):
         box(mb, fw @ T((x, 0, 0)), 0.03, 0.7, 0.0, 0.03, "M_Dark")
     for q in cham(1.72, 0.84, 0.14):
@@ -829,6 +840,7 @@ def build_forno():
     for z in (6.0, 6.9):
         ring(mb, T((0, 0.2, 0)), 0.5, 0.56, z, z + 0.1, "M_Joint", segs=20)
     ring(mb, T((0, 0.2, 0)), 0.42, 0.6, 7.4, 7.55, "M_Trim", segs=20)
+    m.sockets.append(("Smoke_Point", frame(Vector((0, 0.2, 7.55)), UP)))   # boca da chaminé (fumaça/calor)
     for x in (-0.9, 0.9):
         cyl(mb, (x, 0.6, zt + 0.14), (x, 0.6, 6.6), 0.13, "M_Metal", n=10)
         ring(mb, T((x, 0.6, 0)), 0.12, 0.17, 6.6, 6.7, "M_Joint", segs=10)
@@ -950,7 +962,31 @@ def build_moxie():
     m = Mach("moxie")
     mb = m.body
     cabinet(m, -1.8, 0.75, -1.45, 1.45, 0.0, 2.6)
-    louver(mb, F(-0.525, -1.45, 1.3, (0, -1, 0)), 2.0, 1.9, 12)
+    # ventoinha atrás da grade (frente): moldura com furo redondo, fundo escuro, motor fixo, grade na frente
+    fc = F(-0.525, -1.45, 1.3, (0, -1, 0))
+    rf, n = 0.82, 32
+    sq = [(min(1.0 / max(abs(math.cos(a)), 1e-6), 0.95 / max(abs(math.sin(a)), 1e-6)) * math.cos(a),
+           min(1.0 / max(abs(math.cos(a)), 1e-6), 0.95 / max(abs(math.sin(a)), 1e-6)) * math.sin(a))
+          for a in (2 * math.pi * i / n for i in range(n))]
+    prism(mb, fc, sq, 0.0, 0.05, "M_Joint", inner=circle(rf, n))
+    prism(mb, fc, circle(rf, n), -0.01, 0.004, "M_Dark")
+    ring(mb, fc, rf, rf + 0.06, 0.0, 0.17, "M_Trim", segs=n)
+    prism(mb, fc, circle(0.2, 16), 0.0, 0.05, "M_Joint")
+    for i in range(-4, 5):
+        y = i * 0.17
+        hx = math.sqrt(max(rf * rf - y * y, 0.0))
+        bar(mb, fc @ Vector((-hx, y, 0.16)), fc @ Vector((hx, y, 0.16)), 0.012, "M_Metal", n=6)
+    ring(mb, fc, 0.42, 0.45, 0.15, 0.17, "M_Metal", segs=24)
+    for q in circle(rf + 0.03, 12, math.pi / 12):
+        bolt(m.bolts, fc @ Vector((q[0], q[1], 0.17)), Vector((0, -1, 0)), r=0.016, h=0.01)
+    fm = MB()   # pás (animadas: giram no eixo da moldura, −Y)
+    prism(fm, fc, circle(0.15, 16), 0.05, 0.12, "M_Joint")
+    lathe(fm, [(0.1, 0.12), (0.06, 0.14), (0.0, 0.15)], "M_Metal", segs=16, fr=fc)
+    for k in range(6):
+        a = 2 * math.pi * k / 6
+        box(fm, fc @ Matrix.Rotation(a, 4, "Z") @ T((0.46, 0, 0.085)) @ Matrix.Rotation(math.radians(28), 4, "X"),
+            0.62, 0.2, -0.008, 0.008, "M_Metal")
+    m.part("Fan", fm, fc @ Vector((0, 0, 0.085)))
     louver(mb, F(-1.8, 0.0, 1.3, (-1, 0, 0)), 2.1, 1.9, 12)
     # pilha (eletrólise de óxido sólido) + coletor
     sx, sy = -0.55, 0.35
@@ -961,6 +997,9 @@ def build_moxie():
         a = math.radians(22.5 + 45 * k)
         beam(mb, (sx + 0.585 * math.cos(a), sy + 0.585 * math.sin(a), 2.65), (sx + 0.585 * math.cos(a), sy + 0.585 * math.sin(a), 4.2),
              0.035, 0.012, "M_Joint", up=Vector((math.cos(a), math.sin(a), 0)))
+    gm = MB()   # faixa ciano na pilha (animada: "respira")
+    ring(gm, T((sx, sy, 0)), 0.58, 0.61, 3.12, 3.24, "M_Charge", segs=20)
+    m.part("Glow", gm, (sx, sy, 3.18))
     lathe(mb, [(0.62, 4.25), (0.64, 4.33), (0.38, 4.55), (0.0, 4.6)], "M_Metal", segs=20, fr=T((sx, sy, 0)))
     cyl(mb, (sx, sy, 4.55), (sx, sy, 4.9), 0.12, "M_Dark", n=10)
     pipe(mb, [(sx + 0.55, sy, 3.7), (0.55, sy, 3.7), (0.55, sy, 3.2), (1.3, -0.3, 3.2), (1.35, -0.4, 2.85)], r=0.09)
@@ -1008,7 +1047,9 @@ def build_sabatier():
     for k in range(5):
         y = -0.5 + 0.25 * k
         ring(mb, frame(Vector((0, y, 2.5)), Y), 0.34, 0.42, -0.06, 0.06, "M_Metal", segs=18)
-    helix(mb, (-1.25, 0, 2.5), X, 0.38, 0.25, 10, 0.055, "M_Metal", seg=10)
+    cm = MB()   # serpentina (animada: brilha)
+    helix(cm, (-1.25, 0, 2.5), X, 0.38, 0.25, 10, 0.055, "M_Coil", seg=10)
+    m.part("Coil", cm, (0, 0, 2.5))
     for x in (-1.3, 1.3):
         cyl(mb, (x, 0, 2.5), (x + (0.1 if x > 0 else -0.1), 0, 2.5), 0.2, "M_Joint", n=12)
     pipe(mb, [(-1.4, 0, 2.5), (-1.45, 0, 2.5)], r=0.12)
@@ -1035,8 +1076,284 @@ def build_sabatier():
     cabinet(m, -0.55, 0.55, -1.55, -0.95, 0.0, 1.3, corners=False, seams=False)
     screen(mb, F(0, -1.55, 0.95, (0, -1, 0)), 0.5, 0.3)
     bar(mb, (-0.3, -1.2, 1.3), (-0.3, -0.4, 1.6), 0.05, "M_Dark", n=6)
+    # manômetro abaixo da tela: mostrador fixo + ponteiro (animado: oscila em torno do eixo −Y)
+    fg = F(0, -1.55, 0.5, (0, -1, 0))
+    prism(mb, fg, circle(0.2, 20), 0.0, 0.05, "M_Joint")
+    prism(mb, fg, circle(0.165, 20), 0.05, 0.056, "M_White")
+    for i in range(9):
+        a = math.radians(225 - 270 * i / 8)
+        mat = "M_PortOut" if i >= 7 else "M_Dark"
+        box(mb, fg @ Matrix.Rotation(a - math.pi / 2, 4, "Z") @ T((0, 0.13, 0)), 0.012, 0.04, 0.056, 0.06, mat)
+    nm = MB()
+    box(nm, fg @ T((0, 0.055, 0)), 0.014, 0.13, 0.062, 0.068, "M_Dark")
+    prism(nm, fg, circle(0.022, 10), 0.058, 0.072, "M_Trim")
+    m.part("Gauge_Needle", nm, fg @ Vector((0, 0, 0.065)))
+    # válvula de alívio no tanque da direita: corpo fixo + castelo (animado: sobe um pouco ao soltar vapor)
+    vz = zt0 + th + 0.25
+    cyl(mb, (2.35, 0, vz), (2.35, 0, vz + 0.12), 0.07, "M_Joint", n=12)
+    cyl(mb, (2.35, 0, vz + 0.06), (2.5, 0, vz + 0.06), 0.035, "M_Metal", n=8)
+    vm = MB()
+    cyl(vm, (2.35, 0, vz + 0.12), (2.35, 0, vz + 0.2), 0.1, "M_Trim", n=14)
+    cyl(vm, (2.35, 0, vz + 0.2), (2.35, 0, vz + 0.3), 0.025, "M_Metal", n=8)
+    m.part("Valve", vm, (2.35, 0, vz + 0.12))
+    m.sockets.append(("Steam_Point", frame(Vector((2.35, 0, vz + 0.32)), UP)))
     m.status((0.35, -1.25, 1.3))
     m.rate_panel((0.0, -1.0, 3.45))
+    return m.done()
+
+
+def auger(mb, x, y, z_top, z_bot, r=0.26, turns=3.0):
+    """Trado vertical: eixo, hélice (fita) e ponta quente."""
+    cyl(mb, (x, y, z_top + 0.03), (x, y, z_bot + 0.12), 0.07, "M_Metal", n=12)
+    ring(mb, T((x, y, 0)), 0.06, 0.12, z_top - 0.25, z_top - 0.08, "M_Joint", segs=12)
+    seg = 16
+    z0, z1 = z_top - 0.35, z_bot + 0.2
+    pr = []
+    for i in range(int(turns * seg) + 1):
+        t = 2 * math.pi * i / seg
+        z = z0 - (z0 - z1) * i / (turns * seg)
+        c, s = math.cos(t), math.sin(t)
+        pr.append([Vector((x + rr * c, y + rr * s, z + dz)) for rr, dz in ((0.06, 0.0), (r, 0.0), (r, 0.025), (0.06, 0.025))])
+    for a, b in zip(pr, pr[1:]):
+        for k in range(4):
+            k2 = (k + 1) % 4
+            mb.add([a[k], a[k2], b[k2], b[k]], [[0, 1, 2, 3]], "M_Metal")
+    lathe(mb, [(0.0, z_bot), (0.1, z_bot + 0.16), (0.08, z_bot + 0.2)], "M_Hot", segs=12, fr=T((x, y, 0)))
+
+
+def build_extrator_umidade():
+    """Extrator de umidade (conceito design/fabrica/fluidos-v1/flu_02): 1×1 sobre a fundação; ponte com 3 trados
+    aquecidos girando num leito de solo, coletor de vapor (tanque alto), condensador aletado e tanque de água com visor
+    de nível; a água sai pelo cano Pipe_Out_1 (+X). Partes animadas: Auger_1..3 (giram em Z, pivô no topo do eixo),
+    WaterLevel (escala em Z a partir da base do visor), Steam_Point (empty, vapor)."""
+    m = Mach("extrator_umidade")
+    mb = m.body
+    zd = 0.18                                          # topo do skid (piso)
+    bblk(mb, -1.95, 1.95, -1.95, 1.95, 0.0, zd, "M_Joint", 0.03)
+    prism(mb, T((0, 0, 0)), rect(3.9, 3.9), zd - 0.05, zd + 0.01, "M_Trim", inner=rect(3.78, 3.78))
+    for x in (-1.0, 0.0, 1.0):
+        for y in (-1.95, 1.95):
+            box(mb, F(x, y, zd / 2, (0, 1 if y > 0 else -1, 0)), 0.04, zd - 0.04, 0.0, 0.012, "M_Metal")
+    # leito de solo aquecido (frente-esquerda)
+    bx0, bx1, by0, by1 = -1.6, 0.5, -1.75, -0.25
+    for (a, b, c, d) in ((bx0, bx1, by0, by0 + 0.08), (bx0, bx1, by1 - 0.08, by1), (bx0, bx0 + 0.08, by0, by1), (bx1 - 0.08, bx1, by0, by1)):
+        bblk(mb, a, b, c, d, zd, 0.58, "M_Panel", 0.015)
+    prism(mb, T(((bx0 + bx1) / 2, (by0 + by1) / 2, 0)), rect(bx1 - bx0 + 0.04, by1 - by0 + 0.04), 0.55, 0.6, "M_Trim",
+          inner=rect(bx1 - bx0 - 0.16, by1 - by0 - 0.16))
+    rnd = random.Random(7)
+    n = 8
+    soil = []
+    for j in range(n + 1):
+        for i in range(n + 1):
+            u, v = i / n, j / n
+            soil.append((bx0 + 0.08 + u * (bx1 - bx0 - 0.16), by0 + 0.08 + v * (by1 - by0 - 0.16),
+                         0.42 + 0.05 * math.sin(math.pi * u) * math.sin(math.pi * v) + rnd.uniform(-0.025, 0.03)))
+    mb.add(soil, [[j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i]
+                  for j in range(n) for i in range(n)], "M_Ore")
+    # ponte dos trados: travessa + duas colunas
+    ay, ztop = -1.0, 1.95
+    cabinet(m, -1.9, 0.8, -1.4, -0.6, 2.25, 2.85, corners=False, seams=False)
+    for xa, xb in ((-1.9, -1.62), (0.52, 0.8)):
+        cabinet(m, xa, xb, -1.3, -0.7, zd, 2.25, corners=False, seams=False, bands=False)
+    for x in (-1.25, -0.55, 0.15):
+        cyl(mb, (x, ay, 2.25), (x, ay, ztop), 0.2, "M_Panel", n=16)
+        ring(mb, T((x, ay, 0)), 0.2, 0.22, ztop - 0.02, ztop + 0.06, "M_Trim", segs=16)
+        box(mb, F(x, ay - 0.2, 2.1, (0, -1, 0)), 0.12, 0.05, 0.0, 0.02, "M_Charge")
+    for i, x in enumerate((-1.25, -0.55, 0.15)):
+        am = MB()
+        auger(am, x, ay, ztop, 0.3)
+        m.part(f"Auger_{i + 1}", am, (x, ay, ztop))
+    # coletor de vapor (tanque alto, trás-esquerda) com janela ciano
+    vx, vy = -1.1, 1.0
+    tank(mb, (vx, vy, zd), 0.65, 3.3)
+    for z in (0.75, 2.0, 3.0):
+        ring(mb, T((vx, vy, 0)), 0.645, 0.68, z, z + 0.1, "M_Trim" if z == 2.0 else "M_Joint", segs=24)
+    fv = F(vx, vy - 0.62, 1.4, (0, -1, 0))
+    prism(mb, fv, cham(0.2, 0.9, 0.05), 0.0, 0.05, "M_Joint", inner=cham(0.12, 0.8, 0.04))
+    prism(mb, fv, cham(0.12, 0.8, 0.04), -0.02, 0.03, "M_Charge")
+    # condensador aletado (trás-meio)
+    cabinet(m, -0.35, 0.85, 0.2, 1.8, zd, 2.9)
+    louver(mb, F(0.25, 0.2, 1.7, (0, -1, 0)), 0.9, 1.6, 9)
+    cyl(mb, (0.6, 1.5, 2.9), (0.6, 1.5, 3.35), 0.07, "M_Metal", n=10)          # respiro do vapor
+    ring(mb, T((0.6, 1.5, 0)), 0.07, 0.11, 3.3, 3.38, "M_Trim", segs=10)
+    m.sockets.append(("Steam_Point", frame(Vector((0.6, 1.5, 3.4)), UP)))
+    # tanque de água (trás-direita) com visor de nível
+    wx, wy, wr = 1.4, 0.9, 0.45
+    tank(mb, (wx, wy, zd), wr, 2.5)
+    for z in (0.5, 2.25):
+        ring(mb, T((wx, wy, 0)), 0.445, 0.475, z, z + 0.08, "M_Joint", segs=24)
+    vz0, vh = 0.75, 1.2
+    fw = F(wx, wy - wr + 0.02, vz0 + vh / 2, (0, -1, 0))
+    prism(mb, fw, cham(0.26, vh + 0.1, 0.05), 0.0, 0.05, "M_Joint", inner=cham(0.16, vh, 0.04))
+    prism(mb, fw, rect(0.17, vh + 0.02), -0.06, 0.0, "M_Dark")
+    for q in ((0, vh / 2 + 0.03), (0, -vh / 2 - 0.03)):
+        bolt(m.bolts, fw @ Vector((q[0], q[1], 0.05)), Vector((0, -1, 0)), r=0.016, h=0.01)
+    prism(m.glass, fw, rect(0.16, vh), 0.035, 0.04, "M_ViewGlass")
+    wm = MB()
+    box(wm, fw @ T((0, 0, 0)), 0.14, vh, 0.004, 0.02, "M_Charge")
+    m.part("WaterLevel", wm, fw @ Vector((0, -vh / 2, 0.012)))
+    for k in range(5):  # marcas de nível
+        box(mb, fw @ T((0.1, -vh / 2 + vh * (k + 0.5) / 5, 0)), 0.04, 0.01, 0.05, 0.056, "M_Trim")
+    # canos: ponte → coletor, coletor → condensador, condensador → tanque de água
+    pipe(mb, [(-0.55, ay, 2.85), (-0.55, ay, 3.15), (-0.55, vy - 0.4, 3.15), (vx + 0.3, vy - 0.4, 3.15)], r=0.1)
+    pipe(mb, [(vx, vy, 3.48), (vx, vy, 3.75), (0.25, vy, 3.75), (0.25, vy, 2.9)], r=0.12)
+    pipe(mb, [(0.85, 1.35, 1.6), (wx, 1.32, 1.6)], r=0.09)
+    m.port("Pipe_Out_1", (2.0, wy, TUBE_Z), X, stub=0.3)
+    # guarda-corpo: lado esquerdo e frente-direita
+    railing(mb, [(-1.88, -0.15), (-1.88, 1.88), (-1.85 + 1.0, 1.88)], zd, h=1.0)
+    railing(mb, [(0.9, -1.88), (1.88, -1.88), (1.88, 0.35)], zd, h=1.0)
+    m.status((0.55, -1.0, 2.85))
+    m.rate_panel((-0.4, -0.2, 4.3))
+    return m.done()
+
+
+def build_extrator_umidade_domo():
+    """Extrator de umidade v2, "domo coletor" (conceito design/fabrica/extrator-umidade-v2/umi_B; o v1 com brocas fica
+    para comparar): 1×1 sobre a fundação. Domo de vidro baixo (M_ViewGlass) sobre base circular bege com faixas laranja e
+    luzes âmbar; dentro, solo aquecido (Glow, M_Hot) com respiros; gotas no vidro (Drips, deslizam em −Z) caem numa
+    canaleta que leva a água ao tanque lateral com visor (WaterLevel, escala em Z a partir da base); sai por Pipe_Out_1
+    (+X). Steam_Point no respiro do topo."""
+    m = Mach("extrator_umidade_domo")
+    mb = m.body
+    zd = 0.14
+    C = Vector((-0.45, -0.25, 0))                       # centro do domo
+    R, zb = 1.35, 0.52                                   # raio do vidro, topo da base circular
+    # deck baixo
+    bblk(mb, -1.95, 1.95, -1.95, 1.95, 0.0, zd, "M_Joint", 0.03)
+    prism(mb, T((0, 0, 0)), rect(3.9, 3.9), zd - 0.04, zd + 0.01, "M_Trim", inner=rect(3.78, 3.78))
+    prism(mb, T((1.0, 0.9, 0)), rect(1.6, 1.6), zd, zd + 0.02, "M_Metal", inner=rect(1.4, 1.4))
+    # base circular: anel bege com faixa escura, presilhas laranja e luzes âmbar
+    Tc = T(C)
+    lathe(mb, [(R - 0.08, zd), (R + 0.16, zd), (R + 0.16, zb - 0.06), (R + 0.1, zb), (R - 0.08, zb)], "M_Panel",
+          segs=40, closed=True, fr=Tc)
+    ring(mb, Tc, R + 0.15, R + 0.19, zd, zd + 0.1, "M_Joint", segs=40)
+    ring(mb, Tc, R + 0.1, R + 0.14, zb - 0.02, zb + 0.02, "M_Joint", segs=40)
+    for k in range(8):
+        a = math.radians(22.5 + 45 * k)
+        n = Vector((math.cos(a), math.sin(a), 0))
+        box(mb, frame(C + n * (R + 0.16) + Vector((0, 0, (zd + zb) / 2)), n, UP), 0.16, zb - zd + 0.04, 0.0, 0.04, "M_Trim")
+        bolt(m.bolts, C + n * (R + 0.2) + Vector((0, 0, (zd + zb) / 2 + 0.08)), n, r=0.016, h=0.01)
+    for k in range(8):
+        a = math.radians(45 * k)
+        n = Vector((math.cos(a), math.sin(a), 0))
+        box(mb, frame(C + n * (R + 0.16) + Vector((0, 0, zd + 0.16)), n, UP), 0.3, 0.05, 0.0, 0.012, "M_Hot")
+    # solo dentro (disco com relevo) + respiros
+    rnd = random.Random(11)
+    zs = zb - 0.06
+    ns, nr = 24, 4
+    verts = [C + Vector((0, 0, zs + 0.03))]
+    for j in range(1, nr + 1):
+        for i in range(ns):
+            a = 2 * math.pi * i / ns
+            rr = (R - 0.06) * j / nr
+            verts.append(C + Vector((rr * math.cos(a), rr * math.sin(a), zs + (rnd.uniform(-0.02, 0.04) if j < nr else 0.0))))
+    faces = [[0, 1 + (i + 1) % ns, 1 + i] for i in range(ns)]
+    for j in range(nr - 1):
+        a0, a1 = 1 + j * ns, 1 + (j + 1) * ns
+        faces += [[a0 + i, a0 + (i + 1) % ns, a1 + (i + 1) % ns, a1 + i] for i in range(ns)]
+    mb.add(verts, faces, "M_Ore")
+    gm = MB()   # solo aquecido: fissuras e respiros brilhando (Glow)
+    vents = [(-0.7, 0.35), (0.3, 0.5), (0.65, -0.35), (-0.15, -0.75), (-0.85, -0.45), (0.05, 0.0)]
+    for vx, vy in vents:
+        p = C + Vector((vx, vy, zs + 0.035))
+        cyl(mb, p, p + Vector((0, 0, 0.06)), 0.07, "M_Joint", n=8)
+        cyl(gm, p + Vector((0, 0, 0.06)), p + Vector((0, 0, 0.065)), 0.045, "M_Hot", n=8)
+        for k in range(3):
+            a = rnd.uniform(0, 2 * math.pi)
+            q = p + Vector((math.cos(a), math.sin(a), 0)) * rnd.uniform(0.2, 0.32)
+            beam(gm, p + Vector((0, 0, 0.005)), q + Vector((0, 0, 0.005)), 0.035, 0.02, "M_Hot")
+    ring(gm, Tc, R - 0.2, R - 0.08, zs + 0.005, zs + 0.02, "M_Hot", segs=40)
+    m.part("Glow", gm, C + Vector((0, 0, zs)))
+    # domo de vidro (achatado) + aro do topo com respiro e luz de estado
+    hd, rt = 0.85, 0.42
+    prof = []
+    for i in range(9):
+        t = math.radians(90 * i / 8)
+        r = R * math.cos(t)
+        if r < rt:
+            break
+        prof.append((r, zb + hd * math.sin(t)))
+    zt = prof[-1][1]
+    lathe(m.glass, prof + [(prof[-1][0] - 0.01, zt)], "M_ViewGlass", segs=40, fr=Tc)
+    # nervuras do domo (o vidro é quase invisível) + aro do meio
+    for k in range(8):
+        a = math.radians(22.5 + 45 * k)
+        d = Vector((math.cos(a), math.sin(a), 0))
+        pts = [C + d * (r + 0.012) + Vector((0, 0, z)) for r, z in prof]
+        for p0, p1 in zip(pts, pts[1:]):
+            beam(mb, p0, p1, 0.045, 0.03, "M_Joint")
+    zm = prof[3][1]
+    ring(mb, Tc, prof[3][0] - 0.005, prof[3][0] + 0.02, zm - 0.02, zm + 0.02, "M_Joint", segs=40)
+    lathe(mb, [(rt - 0.02, zt - 0.06), (rt + 0.14, zt - 0.06), (rt + 0.14, zt + 0.03), (0.3, zt + 0.1), (0.0, zt + 0.1)],
+          "M_Panel", segs=24, fr=Tc)
+    for k in range(4):
+        a = math.radians(45 + 90 * k)
+        n = Vector((math.cos(a), math.sin(a), 0))
+        box(mb, frame(C + n * (rt + 0.14) + Vector((0, 0, zt - 0.02)), n, UP), 0.14, 0.1, 0.0, 0.03, "M_Trim")
+    cyl(mb, C + Vector((0, 0, zt + 0.1)), C + Vector((0, 0, zt + 0.26)), 0.22, "M_Joint", n=16)
+    ring(mb, Tc, 0.22, 0.24, zt + 0.22, zt + 0.26, "M_Trim", segs=16)
+    louver(mb, F(C.x, C.y - 0.22, zt + 0.18, (0, -1, 0)), 0.2, 0.08, 2)
+    m.status((C.x, C.y, zt + 0.26), k=0.9)
+    m.sockets.append(("Steam_Point", frame(C + Vector((0.16, 0.0, zt + 0.3)), UP)))
+    # gotas no vidro (Drips: o Unity faz deslizar em −Z e volta)
+    dm = MB()
+    for i in range(26):
+        t = math.radians(rnd.uniform(15, 60))
+        a = rnd.uniform(-1.6, 1.9)
+        n = Vector((math.cos(t) * math.cos(a), math.cos(t) * math.sin(a), math.sin(t)))
+        p = C + Vector((R * math.cos(t) * math.cos(a), R * math.cos(t) * math.sin(a), zb + hd * math.sin(t))) - n * 0.02
+        s = rnd.uniform(0.018, 0.035)
+        lathe(dm, [(0.0, -s * 1.6), (s, -s * 0.2), (s * 0.6, s * 0.6), (0.0, s)], "M_Glass", segs=6,
+              fr=frame(p, UP, Vector((1, 0, 0))))
+    m.part("Drips", dm, C + Vector((0, 0, zb)))
+    # canaleta por dentro do vidro (arco), com água, descendo até a saída para o tanque
+    gr, a0, a1 = R - 0.12, -50.0, 35.0
+    for k in range(12):
+        t0 = math.radians(a0 + (a1 - a0) * k / 12)
+        t1 = math.radians(a0 + (a1 - a0) * (k + 1) / 12)
+        z0, z1 = 0.95 - 0.3 * k / 12, 0.95 - 0.3 * (k + 1) / 12
+        p0 = C + Vector((gr * math.cos(t0), gr * math.sin(t0), z0))
+        p1 = C + Vector((gr * math.cos(t1), gr * math.sin(t1), z1))
+        beam(mb, p0, p1, 0.14, 0.03, "M_Metal")
+        for sgn in (-1, 1):
+            nrm = Vector((math.cos(t0), math.sin(t0), 0)) * sgn * 0.07
+            beam(mb, p0 + nrm + Vector((0, 0, 0.02)), p1 + nrm + Vector((0, 0, 0.02)), 0.015, 0.05, "M_Metal")
+        beam(mb, p0 + Vector((0, 0, 0.02)), p1 + Vector((0, 0, 0.02)), 0.1, 0.006, "M_Charge")
+    for t in (a0, (a0 + a1) / 2):
+        tr = math.radians(t)
+        p = C + Vector((gr * math.cos(tr), gr * math.sin(tr), 0))
+        cyl(mb, p + Vector((0, 0, zb)), p + Vector((0, 0, 0.95 - 0.3 * (t - a0) / (a1 - a0))), 0.02, "M_Metal", n=6)
+    te = math.radians(a1)
+    gend = C + Vector((gr * math.cos(te), gr * math.sin(te), 0.65))
+    # tanque lateral com visor de água
+    wx, wy, wr = 1.2, 0.75, 0.45
+    cabinet(m, wx - 0.55, wx + 0.55, wy - 0.55, wy + 0.55, zd, 0.6, corners=False, seams=False)
+    louver(mb, F(wx, wy - 0.55, 0.37, (0, -1, 0)), 0.5, 0.18, 3)
+    tank(mb, (wx, wy, 0.6), wr, 1.25)
+    for z in (0.75, 1.75):
+        ring(mb, T((wx, wy, 0)), wr - 0.005, wr + 0.03, z, z + 0.08, "M_Trim", segs=24)
+    for k in range(4):
+        a = math.radians(45 + 90 * k)
+        n = Vector((math.cos(a), math.sin(a), 0))
+        box(mb, frame(Vector((wx, wy, 1.27)) + n * wr, n, UP), 0.05, 1.0, -0.005, 0.02, "M_Joint")
+    vz0, vh = 0.85, 0.85
+    fw = F(wx, wy - wr + 0.02, vz0 + vh / 2, (0, -1, 0))
+    prism(mb, fw, cham(0.34, vh + 0.1, 0.05), 0.0, 0.05, "M_Joint", inner=cham(0.24, vh, 0.04))
+    prism(mb, fw, rect(0.25, vh + 0.02), -0.06, 0.0, "M_Dark")
+    prism(m.glass, fw, rect(0.24, vh), 0.035, 0.04, "M_ViewGlass")
+    wm = MB()
+    box(wm, fw, 0.22, vh, 0.004, 0.02, "M_Charge")
+    m.part("WaterLevel", wm, fw @ Vector((0, -vh / 2, 0.012)))
+    for k in range(5):
+        box(mb, fw @ T((0.14, -vh / 2 + vh * (k + 0.5) / 5, 0)), 0.04, 0.01, 0.05, 0.056, "M_Trim")
+    # canos: canaleta → tanque; topo do domo → topo do tanque (vapor); tanque → saída
+    pipe(mb, [gend, Vector((gend.x + 0.25, gend.y, 0.65)), Vector((wx - wr - 0.02, wy, 0.65))], r=0.07)
+    pipe(mb, [C + Vector((0.22, 0.0, zt + 0.18)), Vector((C.x + 0.6, C.y, zt + 0.18)), Vector((C.x + 0.6, C.y, 2.1)),
+              Vector((wx, C.y, 2.1)), Vector((wx, wy, 2.1)), Vector((wx, wy, 1.8))], r=0.08)
+    pipe(mb, [Vector((wx + wr - 0.02, wy, TUBE_Z)), Vector((1.7, wy, TUBE_Z))], r=PIPE_R)
+    ring(mb, frame(Vector((1.55, wy, TUBE_Z)), X), PIPE_R, PIPE_R + 0.02, -0.04, 0.04, "M_PortIn", segs=12)
+    m.port("Pipe_Out_1", (2.0, wy, TUBE_Z), X, stub=0.3)
+    m.rate_panel((C.x, C.y, 2.55))
     return m.done()
 
 
@@ -1071,8 +1388,7 @@ def build_fabricador():
     gz = zw1 - 0.34
     blk(mb, ix0, ix1, iy0, iy1, zw0, zw0 + 0.02, "M_Joint")
     bblk(mb, ix0 + 0.08, ix1 - 0.08, iy0 + 0.1, iy1 - 0.1, zw0 + 0.02, zw0 + 0.07, "M_Metal", 0.01)
-    bblk(mb, -0.35, 0.05, -0.2, 0.15, zw0 + 0.07, zw0 + 0.16, "M_Metal", 0.01)
-    bblk(mb, -0.25, -0.05, -0.12, 0.08, zw0 + 0.16, zw0 + 0.3, "M_Metal", 0.02)
+    # (a peça sendo impressa é animada no Unity: FabricatorView + shader Marte/Printing)
     for x in (ix0 + 0.03, ix1 - 0.03):
         for y in (iy0 + 0.03, iy1 - 0.03):
             bar(mb, (x, y, zw0), (x, y, zw1), 0.015, "M_Metal", n=6)
@@ -1090,6 +1406,7 @@ def build_fabricador():
     lathe(hm, [(0.008, gz - 0.27), (0.004, gz - 0.29), (0.0, gz - 0.3)], "M_Hot", segs=8, fr=T((-0.1, 0, 0)))
     m.part("Gantry", gm, ((ix0 + ix1) / 2, 0, gz))
     m.part("PrintHead", hm, (-0.1, 0, gz), parent="Gantry")
+    m.sockets.append(("PrintBed", T(((ix0 + ix1) / 2, 0, zw0 + 0.07))))   # centro do topo da mesa (FabricatorView)
     # coluna de controle: tela, luz, botões
     screen(mb, F(0.775, y0, 1.0, (0, -1, 0)), 0.3, 0.22)
     for i, mat in enumerate(("M_Trim", "M_Glass", "M_Joint")):
@@ -1117,6 +1434,457 @@ def build_fabricador():
     return m.done()
 
 
+# ---------------------------------------------------------------- energia (D34, conceitos design/energia-v1)
+def solar_surface(mb, fr, w, h, cols=6, rows=10):
+    """Placa fotovoltaica centrada em `fr` (+Z = face que recebe o Sol, +Y = subida): costas escuras, células azuis,
+    grade metálica fina e moldura clara com cantoneiras amarelas."""
+    prism(mb, fr, rect(w, h), -0.07, -0.012, "M_Joint")
+    prism(mb, fr, rect(w - 0.1, h - 0.1), -0.012, 0.0, "M_Solar")
+    for i in range(1, cols):
+        x = -w / 2 + 0.05 + (w - 0.1) * i / cols
+        box(mb, fr @ T((x, 0, 0)), 0.018, h - 0.1, 0.0, 0.004, "M_Metal")
+    for j in range(1, rows):
+        y = -h / 2 + 0.05 + (h - 0.1) * j / rows
+        box(mb, fr @ T((0, y, 0)), w - 0.1, 0.012, 0.0, 0.003, "M_Metal")
+    prism(mb, fr, rect(w + 0.06, h + 0.06), -0.08, 0.018, "M_Panel", inner=rect(w - 0.1, h - 0.1))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box(mb, fr @ T((sx * (w / 2 - 0.08), sy * (h / 2 - 0.08), 0)), 0.26, 0.26, -0.09, 0.03, "M_Trim")
+    # longarinas nas costas
+    for x in (-w / 3, 0.0, w / 3):
+        box(mb, fr @ T((x, 0, 0)), 0.08, h - 0.2, -0.16, -0.07, "M_Metal")
+    box(mb, fr @ T((0, 0, 0)), w - 0.3, 0.1, -0.2, -0.07, "M_Joint")
+
+
+def junction_box(m, c, n=(0, -1, 0)):
+    """Caixa de junção clara com luz de estado e o cabo descendo; empty Power = ponto de ligação na rede."""
+    c, n = Vector(c), Vector(n).normalized()
+    fr = frame(c, n)
+    box(m.body, fr, 0.42, 0.5, -0.16, 0.0, "M_Panel")
+    box(m.body, fr @ T((0, 0.16, 0)), 0.44, 0.05, -0.165, 0.005, "M_Trim")
+    for q in ((-0.16, -0.19), (0.16, -0.19), (-0.16, 0.19), (0.16, 0.19)):
+        bolt(m.bolts, fr @ Vector((q[0], q[1], 0.0)), n, r=0.014, h=0.01)
+    m.status(fr @ Vector((0.1, -0.08, 0.0)), n, k=0.6)
+    bar(m.body, fr @ Vector((-0.1, -0.25, -0.08)), Vector((c.x, c.y, 0.05)) + n * -0.08, 0.035, "M_Dark", n=6)
+    m.sockets.append(("Power", frame(Vector((c.x, c.y, 0.05)), n)))
+
+
+def leveling_foot(mb, bolts, x, y):
+    prism(mb, T((x, y, 0)), circle(0.16, 10), 0.0, 0.05, "M_Metal")
+    prism(mb, T((x, y, 0)), circle(0.06, 8), 0.05, 0.16, "M_Metal")
+    prism(mb, T((x, y, 0)), circle(0.09, 10), 0.16, 0.26, "M_Trim")
+    for q in circle(0.12, 4, math.pi / 4):
+        bolt(bolts, Vector((x + q[0], y + q[1], 0.05)), UP, r=0.016, h=0.012)
+
+
+def build_painel_solar():
+    """Painel fixo (simples e barato): placa 3,6 × 2,6 m inclinada 30° num cavalete em A, pés niveladores.
+    Face voltada para −Y (frente da peça). Cabe na fundação 4×4."""
+    m = Mach("painel_solar")
+    mb = m.body
+    W, H, tilt = 3.6, 2.6, math.radians(30)
+    cz = 1.55
+    fr = T((0, 0.15, cz)) @ Matrix.Rotation(tilt, 4, "X")
+    solar_surface(mb, fr, W, H)
+    lo = fr @ Vector((0, -H / 2 + 0.2, -0.16))
+    hi = fr @ Vector((0, H / 2 - 0.2, -0.16))
+    for x in (-1.3, 1.3):
+        fy, ry = -1.2, 1.35
+        for y in (fy, ry):
+            leveling_foot(mb, m.bolts, x, y)
+        beam(mb, (x, fy, 0.26), (x, lo.y, lo.z), 0.1, 0.1, "M_Panel")
+        beam(mb, (x, ry, 0.26), (x, hi.y, hi.z), 0.1, 0.1, "M_Panel")
+        beam(mb, (x, fy, 0.45), (x, ry, 0.45), 0.08, 0.08, "M_Panel")
+        beam(mb, (x, fy + 0.1, 0.45), (x, hi.y - 0.2, (hi.z + 0.45) / 2 + 0.2), 0.06, 0.06, "M_Metal")
+        for p in ((x, lo.y, lo.z), (x, hi.y, hi.z)):
+            box(mb, frame(Vector(p), Vector((1, 0, 0))), 0.22, 0.22, -0.07, 0.07, "M_Trim")
+    beam(mb, (-1.3, 1.35, 0.45), (1.3, 1.35, 0.45), 0.07, 0.07, "M_Metal")
+    beam(mb, (-1.3, 1.35, 0.45), (1.3, hi.y - 0.05, hi.z - 0.1), 0.05, 0.05, "M_Metal")
+    junction_box(m, (1.3, 1.42, 1.0), (0, 1, 0))
+    return m.done()
+
+
+def build_painel_rastreador():
+    """Rastreador: mesma família do fixo, placa um pouco maior (4,0 × 2,9 m) num mastro com cabeça giratória.
+    Partes animáveis: Head (gira em Z, seguindo o Sol) e Panel (filho do Head, inclina em X no eixo do suporte)."""
+    m = Mach("painel_rastreador")
+    mb = m.body
+    # base aparafusada + mastro
+    prism(mb, T((0, 0, 0)), circle(0.95, 24), 0.0, 0.12, "M_Metal")
+    prism(mb, T((0, 0, 0)), circle(0.7, 24), 0.12, 0.22, "M_Joint")
+    for q in circle(0.82, 12, math.pi / 12):
+        bolt(m.bolts, Vector((q[0], q[1], 0.12)), UP, r=0.03, h=0.03)
+    for k in range(6):
+        a = math.radians(60 * k)
+        beam(mb, (0.3 * math.cos(a), 0.3 * math.sin(a), 0.22), (0.7 * math.cos(a), 0.7 * math.sin(a), 0.22), 0.05, 0.35, "M_Panel",
+             up=UP)
+    cyl(mb, (0, 0, 0.2), (0, 0, 2.3), 0.27, "M_Metal", n=20)
+    for z in (0.7, 1.6):
+        ring(mb, T((0, 0, 0)), 0.27, 0.32, z, z + 0.1, "M_Trim", segs=20)
+    ring(mb, T((0, 0, 0)), 0.27, 0.36, 2.15, 2.3, "M_Joint", segs=20)
+    junction_box(m, (0, -0.28, 1.15))
+    # cabeça giratória (coroa dentada + motor + garfo)
+    hm = MB()
+    prism(hm, T((0, 0, 0)), circle(0.48, 28), 2.3, 2.55, "M_Joint")
+    for k in range(28):
+        a = 2 * math.pi * k / 28
+        box(hm, frame(Vector((0.5 * math.cos(a), 0.5 * math.sin(a), 2.42)), Vector((math.cos(a), math.sin(a), 0))), 0.06, 0.2, -0.03, 0.04, "M_Metal")
+    prism(hm, T((0, 0, 0)), circle(0.42, 24), 2.55, 2.7, "M_Panel")
+    ring(hm, T((0, 0, 0)), 0.42, 0.45, 2.6, 2.66, "M_Trim", segs=24)
+    bblk(hm, 0.3, 0.75, -0.25, 0.25, 2.35, 2.85, "M_Panel", 0.03)       # motor
+    cyl(hm, (0.75, 0, 2.6), (0.85, 0, 2.6), 0.15, "M_Joint", n=12)
+    for x in (-0.55, 0.55):
+        bblk(hm, x - 0.09, x + 0.09, -0.16, 0.16, 2.6, 3.2, "M_Panel", 0.03)
+        cyl(hm, (x - 0.12, 0, 3.15), (x + 0.12, 0, 3.15), 0.13, "M_Trim", n=14)
+    bblk(hm, -0.64, 0.64, -0.2, 0.2, 2.62, 2.78, "M_Joint", 0.03)
+    m.part("Head", hm, (0, 0, 2.5))
+    # placa (inclinada 30° por padrão, voltada para −Y) + atuador
+    pm = MB()
+    W, H, tilt = 4.0, 2.9, math.radians(30)
+    axis = Vector((0, 0, 3.15))
+    fr = T(axis) @ Matrix.Rotation(tilt, 4, "X") @ T((0, 0, 0.32))
+    solar_surface(pm, fr, W, H, cols=7, rows=11)
+    cyl(pm, (-0.48, 0, 3.15), (0.48, 0, 3.15), 0.09, "M_Metal", n=12)
+    for x in (-0.4, 0.4):
+        beam(pm, (x, 0, 3.15), fr @ Vector((x, 0, -0.18)), 0.1, 0.1, "M_Panel")
+    a0 = Vector((0, 0.35, 2.75))
+    a1 = fr @ Vector((0, H / 2 - 0.6, -0.2))
+    mid = a0.lerp(a1, 0.55)
+    cyl(pm, a0, mid, 0.07, "M_Joint", n=10)
+    cyl(pm, mid, a1, 0.045, "M_Metal", n=10)
+    ring(pm, frame(mid, a1 - a0), 0.07, 0.085, -0.06, 0.0, "M_Trim", segs=10)
+    m.part("Panel", pm, axis, parent="Head")
+    return m.done()
+
+
+def build_bateria():
+    """Bateria da rede (10 kWh, D34): gabinete 1,8 × 1,8 × 2,5 m com aletas, cantoneiras amarelas e uma faixa de
+    5 segmentos de carga (Charge_1..5, de baixo para cima) que o Unity acende conforme o nível."""
+    m = Mach("bateria")
+    mb = m.body
+    blk(mb, -0.85, 0.85, -0.85, 0.85, 0.0, 0.12, "M_Joint")                 # skid
+    for x in (-0.6, 0.6):
+        blk(mb, x - 0.12, x + 0.12, -0.95, 0.95, 0.0, 0.08, "M_Metal")
+    cabinet(m, -0.9, 0.9, -0.9, 0.9, 0.12, 2.5)
+    for sx in (-1, 1):
+        louver(mb, F(sx * 0.9, 0.0, 1.35, (sx, 0, 0)), 1.2, 1.5, 10)
+    louver(mb, F(-0.35, -0.9, 0.75, (0, -1, 0)), 0.8, 0.6, 5)
+    # faixa de carga (frente, à direita)
+    fr = F(0.42, -0.9, 1.35, (0, -1, 0))
+    prism(mb, fr, cham(0.3, 1.55, 0.05), 0.0, 0.04, "M_Joint")
+    prism(mb, fr, rect(0.2, 1.45), 0.04, 0.045, "M_Dark")
+    for i in range(5):
+        y = -0.58 + i * 0.29
+        sm = MB()
+        box(sm, fr @ T((0, y, 0)), 0.16, 0.22, 0.045, 0.07, "M_Charge")
+        m.part(f"Charge_{i + 1}", sm, fr @ Vector((0, y, 0.05)))
+    screen(mb, F(-0.35, -0.9, 1.75, (0, -1, 0)), 0.5, 0.3)
+    # topo: grade do ventilador e olhais de içamento
+    prism(mb, T((0, 0, 0)), circle(0.42, 20), 2.5, 2.58, "M_Joint", inner=circle(0.36, 20))
+    for k in range(6):
+        a = math.radians(30 * k)
+        box(mb, frame(Vector((0, 0, 2.56)), UP, Vector((math.cos(a), math.sin(a), 0))), 0.03, 0.72, -0.02, 0.0, "M_Metal")
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            ring(mb, frame(Vector((sx * 0.68, sy * 0.68, 2.62)), Vector((1, 0, 0))), 0.06, 0.1, -0.02, 0.02, "M_Trim", segs=12)
+            blk(mb, sx * 0.68 - 0.05, sx * 0.68 + 0.05, sy * 0.68 - 0.05, sy * 0.68 + 0.05, 2.5, 2.55, "M_Joint")
+    # portas de cabo embaixo (atrás) — ponto de ligação
+    for x in (-0.35, 0.0, 0.35):
+        cyl(mb, (x, 0.9, 0.35), (x, 1.05, 0.35), 0.07, "M_Dark", n=10)
+        ring(mb, frame(Vector((x, 0.9, 0.35)), Vector((0, 1, 0))), 0.07, 0.1, 0.0, 0.05, "M_Trim", segs=10)
+        cyl(mb, (x, 1.05, 0.35), (x, 1.05, 0.08), 0.06, "M_Dark", n=8)
+    m.status((-0.75, -0.9, 2.3), (0, -1, 0), k=0.7)
+    m.sockets.append(("Power", frame(Vector((0, 1.05, 0.05)), Vector((0, 1, 0)))))
+    return m.done()
+
+
+# ---------------------------------------------------------------- D39 / faltantes (11/12/2026, conceitos em design/faltantes-v1)
+def hcyl(mb, x0, x1, y, z, r, mat="M_Panel", segs=20):
+    """Vaso horizontal ao longo de X com tampos abaulados."""
+    fr = frame(Vector((x0, y, z)), X)
+    L = x1 - x0
+    cap = r * 0.4
+    prof = [(0.0, -cap)]
+    for i in range(1, 4):
+        a = math.pi / 2 * i / 4
+        prof.append((r * math.sin(a), -cap * math.cos(a)))
+    prof += [(r, 0.0), (r, L)]
+    for i in range(1, 4):
+        a = math.pi / 2 * (4 - i) / 4
+        prof.append((r * math.sin(a), L + cap * math.cos(a)))
+    prof.append((0.0, L + cap))
+    lathe(mb, prof, mat, segs=segs, fr=fr)
+    return fr
+
+
+def deck_ring(mb, c, r, z, segs=12):
+    lathe(mb, [(r - 0.5, z - 0.08), (r, z - 0.08), (r, z), (r - 0.5, z)], "M_Metal", segs=segs, fr=T(c), closed=True)
+    pts = [(c[0] + r * math.cos(2 * math.pi * k / segs), c[1] + r * math.sin(2 * math.pi * k / segs)) for k in range(segs)]
+    railing(mb, pts, z, h=0.9, closed=True)
+
+
+def build_reator_quimico():
+    """Reator químico (D39, 8×4): duas colunas de reação, vaso horizontal com visor (Glow), trocador de calor,
+    armário de controle. Tubo de itens −X → +X; canos de fluido (entra −X, sai +X)."""
+    m = Mach("reator_quimico")
+    mb = m.body
+    for (x, y, r, h) in ((-2.4, 0.55, 0.78, 4.4), (-0.75, 0.75, 0.62, 3.8)):
+        tank(mb, (x, y, 0.35), r, h, mat="M_Panel", segs=24)
+        for z in (0.9, 0.35 + h * 0.5, 0.35 + h - 0.7):
+            ring(mb, T((x, y, 0)), r - 0.005, r + 0.04, z, z + 0.1, "M_Trim", segs=24)
+        prism(mb, F(x, y - r - 0.01, 0.35 + h * 0.68, (0, -1, 0)), cham(0.2, 0.75, 0.08), 0.0, 0.03, "M_Joint")
+        prism(m.glass, F(x, y - r - 0.03, 0.35 + h * 0.68, (0, -1, 0)), cham(0.14, 0.66, 0.06), 0.0, 0.01, "M_Charge")
+        for k in range(4):
+            a = math.radians(45 + 90 * k)
+            p = Vector((x + r * 0.8 * math.cos(a), y + r * 0.8 * math.sin(a), 0))
+            beam(mb, p, p + Vector((0, 0, 0.6)), 0.12, 0.12, "M_Joint")
+    deck_ring(mb, (-2.4, 0.55, 0), 1.25, 2.4)
+    pipe(mb, [(-2.4, 0.55, 4.9), (-2.4, 0.55, 5.25), (-0.75, 0.75, 5.25), (-0.75, 0.75, 4.3)], r=0.13)
+    # vaso horizontal com visor do líquido quente
+    fr = hcyl(mb, -0.2, 2.2, -0.85, 1.25, 0.72)
+    for t in (0.15, 1.2, 2.25):
+        ring(mb, fr @ T((0, 0, t)), 0.715, 0.76, -0.06, 0.06, "M_Trim", segs=20)
+    for x in (0.2, 1.8):
+        blk(mb, x - 0.18, x + 0.18, -1.35, -0.35, 0.0, 0.6, "M_Joint")
+    fw = F(1.0, -1.57, 1.25, (0, -1, 0))
+    prism(mb, fw, cham(1.35, 0.55, 0.14), 0.0, 0.08, "M_Trim", inner=cham(1.15, 0.38, 0.1))
+    gm = MB()
+    prism(gm, fw, cham(1.18, 0.4, 0.1), -0.03, 0.0, "M_Hot")
+    m.part("Glow", gm, fw @ Vector((0, 0, -0.02)))
+    # trocador de calor (serpentina de tubos) + radiador
+    for i in range(4):
+        z = 2.2 + 0.38 * i
+        bar(mb, (0.55, 0.75, z), (2.45, 0.75, z), 0.12, "M_Metal", n=12)
+        xe = 2.45 if i % 2 == 0 else 0.55
+        if i < 3:
+            bar(mb, (xe, 0.75, z), (xe, 0.75, z + 0.38), 0.12, "M_Metal", n=12)
+        for x in (0.9, 2.1):
+            ring(mb, frame(Vector((x, 0.75, z)), X), 0.12, 0.16, -0.05, 0.05, "M_Trim", segs=10)
+    for x in (0.7, 2.3):
+        bar(mb, (x, 0.75, 0.0), (x, 0.75, 3.5), 0.06, "M_Joint", n=6)
+    blk(mb, 1.0, 2.6, 0.2, 0.55, 0.3, 1.9, "M_Joint")
+    for i in range(10):
+        x = 1.08 + 1.44 * i / 9
+        blk(mb, x - 0.02, x + 0.02, 0.15, 0.6, 0.38, 1.82, "M_Metal")
+    cabinet(m, 2.75, 3.65, -0.9, 1.3, 0.0, 2.9)
+    louver(mb, F(3.65, 0.6, 1.7, (1, 0, 0)), 0.8, 0.7, 5)
+    screen(mb, F(3.2, -0.9, 1.9, (0, -1, 0)), 0.55, 0.35)
+    m.port("In_1", (-4, 0, TUBE_Z), -X, stub=0.6)
+    m.port("Out_1", (4, 0, TUBE_Z), X, stub=0.35)
+    m.port("Pipe_In_1", (-4, -1.5, TUBE_Z), -X, stub=0.4)
+    m.port("Pipe_Out_1", (4, -1.5, TUBE_Z), X, stub=0.4)
+    pipe(mb, [(-3.65, -1.5, TUBE_Z), (-2.4, -1.5, TUBE_Z), (-2.4, -0.3, TUBE_Z)])
+    pipe(mb, [(3.65, -1.5, TUBE_Z), (2.6, -1.5, TUBE_Z), (2.6, -0.85, 1.25)])
+    railing(mb, [(-3.9, -1.95), (3.9, -1.95)], 0.0, h=1.0)
+    m.status((3.2, 0.2, 2.9))
+    m.rate_panel((0.0, -1.2, 5.6))
+    return m.done()
+
+
+def build_separador():
+    """Separador (D39, 4×4): areia pesada sobe pelo elevador até a tremonha; tambor magnético (Drum, gira) à vista;
+    saída 1 (+X) ilmenita, saída 2 (+Y) cromita."""
+    m = Mach("separador")
+    mb = m.body
+    cabinet(m, -1.3, 1.3, -0.35, 1.1, 0.0, 2.3)                       # metade de trás (fechada)
+    for (x0, x1, z0, z1) in ((-1.3, 1.3, 0.0, 0.55), (-1.3, 1.3, 1.95, 2.3), (-1.3, -0.98, 0.55, 1.95), (0.98, 1.3, 0.55, 1.95)):
+        bblk(mb, x0, x1, -1.1, -0.35, z0, z1, "M_Panel", 0.02)      # moldura da frente em volta da câmara
+    blk(mb, -0.98, 0.98, -1.1, -0.35, 1.93, 1.95, "M_Light")
+    fw = F(0.0, -1.1, 1.25, (0, -1, 0))
+    prism(mb, fw, cham(2.1, 1.35, 0.25), 0.0, 0.08, "M_Trim", inner=cham(1.85, 1.1, 0.2))
+    prism(m.glass, fw, cham(1.9, 1.15, 0.2), -0.01, -0.004, "M_ViewGlass")
+    blk(mb, -1.0, 1.0, -0.95, 0.9, 0.12, 0.6, "M_Dark")     # fundo da câmara
+    for x, mat in ((-0.45, "M_Dark"), (0.45, "M_Ore")):    # montes: ilmenita (preta), cromita (marrom)
+        lathe(mb, [(0.0, 0.6), (0.38, 0.6), (0.0, 0.85)], mat, segs=10, fr=T((x, -0.3, 0)))
+    blk(mb, -0.04, 0.04, -0.9, 0.3, 0.6, 0.85, "M_Joint")
+    dm = MB()   # tambor magnético (animado: gira em X)
+    dfr = frame(Vector((-0.8, -0.3, 1.25)), X)
+    prism(dm, dfr, circle(0.42, 20), 0.0, 1.6, "M_Metal")
+    for t in (0.0, 0.4, 0.8, 1.2, 1.6):
+        ring(dm, dfr @ T((0, 0, t)), 0.41, 0.46, -0.04, 0.04, "M_Trim", segs=20)
+    m.part("Drum", dm, (0, -0.3, 1.25))
+    for x in (-0.95, 0.95):
+        cyl(mb, (x, -0.3, 1.25), (x * 1.3, -0.3, 1.25), 0.14, "M_Joint", n=12)
+    # tremonha
+    lathe(mb, [(0.55, 2.3), (1.1, 3.15), (1.15, 3.15), (1.15, 3.25), (0.0, 3.25)], "M_Panel", segs=4, a0=45, a1=405)
+    lathe(mb, [(0.0, 3.1), (1.0, 3.1), (0.0, 3.32)], "M_Dark", segs=4, a0=45, a1=405)
+    lathe(mb, [(1.12, 3.1), (1.2, 3.1), (1.2, 3.28), (1.12, 3.28)], "M_Trim", segs=4, a0=45, a1=405, closed=True)
+    # elevador: do tubo (−X) sobe e despeja na tremonha
+    m.port("In_1", (-2, 0, TUBE_Z), -X, stub=0.35)
+    cyl(mb, (-1.65, 0, TUBE_Z), (-1.65, 0, 3.6 + TUBE_R * 0.7), TUBE_R * 0.8, "M_Panel", n=16)
+    cyl(mb, (-1.65, 0, 3.6), (-0.4, 0, 3.6), TUBE_R * 0.7, "M_Panel", n=16)
+    for z in (1.8, 2.7):
+        ring(mb, T((-1.65, 0, 0)), TUBE_R * 0.8, TUBE_R * 0.8 + 0.05, z, z + 0.1, "M_Trim", segs=16)
+    prism(mb, frame(Vector((-0.4, 0, 3.6)), -UP), circle(TUBE_R * 0.75, 16), -0.1, 0.3, "M_Trim")
+    m.port("Out_1", (2, 0, TUBE_Z), X, stub=0.7)
+    m.port("Out_2", (0, 2, TUBE_Z), Y, stub=0.9)
+    railing(mb, [(-1.9, -1.9), (1.9, -1.9)], 0.0, h=1.0)
+    m.status((0.9, -0.6, 2.3))
+    m.rate_panel((0.0, 0.0, 4.2))
+    return m.done()
+
+
+def build_refinaria_eletrica():
+    """Refinaria elétrica (D39, 8×4): 4 células de eletrólise com sal fundido à mostra (Glow), barramentos e cabos,
+    3 ventiladores (Fan_1..3 giram), torre de gás. Pedra branca/olivina entram (−X), lingotes saem (+X)."""
+    m = Mach("refinaria_eletrica")
+    mb = m.body
+    gm = MB()
+    for i in range(4):
+        x0 = -2.4 + 1.38 * i
+        cabinet(m, x0, x0 + 1.28, -1.3, 0.9, 0.0, 2.2, seams=False)
+        fw = F(x0 + 0.64, -1.3, 1.25, (0, -1, 0))
+        prism(mb, fw, cham(1.0, 0.85, 0.14), 0.0, 0.07, "M_Joint", inner=cham(0.82, 0.68, 0.1))
+        prism(gm, fw, cham(0.84, 0.7, 0.1), -0.02, 0.0, "M_Hot")
+        box(mb, fw @ T((0, 0.52, 0)), 0.35, 0.05, 0.0, 0.03, "M_Charge")
+        louver(mb, F(x0 + 0.64, -1.3, 0.35, (0, -1, 0)), 0.6, 0.22, 3)
+        for dx in (0.2, 1.08):   # terminais dos barramentos
+            bblk(mb, x0 + dx - 0.12, x0 + dx + 0.12, -0.6, -0.3, 2.2, 2.5, "M_Trim", 0.02)
+    m.part("Glow", gm, (0.4, -1.32, 1.25))
+    for y in (-0.5, -0.4):     # cabos grossos ao longo das células
+        for z in (2.45, 2.6):
+            bar(mb, (-2.5, y, z), (3.1, y, z), 0.06, "M_Dark", n=8)
+    bar(mb, (-2.5, -0.45, 2.52), (-2.9, 0.6, 3.8), 0.1, "M_Dark", n=8)
+    cabinet(m, -1.6, 3.0, 0.1, 1.2, 2.2, 3.5, seams=False)
+    for k in range(3):
+        cx = -0.75 + 1.4 * k
+        ff = F(cx, 0.65, 3.5, (0, 0, 1))
+        prism(mb, ff, circle(0.5, 20), 0.0, 0.06, "M_Joint", inner=circle(0.43, 20))
+        prism(mb, ff, circle(0.44, 20), -0.15, -0.12, "M_Dark")
+        fm = MB()
+        for b in range(5):
+            a = 2 * math.pi * b / 5
+            box(fm, ff @ Matrix.Rotation(a, 4, "Z") @ T((0, 0.21, 0)), 0.12, 0.38, -0.04, -0.02, "M_Metal")
+        prism(fm, ff, circle(0.1, 12), -0.05, 0.0, "M_Trim")
+        m.part(f"Fan_{k + 1}", fm, ff @ Vector((0, 0, -0.03)))
+        for q in (-0.3, 0.0, 0.3):
+            box(mb, ff @ T((0, q, 0.05)), 0.86, 0.025, 0.0, 0.02, "M_Joint")
+    # torre de gás (esquerda, atrás do tubo)
+    tank(mb, (-3.3, 1.15, 0.0), 0.6, 4.2, mat="M_Panel", segs=20)
+    for z in (1.2, 2.6, 3.6):
+        ring(mb, T((-3.3, 1.15, 0)), 0.595, 0.64, z, z + 0.09, "M_Trim", segs=20)
+    prism(m.glass, F(-3.3, 0.54, 2.9, (0, -1, 0)), cham(0.16, 0.6, 0.06), 0.0, 0.01, "M_Charge")
+    pipe(mb, [(-3.3, 1.15, 4.4), (-3.3, 1.15, 4.7), (-2.4, 0.5, 4.7), (-2.4, 0.5, 3.5)], r=0.1)
+    ladder(mb, (-2.0, 1.0, 0.0), (-2.0, 1.0, 3.5), (-1, 0, 0), cage=False)
+    m.port("In_1", (-4, 0, TUBE_Z), -X, stub=1.4)
+    m.port("Out_1", (4, 0, TUBE_Z), X, stub=0.8)
+    m.status((-2.2, -0.9, 2.2))
+    m.rate_panel((0.8, -0.6, 4.3))
+    return m.done()
+
+
+def build_aquecedor_metano():
+    """Aquecedor de metano (fim do MVP, 4×4): base + torre octogonal com fogo à mostra e boca quente no topo
+    (Glow), Smoke_Point para a pluma. Metano (Pipe_In_1) e oxigênio (Pipe_In_2) entram por −X."""
+    m = Mach("aquecedor_metano")
+    mb = m.body
+    a0 = 22.5
+    cabinet(m, -1.45, 1.45, -1.35, 1.35, 0.0, 1.9)
+    zs, zt, Rb, Rt = 1.9, 5.4, 1.35, 0.72
+    lathe(mb, [(0.0, zs), (Rb, zs), (Rb, zs + 0.9), (Rt, zt), (0.0, zt)], "M_Panel", segs=8, a0=a0, a1=a0 + 360)
+    for z0, z1, mat in ((zs, zs + 0.1, "M_Joint"), (zs + 0.85, zs + 0.97, "M_Trim"), (4.1, 4.2, "M_Joint"), (zt - 0.12, zt, "M_Trim")):
+        rz = lambda z: Rb if z <= zs + 0.9 else Rb + (Rt - Rb) * (z - zs - 0.9) / (zt - zs - 0.9)
+        lathe(mb, [(rz(z0) - 0.02, z0), (rz(z0) + 0.035, z0), (rz(z1) + 0.035, z1), (rz(z1) - 0.02, z1)], mat, segs=8,
+              a0=a0, a1=a0 + 360, closed=True)
+    for k in range(8):
+        th = math.radians(a0 + 45 * k)
+        d = Vector((math.cos(th), math.sin(th), 0))
+        bar(mb, d * (Rb + 0.02) + Vector((0, 0, zs)), d * (Rb + 0.02) + Vector((0, 0, zs + 0.9)), 0.07, "M_Joint", n=4)
+        bar(mb, d * (Rb + 0.02) + Vector((0, 0, zs + 0.9)), d * (Rt + 0.02) + Vector((0, 0, zt)), 0.07, "M_Joint", n=4)
+    gm = MB()
+    # gaiola do queimador no topo: anel quente entre montantes
+    lathe(gm, [(0.62, zt + 0.1), (0.62, zt + 0.75), (0.0, zt + 0.75)], "M_Hot", segs=16)
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        bar(mb, (0.68 * math.cos(a), 0.68 * math.sin(a), zt), (0.68 * math.cos(a), 0.68 * math.sin(a), zt + 0.95), 0.05, "M_Joint", n=6)
+    ring(mb, T((0, 0, 0)), 0.62, 0.78, zt + 0.85, zt + 0.98, "M_Trim", segs=16)
+    ring(mb, T((0, 0, 0)), 0.6, 0.76, zt, zt + 0.1, "M_Joint", segs=16)
+    # visor de fogo (frente)
+    fw = F(0, -1.36, 1.05, (0, -1, 0))
+    prism(mb, fw, cham(1.5, 0.95, 0.18), 0.0, 0.08, "M_Trim", inner=cham(1.25, 0.72, 0.14))
+    prism(gm, fw, cham(1.28, 0.75, 0.14), -0.02, 0.0, "M_Hot")
+    m.part("Glow", gm, (0, 0, zt + 0.4))
+    m.sockets.append(("Smoke_Point", frame(Vector((0, 0, zt + 1.0)), UP)))
+    deck_ring(mb, (0, 0, 0), 1.6, zs + 0.95, segs=8)
+    ladder(mb, (-1.55, -0.9, 0.0), (-1.55, -0.9, zs + 0.95), (-1, 0, 0), cage=False)
+    pipe(mb, [(1.2, 1.2, 1.9), (1.2, 1.2, 4.0), (0.6, 0.6, 4.0)], r=0.12)
+    cabinet(m, 0.6, 1.7, -1.95, -1.4, 0.0, 1.3, corners=False, seams=False)
+    screen(mb, F(1.15, -1.95, 0.95, (0, -1, 0)), 0.6, 0.35)
+    for nm, y in (("Pipe_In_1", -0.5), ("Pipe_In_2", 0.5)):
+        m.port(nm, (-2, y, TUBE_Z), -X, stub=0.3)
+        pipe(mb, [(-1.7, y, TUBE_Z), (-1.45, y, TUBE_Z)])
+    m.status((1.15, -1.7, 1.3))
+    m.rate_panel((0.0, -0.2, zt + 1.7))
+    return m.done()
+
+
+def build_habitat_coberto():
+    """Habitat coberto de solo (12×12): módulo enterrado sob anel de tijolos marcianos e monte de regolito; só a
+    câmara de entrada (−Y), duas janelas e as luzes ficam de fora. Exterior apenas (interior = módulo da base)."""
+    m = Mach("habitat_coberto")
+    mb = m.body
+    rnd = random.Random(39)
+    R = 5.6
+    # anel de tijolos (5 fiadas desencontradas)
+    for row in range(5):
+        n = 46
+        for k in range(n):
+            a = 2 * math.pi * (k + 0.5 * (row % 2)) / n
+            if abs(math.degrees(a) - 270) < 13:
+                continue  # abertura da entrada
+            rr = R - row * 0.12
+            c = Vector((rr * math.cos(a), rr * math.sin(a), 0))
+            fr = Matrix.Translation(c) @ Matrix.Rotation(a + math.pi / 2, 4, "Z")
+            box(mb, fr, 0.74 + rnd.uniform(-0.03, 0.03), 0.4, row * 0.3, row * 0.3 + 0.28, "M_Brick")
+    # monte de regolito irregular
+    prof = []
+    for i in range(13):
+        t = i / 12
+        prof.append(((R - 0.55) * math.cos(t * math.pi / 2) ** 0.8, 1.35 + 3.4 * math.sin(t * math.pi / 2)))
+    prof[-1] = (0.0, prof[-1][1])
+    i0 = len(mb.v)
+    lathe(mb, prof, "M_Ore", segs=40)
+    for i in range(i0, len(mb.v)):
+        v = mb.v[i]
+        r2 = math.hypot(v[0], v[1])
+        if r2 > 0.2:
+            k = 1.0 + rnd.uniform(-0.05, 0.05)
+            mb.v[i] = Vector((v[0] * k, v[1] * k, v[2] + rnd.uniform(-0.12, 0.12)))
+    # câmara de entrada saindo do monte (−Y)
+    efr = frame(Vector((0, -3.6, 1.75)), -Y)
+    prism(mb, efr, cham(2.3, 2.6, 0.6), 0.0, 2.6, "M_Panel")
+    for t in (0.3, 1.4, 2.5):
+        prism(mb, efr @ T((0, 0, t)), cham(2.42, 2.72, 0.62), -0.06, 0.06, "M_Trim")
+    df = efr @ T((0, 0, 2.6))
+    prism(mb, df, cham(1.5, 2.0, 0.35), 0.0, 0.06, "M_Trim", inner=cham(1.2, 1.75, 0.3))
+    prism(mb, df, cham(1.22, 1.78, 0.3), -0.02, 0.0, "M_Dark")
+    for x in (-0.68, 0.68):
+        box(mb, df @ T((x, 0, 0)), 0.06, 1.2, 0.0, 0.04, "M_Charge")
+    box(mb, df @ T((0, 1.05, 0)), 0.6, 0.06, 0.0, 0.04, "M_Charge")
+    # plataforma + escada
+    blk(mb, -1.3, 1.3, -7.4, -6.2, 0.55, 0.65, "M_Metal")
+    for i in range(4):
+        y = -7.4 - 0.32 * (i + 1)
+        blk(mb, -0.75, 0.75, y, y + 0.3, 0.55 - 0.14 * (i + 1), 0.6 - 0.14 * (i + 1), "M_Metal")
+    for x in (-1.3, 1.3):
+        for y in (-7.35, -6.25):
+            bar(mb, (x, y, 0.0), (x, y, 0.55), 0.05, "M_Joint", n=6)
+    railing(mb, [(-1.3, -6.2), (-1.3, -7.4), (-0.8, -7.4)], 0.65, h=1.0)
+    railing(mb, [(1.3, -6.2), (1.3, -7.4), (0.8, -7.4)], 0.65, h=1.0)
+    # janelas hexagonais na encosta
+    for a in (215, 325):
+        th = math.radians(a)
+        n = Vector((math.cos(th), math.sin(th), 0.55)).normalized()
+        c = Vector((4.25 * math.cos(th), 4.25 * math.sin(th), 3.3))
+        wfr = frame(c, n)
+        prism(mb, wfr, circle(0.42, 6), -0.4, 0.08, "M_Trim", inner=circle(0.32, 6))
+        prism(mb, wfr, circle(0.33, 6), -0.4, 0.02, "M_Glass")
+    cyl(mb, (0, 0, 4.6), (0, 0, 5.6), 0.06, "M_Metal", n=8)
+    m.status((0.0, -3.6, 3.15))
+    m.sockets.append(("Door", frame(Vector((0, -6.2, 0.65)), -Y)))
+    return m.done()
+
+
 PIECES = {
     "fundacao_4x4": build_fundacao,
     "poste_energia": build_poste,
@@ -1130,9 +1898,19 @@ PIECES = {
     "montadora": build_montadora,
     "moxie": build_moxie,
     "sabatier": build_sabatier,
+    "extrator_umidade": build_extrator_umidade,
+    "extrator_umidade_domo": build_extrator_umidade_domo,
     "fabricador": build_fabricador,
+    "painel_solar": build_painel_solar,
+    "painel_rastreador": build_painel_rastreador,
+    "bateria": build_bateria,
+    "reator_quimico": build_reator_quimico,
+    "separador": build_separador,
+    "refinaria_eletrica": build_refinaria_eletrica,
+    "aquecedor_metano": build_aquecedor_metano,
+    "habitat_coberto": build_habitat_coberto,
 }
-MACHINES = ["minerador", "sinterizadora", "forno_reducao", "montadora", "moxie", "sabatier", "fabricador"]
+MACHINES = ["minerador", "sinterizadora", "forno_reducao", "montadora", "moxie", "sabatier", "extrator_umidade", "fabricador"]
 
 
 def build(name):

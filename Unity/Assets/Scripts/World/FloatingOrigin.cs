@@ -26,6 +26,7 @@ namespace Marte.World
 
             OffsetX -= shift.x;
             OffsetZ -= shift.z;
+            PublishOffset();
             Physics.SyncTransforms();
         }
 
@@ -34,6 +35,11 @@ namespace Marte.World
         {
             OffsetX = 0;
             OffsetZ = 0;
+            PublishOffset();
         }
+
+        // World-space textures (Marte/Terrain) add this so they don't jump when the world shifts.
+        static readonly int OriginId = Shader.PropertyToID("_MarteOrigin");
+        static void PublishOffset() => Shader.SetGlobalVector(OriginId, new Vector4((float)OffsetX, 0f, (float)OffsetZ, 0f));
     }
 }

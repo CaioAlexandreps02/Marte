@@ -95,6 +95,9 @@ namespace Marte.Game
             var soil = Element("legend-item legend-deposit legend-deposit--soil", legend);
             Glyph("ore", soil);
             Text("Solo marciano (sempre visível)", "", soil);
+            var basalt = Element("legend-item legend-deposit legend-deposit--basalt", legend);
+            Glyph("ore", basalt);
+            Text("Basalto (sempre visível)", "", basalt);
             var target = Element("legend-item", legend);
             Glyph("pin", target);
             Text("Destino (botão direito)", "", target);
@@ -150,8 +153,8 @@ namespace Marte.Game
         {
             Vector3 p = SimGrid.CellCenter(node.X, node.Y);
             Vector2 px = KmToContent(TrueToReferenceKm(p.x, p.z));
-            bool soil = node.Item == "martian_soil";
-            var marker = Element("map-marker map-deposit " + (soil ? "map-deposit--soil" : "map-deposit--iron"), root.Q("map-markers"));
+            string kind = node.Item == "martian_soil" ? "soil" : node.Item == "basalt" ? "basalt" : "iron";
+            var marker = Element("map-marker map-deposit map-deposit--" + kind, root.Q("map-markers"));
             marker.style.left = px.x - 11f;
             marker.style.top = px.y - 11f;
             Glyph("ore", marker);

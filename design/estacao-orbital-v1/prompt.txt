@@ -1,0 +1,17 @@
+Concept art for a Mars colony game (semi-realistic stylized, like Subnautica / Planet Crafter): the ORBITAL STATION around Mars where the opening cutscene starts. The astronaut looks at Mars through a big window, then boards a descent capsule. Match the approved style of the attached references EXACTLY:
+- Human tech = off-white/light-grey worn panels, bolts, yellow-orange accents and handrails, cyan only on screens, status lights and glass edges (`ref_modulos_base.jpg`, `ref_interior.jpg`).
+- The astronaut and suit exactly like `ref_astronauta.jpg` (white suit, orange accents).
+- The descent capsule exactly like `ref_capsula.jpg` (same shape and colours) — it is docked to the station.
+- Mars seen from orbit: realistic ochre/caramel planet, thin pale-blue atmosphere limb, dark space, a few stars, Phobos small and dark where it fits. No Earth-like clouds.
+- No readable text, no logos, no red except tiny alarm lights. 1600x900 PNG.
+
+Use your image generation tool. Save in THIS directory, do not overwrite existing files:
+
+1. `est_01_folha.png` — concept SHEET of the station seen from outside, 3 views (3/4, side, top): a compact modular station (3-5 cylindrical modules, a central hub, a big round observation window module facing the planet, solar panel wings, radiators, a docking port with the descent capsule attached). Plain dark background.
+2. `est_02_exterior_marte.png` — the station in orbit with Mars filling the lower half of the frame, the capsule docked, sunlight from the side, cinematic wide shot.
+3. `est_03_janela_interior.png` — INTERIOR of the observation module: dim cabin, the astronaut floating seen from behind/over the shoulder, helmet off held under the arm, looking at Mars through a big round window; soft cyan interior lights, warm planet light on the face. This is the first shot of the game — make it emotional and quiet.
+4. `est_04_reflexo.png` — close-up: the astronaut's face reflected on the window glass, Mars behind the reflection (character face neutral, no specific real person).
+5. `est_05_corredor.png` — interior corridor/hub with handrails, hatches, cargo nets, the astronaut floating towards the docking hatch carrying the helmet; at the end the open hatch shows the capsule interior lit.
+6. `est_06_desacoplamento.png` — the capsule just undocked, small thrusters puffing, drifting away from the station towards Mars below; the station still large in the frame.
+
+After finishing, list all files saved. Do not write any other files.

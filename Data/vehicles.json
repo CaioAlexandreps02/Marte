@@ -1,0 +1,24 @@
+// PROVISÓRIO — veículos dirigíveis (D32). Energia em Wh, potência em W.
+// capacityWh / drainW = autonomia acelerando (3000 / 9000 W = 20 min). Parado o motor não gasta.
+// chargeW: recarga parado a até chargeRangeM metros de um poste de recarga (charging_post): 3000 / 18000 W = 10 min.
+// maxSpeedKmh: só a física do Unity usa.
+// Maiores = mais bateria, mais lentos (rodas Wheel_* + empty Driver em ferramentas/blender/veiculos.py):
+//   rover_miner        6000 Wh / 12000 W = 30 min, recarga 20 min, 18 km/h
+//   rover_pressurized 12000 Wh / 15000 W = 48 min, recarga 40 min, 20 km/h (base móvel, D23)
+//   cargo_truck       10000 Wh / 15000 W = 40 min, recarga 33 min, 15 km/h
+// terraformer_tractor fica de fora: tem esteiras (Track_L/R), não Wheel_*, e não tem empty Driver (autônomo, D14).
+// D39 (PROVISÓRIO):
+//   trunkSlots: espaços do porta-malas (mesma grade/pilhas do inventário do jogador).
+//   Vida em ‰ (1000 = novo, 0 = não anda). Batida no Unity: dano = (km/h do impacto − crashMinKmh) × crashDamagePerKmh.
+//     rover aberto batendo a 25 km/h: (25 − 12) × 25 = 325‰ → 3 batidas fortes quebram.
+//   repairPer10: itens por cada 10% de dano, arredondado para cima (vida 640 = 36% → 4 × repairPer10).
+[
+  { "id": "rover_open", "capacityWh": 3000, "drainW": 9000, "chargeW": 18000, "chargeRangeM": 8, "maxSpeedKmh": 25,
+    "trunkSlots": 8, "crashMinKmh": 12, "crashDamagePerKmh": 25, "repairPer10": { "iron_plate": 2, "iron_pipe": 1 } },
+  { "id": "rover_miner", "capacityWh": 6000, "drainW": 12000, "chargeW": 18000, "chargeRangeM": 10, "maxSpeedKmh": 18,
+    "trunkSlots": 16, "crashMinKmh": 12, "crashDamagePerKmh": 20, "repairPer10": { "iron_plate": 3, "iron_pipe": 1 } },
+  { "id": "rover_pressurized", "capacityWh": 12000, "drainW": 15000, "chargeW": 18000, "chargeRangeM": 10, "maxSpeedKmh": 20,
+    "trunkSlots": 20, "crashMinKmh": 12, "crashDamagePerKmh": 15, "repairPer10": { "iron_plate": 4, "iron_pipe": 2 } },
+  { "id": "cargo_truck", "capacityWh": 10000, "drainW": 15000, "chargeW": 18000, "chargeRangeM": 10, "maxSpeedKmh": 15,
+    "trunkSlots": 40, "crashMinKmh": 10, "crashDamagePerKmh": 15, "repairPer10": { "iron_plate": 4, "iron_pipe": 2 } }
+]

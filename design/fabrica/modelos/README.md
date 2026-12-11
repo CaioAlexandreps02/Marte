@@ -60,10 +60,11 @@ blender -b --python ferramentas/blender/render_fabrica.py -- v5 pecas moxie   # 
 | `bandeja` | bandeja maglev 0,43×0,33 m com borda ciano; origem = topo (o item senta na origem) | — | `Bandeja` | 132 |
 | `minerador` | 1×1; **fica direto no nó** com skid/pernas próprios (topo do skid = 0,65 m = topo da fundação, então as portas alinham); pórtico em A 4,3 m, coluna da broca até 6 m, caixa do transportador | `Out_1` (+X) | `Body`, `Legs`, **`DrillHead`** (pivô no topo do eixo, gira em Z / desce), `StatusLight`, `RatePanel` | 7.580 |
 | `sinterizadora` | 1×2; elevador + moega com minério, prensa com câmara aberta (resistências quentes, tijolos, vidro), unidade de resfriamento | `In_1` (−X), `Out_1` (+X) | `Body`, `Glass`, `StatusLight`, `RatePanel` | 9.268 |
-| `forno_reducao` | 2×2; octogonal afunilado, 7,5 m até a chaminé; visor de fogo, deck com guarda-corpo e luzes, escada de marinheiro com gaiola, armário de controle | `In_1` minério (−X), `Out_1` ferro (+X), `Pipe_In_1` **H₂** (−X, y=+2,6), `Pipe_Out_1` **vapor d'água** (+X, y=−2,6) | `Body`, `StatusLight`, `RatePanel` | 9.680 |
+| `forno_reducao` | 2×2; octogonal afunilado, 7,5 m até a chaminé; visor de fogo, deck com guarda-corpo e luzes, escada de marinheiro com gaiola, armário de controle | `In_1` minério (−X), `Out_1` ferro (+X), `Pipe_In_1` **H₂** (−X, y=+2,6), `Pipe_Out_1` **vapor d'água** (+X, y=−2,6) | `Body`, **`Glow`** (metal derretido do visor, emissão animada), `StatusLight`, `RatePanel`; empty **`Smoke_Point`** (boca da chaminé) | 9.680 |
 | `montadora` | 2×2; gabinete 7×4×3,25 m com janelão e 2 braços robóticos, esteira com peças | `In_1` (−X, y=0), `In_2` (−X, y=−1,4), `Out_1` (+X) | `Body`, `Glass`, **`RobotArm_1/2` → `_Upper` → `_Fore`** (hierarquia, pivôs na base/ombro/cotovelo), `StatusLight`, `RatePanel` | 10.728 |
-| `moxie` | 1×1; gabinete com grades de entrada de ar (frente e lado), pilha de eletrólise, tanque de O₂ | `Pipe_Out_1` O₂ (+X) — o CO₂ entra pelas grades | `Body`, `StatusLight`, `RatePanel` | 5.116 |
-| `sabatier` | 1×2; dois tanques Ø 1,9 m, reator em serpentina entre eles, condensador aletado | `Pipe_In_1` H₂, `Pipe_In_2` CO₂ (−X, z 1,0/1,8), `Pipe_Out_1` água, `Pipe_Out_2` metano (+X) | `Body`, `StatusLight`, `RatePanel` | 7.504 |
+| `moxie` | 1×1; gabinete com ventoinha atrás da grade (frente) e grade de ar (lado), pilha de eletrólise com faixa ciano, tanque de O₂ | `Pipe_Out_1` O₂ (+X) — o CO₂ entra pelas grades | `Body`, **`Fan`** (pás, gira no eixo −Y, pivô no cubo), **`Glow`** (faixa ciano da pilha), `StatusLight`, `RatePanel` | 6.472 |
+| `sabatier` | 1×2; dois tanques Ø 1,9 m, reator em serpentina entre eles, condensador aletado | `Pipe_In_1` H₂, `Pipe_In_2` CO₂ (−X, z 1,0/1,8), `Pipe_Out_1` água, `Pipe_Out_2` metano (+X) | `Body`, **`Coil`** (serpentina de cobre `M_Coil`, brilho aceso pelo Unity), **`Gauge_Needle`** (ponteiro do manômetro, gira em −Y), **`Valve`** (castelo da válvula de alívio, sobe em Z), `StatusLight`, `RatePanel`; empty **`Steam_Point`** | 7.964 |
+| `extrator_umidade` | 1×1 (conceito `fluidos-v1/flu_02`); ponte com 3 trados aquecidos num leito de solo, coletor de vapor alto com janela ciano, condensador aletado, tanque de água com visor de nível, guarda-corpos | `Pipe_Out_1` água (+X, y=0,9) | `Body`, `Glass`, **`Auger_1..3`** (giram em Z, pivô no topo do eixo), **`WaterLevel`** (água do visor, escala em Z a partir da base), `StatusLight`, `RatePanel`; empty **`Steam_Point`** (respiro do condensador) | 8.172 |
 | `fabricador` | 2,0×1,45×1,62 m (fora a gaveta), corpo escuro com moldura amarelo-laranja, visor, tela, dentro do módulo (sem fundação) | `Pipe_In_1` (−X, alimentação de material, cano pequeno) | `Body`, `Glass`, **`Gantry` → `PrintHead`** (pórtico anda em Y, cabeçote em X), **`OutputTray`** (gaveta, pode deslizar em X), `StatusLight`, `RatePanel` | 3.968 |
 
 Metas: ≤ ~25k por máquina (a maior tem 10,7k) e ≤ 5k pra fundação/poste/tubos (todos dentro).
@@ -87,6 +88,53 @@ porta→tubo→tubo→porta. Resultado da v4:
 - Estúdio 3/4 de cada peça: `v4_<peca>.png` (máquinas mostradas em cima das fundações, como no conceito).
 - Rodadas anteriores: `v1_*` (primeiro bloco), `v2_*` (proporções do minerador/MOXIE, janelas maiores,
   vidro menos leitoso), `v3_*` (braços robóticos visíveis, fabricador, luz da noite).
+
+## Logística: canos, tanque de fluido e conector do tubo (11/12/2026, D35/D36)
+
+Conceito aprovado: `design/fabrica/fluidos-v1/` (`flu_01_kit`, `flu_03_tanque`, `flu_04_patio`). Script próprio
+`ferramentas/blender/logistica.py` (não mexe em `fabrica.py`), renders `render_logistica.py`, FBX em `Art/Fabrica/`.
+
+- **Canos** (Ø 0,25 m, capa isolante bege, flanges escuras, eixo a **1,0 m do apoio** = altura das portas `Pipe_*`
+  das máquinas): `cano_reto` (4 m, 1.616 tris), `cano_curva` (90°, raio 0,6 m; 1.816), `cano_t` (2.272),
+  `cano_valvula` (1 m, `Handwheel` gira em Z; 1.808), `cano_suporte` (672), `cano_parede` (placa 1,0 × 1,5 m; 1.772).
+  Sockets `Socket_A`/`Socket_B` (+ `Socket_C` no T; `Socket_Pipe` no suporte), +Z pra fora, +Y pra cima — o mesmo
+  padrão dos tubos. **Faixas e setas de fluxo num material só, `M_FluidBand` (branco)**: o Unity tinge pela rede
+  (azul água, branco O₂, verde metano). Um FBX por peça.
+- **`tanque_fluido`** (id `gas_tank`, agora "Tanque de fluido"): 1,5 × 1,5 m, 2,36 m; cintas, 2 faixas `M_FluidBand`,
+  visor na frente com `FluidLevel` (pivô na base da coluna, escalar em Z de 0 a 1; `M_FluidBand`), vidro
+  `M_ViewGlass`, `StatusLight`; portas `Pipe_In_1` (−X, anel azul) e `Pipe_Out_1` (+X, laranja) a 1,0 m. 4.008 tris.
+- **`tubo_transporte_conector`** (id `tube_connector`, antes um cubo): caixa de 0,82 m no estilo do tubo, num pé; 4
+  bocas com placa e anel coloridos, fundo escuro e trilho maglev ciano; `Socket_A` (−X, **azul = entrada**),
+  `Socket_B` (+X), `Socket_C` (−Y), `Socket_D` (+Y) (laranja = saídas), a 0,5 m do centro e eixo a 1,0 m. Bate com as
+  `ports` do catálogo pela regra Blender (x, y, z) → Unity (−x, z, −y) (`check_ports()` em `logistica.py`); sem
+  divergência. Na simulação o conector é simétrico (qualquer boca entra/sai); as cores seguem o uso da vitrine (A
+  recebe). 5.088 tris. Nome `tubo_transporte_conector` (família do tubo) porque outra sessão chegou a criar um
+  `conector_tubo` em `fabrica.py`.
+- Renders (OptiX) em `logistica/`: `v1` (bloco; faixas sem cor por erro no tingimento do render), `v2` (cores das
+  3 redes, placas coloridas no conector), `v3` (setas menores no T, trilho maglev nas bocas) — `v3` em qualidade
+  final: `v3_folha.jpg` (kit nas 3 cores), `v3_tanques.jpg` (3 tanques com válvulas nas portas),
+  `v3_conector_com_tubos.jpg` (4 tubos encaixados pela regra de socket) e `v3_<peça>.jpg`.
+- **Diferenças em relação ao conceito:** o reto não tem pés próprios (como o tubo, usa o `cano_suporte` separado), e
+  o suporte é alto (~0,9 m) porque o eixo fica a 1,0 m para casar com as portas das máquinas — no conceito os canos
+  correm baixos; o T é horizontal (no conceito o ramo sobe); setas e faixas mais simples; tanque um pouco mais baixo
+  e com o skid quadrado sem grade.
+
+## Extrator de umidade v2 — "domo coletor" (11/12/2026)
+
+Conceito `design/fabrica/extrator-umidade-v2/umi_B.jpg`. Peça nova `extrator_umidade_domo` em `fabrica.py` (o
+`extrator_umidade` v1, com brocas, continua; o `moisture_extractor` segue apontando pro v1). FBX
+`Art/Fabrica/extrator_umidade_domo.fbx`, **construível** como `moisture_extractor_dome` (D40: as duas versões no jogo pro
+Caio comparar; vitrine do basalto, logo ao sul do v1). 1×1 (4 m), 8.788 tris. Domo de vidro baixo (`M_ViewGlass`, R 1,35 m) com 8 nervuras escuras sobre base
+circular bege com presilhas laranja e luzes âmbar (`M_Hot`); solo dentro com respiros; canaleta de água (`M_Charge`)
+por dentro do vidro até o tanque lateral com visor; cano de vapor do topo do domo ao tanque; saída `Pipe_Out_1` (+X,
+1,0 m, anel laranja) e luz de estado no topo. Partes: `Glow` (solo aquecido, `M_Hot`), `WaterLevel` (pivô na base do
+visor, escala Z), `Drips` (26 gotas no vidro, pivô no centro da base do domo: deslizar em −Z e voltar), `Steam_Point`
+(empty no respiro do topo), `StatusLight`, `RatePanel`. O `MachineAnimator` anima os dois
+(v2: `Glow` pulsa quente, `Drips` desliza em −Z e recomeça, `WaterLevel` e vapor como no v1).
+Renders em `extrator_umidade_domo/` (`v1` sem nervuras: o vidro some no render; `v2` nervuras e cano de vapor por
+cima do tanque; `v3` luzes âmbar, final): `v3_34.jpg`, `v3_perto.jpg`, **`v3_lado_a_lado_v1_v2.jpg`**.
+Diferenças: o vidro é quase invisível no Blender (no conceito ele reflete muito); domo mais alto em relação à base;
+sem vapor modelado (fica pro `Steam_Point`/partículas); canaleta em arco simples.
 
 ## Diferenças em relação ao conceito (honesto)
 

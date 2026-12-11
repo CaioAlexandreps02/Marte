@@ -3,6 +3,8 @@
 Uso (da raiz do repo):
     blender -b --python ferramentas/blender/montar_doca.py
 
+OBSOLETO (D27, 11/12/2026): o rover pressurizado não tem mais colar/Socket_Dock; mantido só como histórico.
+
 Monta domo_pequeno -Socket_E- tubo_curto -Socket_B- rover_pressurizado.Socket_Dock, SÓ pelos sockets
 (mesma regra de montar_base.snap: M_peça = M_alvo · RotY(180°) · M_socket⁻¹). Confere: pares de sockets
 (distância/ângulo), rodas no chão (z = 0), rover nivelado, folga entre o rover e o módulo.

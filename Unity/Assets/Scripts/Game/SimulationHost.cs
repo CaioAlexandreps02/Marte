@@ -34,6 +34,8 @@ namespace Marte.Game
             LocalPlayerId = World.Apply(Command.AddPlayer()).EntityId;
             // The base sector and its neighbours start scanned (Data/satellite.json: baseSector, initialRadius).
             SpawnStartingBase();
+            if (GetComponent<SunCycle>() == null) gameObject.AddComponent<SunCycle>();   // sun + energy HUD (D34)
+            if (GetComponent<SuitView>() == null) gameObject.AddComponent<SuitView>();   // suit battery: indoors + HUD
         }
 
         // D19: what the robots built before the player arrived (Data/start.json → structures), around the landing pad,
@@ -50,6 +52,28 @@ namespace Marte.Game
             }
             foreach (var c in Data.Start.BaseBox)
                 World.Apply(Command.GiveItems(LocalPlayerId, Data.ItemIndex(c.Item), c.Count));
+            if (Data.Demo.Enabled) SpawnDemo();
+        }
+
+        // TEST ONLY — factory showcase (Data/demo.json, "enabled": false turns it off). Each area is centered on its
+        // deposit's cell (where ResourceNodeViews draws it) on ONE flat plane, so the tube ports line up: the highest
+        // terrain point under the area (nothing gets buried; foundation legs and the extractor float on a slope).
+        void SpawnDemo()
+        {
+            foreach (var a in Data.Demo.Areas)
+            {
+                var cell = SimGrid.ToCell(world.ReferenceToWorld(a.XKm, a.ZKm));
+                Vector3 c = SimGrid.CellCenter(cell.x, cell.y);
+                float lo = float.MaxValue, hi = float.MinValue;
+                foreach (var s in a.Structures)
+                {
+                    float h = world.SampleHeight(c + new Vector3(s.X / 1000f, 0f, s.Z / 1000f));
+                    lo = Mathf.Min(lo, h); hi = Mathf.Max(hi, h);
+                }
+                if (hi - lo > 0.5f) Debug.LogWarning($"Demo '{a.Name}': terrain varies {hi - lo:0.0} m under the area (placed at the highest point).");
+                foreach (var e in World.SpawnDemo(a, Mathf.RoundToInt(c.x * 1000f), Mathf.RoundToInt(hi * 1000f), Mathf.RoundToInt(c.z * 1000f)))
+                    Debug.LogWarning($"Demo '{a.Name}': {e}");
+            }
         }
 
         // Data/nodes.json positions are reference-frame km (like marcos.json); the simulation works in grid cells.
@@ -63,7 +87,7 @@ namespace Marte.Game
             for (int i = 0; i < defs.Count; i++)
             {
                 var cell = SimGrid.ToCell(world.ReferenceToWorld(defs[i].XKm, defs[i].ZKm));
-                int sector = defs[i].Item == "martian_soil" ? -1 : Data.Satellite.SectorAt(defs[i].XKm, defs[i].ZKm);
+                int sector = defs[i].Item == "martian_soil" || defs[i].Item == "basalt" ? -1 : Data.Satellite.SectorAt(defs[i].XKm, defs[i].ZKm);
                 nodes[i] = new ResourceNode { X = cell.x, Y = cell.y, Item = defs[i].Item, Grade = defs[i].Grade, Sector = sector };
             }
             return nodes;
@@ -82,6 +106,17 @@ namespace Marte.Game
             }
             if (ticks == MaxTicksPerFrame) accumulator = 0f;   // don't spiral after a long hitch
             if (ticks > 0) Ticked?.Invoke();
+        }
+
+        /// <summary>Sleeping (bed, D21): runs the simulation fast until sunrise — the factory keeps working meanwhile.
+        /// ponytail: single-player only; in co-op it becomes a command everyone agrees to.</summary>
+        public void SkipToSunrise()
+        {
+            int guard = (int)Data.Power.SolTicks;
+            while (World.IsNight && guard-- > 0) World.Tick();
+            accumulator = 0f;
+            Ticked?.Invoke();
+            StateChanged?.Invoke();
         }
 
         /// <summary>Tells the simulation the local player's cell (SimGrid, x = east, y = north). Only sends a command when the cell changed.</summary>

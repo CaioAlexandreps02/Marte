@@ -5,12 +5,14 @@
         <ui:Label name="hud-action" class="hud-action" text="" picking-mode="Ignore" />
         <ui:Label name="hud-build" class="hud-build" text="" picking-mode="Ignore" />
         <ui:Label name="hud-airlock" class="hud-airlock" text="" picking-mode="Ignore" />
+        <ui:Label name="hud-vehicle" class="hud-vehicle" text="" picking-mode="Ignore" />
+        <ui:Label name="hud-power" class="hud-power" text="" picking-mode="Ignore" />
         <ui:VisualElement name="hud-waypoint" class="hud-waypoint" picking-mode="Ignore">
             <ui:Label text="◎" class="hud-waypoint-icon" picking-mode="Ignore" />
             <ui:Label name="hud-waypoint-text" class="hud-waypoint-text" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
-            <ui:Label name="hud-hint" class="hud-hint" text="Tab: PAD   ·   botão esquerdo: coletar   ·   X: desmontar   ·   F2: itens de teste   ·   F3: construção livre" picking-mode="Ignore" />
+            <ui:Label name="hud-hint" class="hud-hint" text="Tab: PAD   ·   botão esquerdo: coletar   ·   E: painel da máquina / pegar pilha   ·   X: desmontar   ·   F2: itens de teste   ·   F3: construção livre" picking-mode="Ignore" />
         </ui:VisualElement>
 
         <!-- PAD (D20): aparelho no antebraço esquerdo. Abre com zoom a partir do canto inferior esquerdo. -->
@@ -146,33 +148,15 @@
                                 <ui:VisualElement class="catalog">
                                     <ui:Label name="catalog-heading" class="h2" />
                                     <ui:VisualElement name="building-grid" class="building-grid" />
-                                    <ui:VisualElement name="build-detail" class="build-detail">
-                                        <ui:Label name="build-description" class="muted wrap" />
-                                        <ui:Button name="place-plan" class="control control--primary">
-                                            <ui:VisualElement class="glyph glyph--small glyph--build" picking-mode="Ignore" />
-                                            <ui:Label text="Colocar planta" class="control-text" picking-mode="Ignore" />
-                                        </ui:Button>
-                                    </ui:VisualElement>
                                 </ui:VisualElement>
-                                <!-- ponytail: fila do Fabricador estática (D19 ainda não está na simulação). Ligar a QueuePrint/CancelPrint quando existir. -->
+                                <!-- Fabricador (D19/D37): pedidos e fila reais (TabletController.Fabricator.cs). -->
                                 <ui:VisualElement class="fabricator">
                                     <ui:VisualElement class="glyph glyph--printer" picking-mode="Ignore" />
                                     <ui:Label text="Fabricador" class="h2" />
-                                    <ui:Label text="(impressora 3D)" class="muted" />
-                                    <ui:Button name="print-new" class="control"><ui:Label text="+ Pedido" class="control-text" picking-mode="Ignore" /></ui:Button>
-                                    <ui:VisualElement class="print-order">
-                                        <ui:VisualElement class="print-line"><ui:Label text="Viga de aço ×10 (lote 1/2)" class="print-name" /><ui:Label text="0:22" class="print-time" /></ui:VisualElement>
-                                        <ui:VisualElement class="meter"><ui:VisualElement class="meter-fill" style="width: 68%;" /></ui:VisualElement>
-                                    </ui:VisualElement>
-                                    <ui:VisualElement class="print-order">
-                                        <ui:VisualElement class="print-line"><ui:Label text="Tubo ×6" class="print-name" /><ui:Label text="0:53" class="print-time" /></ui:VisualElement>
-                                        <ui:VisualElement class="meter"><ui:VisualElement class="meter-fill" style="width: 0%;" /></ui:VisualElement>
-                                    </ui:VisualElement>
-                                    <ui:VisualElement class="print-order">
-                                        <ui:VisualElement class="print-line"><ui:Label text="Lingote de ferro ×8" class="print-name" /><ui:Label text="1:41" class="print-time" /></ui:VisualElement>
-                                        <ui:VisualElement class="meter"><ui:VisualElement class="meter-fill" style="width: 0%;" /></ui:VisualElement>
-                                    </ui:VisualElement>
-                                    <ui:Label text="Material sai do inventário no pedido · peças prontas ficam na bandeja do Fabricador (exemplo — D19 ainda não implementado)" class="muted wrap small" />
+                                    <ui:Label name="print-status" text="(impressora 3D)" class="muted wrap" />
+                                    <ui:VisualElement name="print-recipes" />
+                                    <ui:VisualElement name="print-queue" />
+                                    <ui:Label text="Material sai do inventário no pedido (✕ devolve o que faltava) · peças prontas ficam na bandeja do Fabricador: olhe para ele + E" class="muted wrap small" />
                                 </ui:VisualElement>
                             </ui:VisualElement>
                         </ui:VisualElement>

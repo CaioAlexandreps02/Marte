@@ -23,6 +23,7 @@ from rasterio.transform import from_origin
 from rasterio.warp import Resampling, reproject
 from scipy.ndimage import affine_transform, distance_transform_edt, gaussian_filter, spline_filter
 
+import estratos
 AQUI = Path(__file__).resolve().parent
 URL_HIRISE = ("https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/mars2020_trn/HiRISE/"
               "JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif")
@@ -666,6 +667,13 @@ def main():
         print(f"  faixa {tz + 1}/{TZ}  HiRISE {100 * peso_hirise[tz].mean():.0f}%  ({time.time() - t0:.0f}s)", flush=True)
     ex = cfg["exagero_vertical"]
     est = aplicar_edicoes(z, d, edicoes, a.cache, lambda m: stamp_mesa_ctx(a.cache / "ctx_20m.tif", g, m), ex, ox, oz)
+    # cenario: mesas em camadas fora da area jogavel + terracos leves nas mesas listadas (mapa.json -> estratos)
+    resumo_estratos = estratos.aplicar_mapa(z, d, ox, oz, cfg, edicoes.get("mesas", []),
+                                            [(n["nome"], n["poligono_km"]) for n in edicoes.get("nivelamentos", [])])
+    print(f"estratos: {resumo_estratos}  ({time.time() - t0:.0f}s)")
+    for nome, p in resumo_estratos.get("protegidos", {}).items():
+        if p:
+            print(f"AVISO: estratos mexem na zona nivelada '{nome}' (peso {p}): ajuste fora_inicio_m / mesas_jogaveis")
     z.flush()
     verificacao = verificar_edicoes(z, d, edicoes, est, nivel_agua, ex, ox, oz)
     frac_hirise = soma_w / ((Nz - 1) * Nx)
@@ -784,6 +792,7 @@ def main():
         "mapa": cfg,
         "edicoes": edicoes,
         "verificacao_edicoes": verificacao,
+        "estratos": resumo_estratos,
     }
     (a.saida / "metadata.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps({k: meta[k] for k in ("altura", "agua", "inicio_jogador")}, indent=1, ensure_ascii=False))

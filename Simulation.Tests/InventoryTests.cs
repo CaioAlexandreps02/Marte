@@ -98,6 +98,27 @@ namespace Marte.Simulation.Tests
         }
 
         [Test]
+        public void SetHotbarSlot_ValidatesSlotAndItem_AndGoesInTheSave()
+        {
+            var (w, p) = NewPlayer();
+            Assert.That(w.GetPlayer(p)!.Hotbar, Is.EqualTo(Enumerable.Repeat(-1, Player.HotbarSlots)), "começa vazia");
+            Assert.That(w.Apply(Command.SetHotbarSlot(p, 0, Ore)).Ok);
+            Assert.That(w.Apply(Command.SetHotbarSlot(p, 7, Soil)).Ok, "o item não precisa estar no inventário");
+            Assert.That(w.Apply(Command.SetHotbarSlot(p, -1, Ore)).Reason, Is.EqualTo("invalid_slot"));
+            Assert.That(w.Apply(Command.SetHotbarSlot(p, Player.HotbarSlots, Ore)).Reason, Is.EqualTo("invalid_slot"));
+            Assert.That(w.Apply(Command.SetHotbarSlot(p, 1, Data.Items.Count)).Reason, Is.EqualTo("invalid_item"));
+            Assert.That(w.Apply(Command.SetHotbarSlot(p, 1, -2)).Reason, Is.EqualTo("invalid_item"));
+            Assert.That(w.Apply(Command.SetHotbarSlot(999, 1, Ore)).Reason, Is.EqualTo("unknown_player"));
+            var loaded = World.Load(Data, w.Save());
+            var bar = loaded.GetPlayer(p)!.Hotbar;
+            Assert.That(bar[0], Is.EqualTo(Ore));
+            Assert.That(bar[7], Is.EqualTo(Soil));
+            Assert.That(bar.Skip(1).Take(6), Is.All.EqualTo(-1));
+            Assert.That(loaded.Apply(Command.SetHotbarSlot(p, 0, -1)).Ok, "-1 tira da barra");
+            Assert.That(loaded.GetPlayer(p)!.Hotbar[0], Is.EqualTo(-1));
+        }
+
+        [Test]
         public void Save_RoundTripsPlayersAndInventory()
         {
             var (w, p) = NewPlayer();

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -47,7 +48,7 @@ namespace Marte.Simulation
     /// <summary>
     /// Construção colocada livremente no mundo pelo PAD (D21/D24): módulos da base, máquinas, veículos, móveis.
     /// Posição na coordenada verdadeira do mapa (origem no centro, x leste, z norte) em milímetros; giro em décimos de grau.
-    /// Inteiros para ser determinístico (D5). Ainda não tem função de fábrica — a ligação com as máquinas vem no passo 8.
+    /// Inteiros para ser determinístico (D5). Máquinas, tubos e conectores da fábrica: D36, World.Factory.cs.
     /// </summary>
     public sealed class Structure
     {
@@ -62,6 +63,67 @@ namespace Marte.Simulation
         public int AirPending = -1; // -1 nenhuma · 0 porta externa · 1 escotilha interna
         public List<int> Occupants = new List<int>();   // jogadores dentro da câmara (o Unity avisa: SetAirlockOccupant)
         public int EmptyTicks;      // ticks com porta aberta e ninguém dentro
+        // Veículo (Data/vehicles.json, D32) e bateria da rede (Data/power.json, D34): carga em W·tick.
+        public long Charge;
+        public bool MotorOn;
+        // Veículo (D39): vida em milésimos (1000 = novo, 0 = não anda) e porta-malas (mesmos espaços do inventário).
+        public int Health = World.FullHealth;
+        public Slot[] Trunk = new Slot[0];
+        // Energia (D34): fração recebida no último tick, em milésimos (1000 = tudo). RtgW = RTG embutido (só a peça do início).
+        public int Power = 1000;
+        public int RtgW;
+        // Robô (Data/power.json "robots"): o que está fazendo, o poste escolhido e onde trabalha (para voltar).
+        public RobotMode Robot;
+        public int RobotTarget = -1;
+        public int HomeX, HomeZ;
+        // Montagem aos poucos (D41): ticks de laser que faltam (0 = pronta e funcionando) e o total, para mostrar.
+        public int BuildLeft, BuildTotal;
+        // Máquina (D36): receita escolhida, progresso (soma do ‰ de energia × % do nível por tick; a receita fica pronta em
+        // ticks × 100000) e estoques de entrada/saída por índice de item. Extrator: item e teor do depósito embaixo.
+        public string? Recipe;
+        public int Progress;
+        public int[] In = new int[0];
+        public int[] Out = new int[0];
+        public MachineState State;
+        public int Item = -1;
+        public Grade Grade;
+        public int Tier = 1;        // 1 = Mk1 (D37: kit de melhoria sobe no lugar)
+        public int NextOut;         // conector: próxima saída do round-robin
+        // Tubo: itens dentro (índice do item) e posição de cada um em mm a partir do Socket_A, em ordem de posição.
+        public List<int> Cargo = new List<int>();
+        public List<int> CargoPos = new List<int>();
+        // Fabricador (D19/D37): fila de pedidos (o material já saiu do inventário), tamanho do lote atual (0 = nenhum) e
+        // quantas peças dele já foram para a bandeja (Out).
+        public List<FabJob> Jobs = new List<FabJob>();
+        public int LotPieces, LotDone;
+    }
+
+    /// <summary>Pedido na fila do Fabricador: receita de Data/fabricator.json e peças que ainda faltam.</summary>
+    public sealed class FabJob
+    {
+        public string Recipe = "";
+        public int Count;
+    }
+
+    /// <summary>Estado de uma máquina (D36): luz verde = Working; âmbar = NoInput/OutputFull/LowPower; vermelha = NoPower.</summary>
+    public enum MachineState { Working, NoInput, OutputFull, LowPower, NoPower }
+    public enum RobotMode { Work, ToCharger, Charging, ToHome }
+
+    /// <summary>Cabo de energia (D40) entre as tomadas de duas estruturas. Items = cabos gastos (voltam ao remover).</summary>
+    public sealed class Cable
+    {
+        public int Id;
+        public int A, B;
+        public int Items;
+    }
+
+    /// <summary>Uma rede elétrica: fundações encostadas (e o que está em cima) + cabos (D40) e o balanço do último tick.
+    /// Calculada, não salva.</summary>
+    public sealed class PowerNetwork
+    {
+        public List<int> Members = new List<int>();   // ids, em ordem
+        public long GenW, DemandW, SuppliedW;           // geração, pedido e entregue no último tick
+        public long StoredWh, CapacityWh;               // baterias
     }
 
     /// <summary>Etapas da câmara de ar. Sair: Pressurized → Depressurizing → Depressurized. Entrar: Depressurized →
@@ -81,8 +143,12 @@ namespace Marte.Simulation
         public List<int> ScannedSectors = new List<int>();
         public int ScanningSector = -1;
         public int ScanProgress;  // ticks
+        // Análise com o laser (D41): materiais já analisados (em ordem de análise) e Ciência acumulada (D28).
+        public List<string> Analyzed = new List<string>();
+        public int Science;
         public List<int> ScanQueue = new List<int>();   // setores esperando, na ordem em que foram pedidos
         public List<Structure> Structures = new List<Structure>();   // ordenada por Id
+        public List<Cable> Cables = new List<Cable>();               // idem (D40)
         /// <summary>Teste/depuração: construir sem gastar materiais (e desmontar sem devolver).</summary>
         public bool FreeBuild;
     }
@@ -93,7 +159,13 @@ namespace Marte.Simulation
         Place, Remove, Rotate, PickUpDrop, AddPlayer, MoveSlot, GiveItems,
         SetPlayerCell, SplitSlot, DropSlot, EquipCargoModule, UnequipCargoModule, SortInventory, ScanSector,
         StartCollect, StopCollect, CancelScan, SetRecipe, PlaceStructure, RemoveStructure, SpawnStructure,
-        OperateDoor, CycleAirlock, SetAirlockOccupant, SetFreeBuild,
+        OperateDoor, CycleAirlock, SetAirlockOccupant, SetFreeBuild, MoveStructure, SetVehicleMotor,
+        MachineInsert, MachineTake, UpgradeMachine, FabricatorEnqueue, FabricatorCancel,
+        DamageVehicle, RepairVehicle, TrunkPut, TrunkTake,
+        SetPlayerIndoors, DockSuit, WearSuit,
+        StartAssemble, StartAnalyze, HolsterLaser,
+        ConnectCable, RemoveCable,
+        SetHotbarSlot,
     }
 
     /// <summary>Comando = dado puro e serializável. Única forma de mudar o estado. No co-op vai pela rede.</summary>
@@ -151,8 +223,60 @@ namespace Marte.Simulation
             new Command { Kind = CommandKind.SetAirlockOccupant, Id = structureId, PlayerId = playerId, Count = inside ? 1 : 0 };
         /// <summary>Painel da câmara de ar: fecha as duas portas e cicla para o outro estado (sair ou entrar).</summary>
         public static Command CycleAirlock(int structureId) => new Command { Kind = CommandKind.CycleAirlock, Id = structureId };
-        /// <summary>Troca a receita do forno. O que estava dentro vai pro chão (como ao remover).</summary>
+        /// <summary>O Unity avisa quando o jogador entra ou sai de um lugar pressurizado (lá dentro o traje não gasta).</summary>
+        public static Command SetPlayerIndoors(int playerId, bool indoors) => new Command { Kind = CommandKind.SetPlayerIndoors, PlayerId = playerId, Count = indoors ? 1 : 0 };
+        /// <summary>Tira o traje e pendura na estação do traje (só dentro da base); ele recarrega pela rede.</summary>
+        public static Command DockSuit(int playerId, int stationId) => new Command { Kind = CommandKind.DockSuit, PlayerId = playerId, Id = stationId };
+        public static Command WearSuit(int playerId) => new Command { Kind = CommandKind.WearSuit, PlayerId = playerId };
+        /// <summary>Laser (D41): montar a estrutura apontada (segurando; StopCollect para qualquer uso do laser).</summary>
+        public static Command StartAssemble(int playerId, int structureId) => new Command { Kind = CommandKind.StartAssemble, PlayerId = playerId, Id = structureId };
+        /// <summary>Laser (D41): analisar o depósito da célula (segurando).</summary>
+        public static Command StartAnalyze(int playerId, int x, int y) => new Command { Kind = CommandKind.StartAnalyze, PlayerId = playerId, X = x, Y = y };
+        /// <summary>Guarda (true) ou saca (false) o laser. Guardado não coleta, não analisa nem monta.</summary>
+        /// <summary>Espaço `slot` da barra de itens aponta para o tipo `item` (-1 = limpa). O item não precisa estar no
+        /// inventário (o espaço fica apagado com 0).</summary>
+        public static Command SetHotbarSlot(int playerId, int slot, int item) =>
+            new Command { Kind = CommandKind.SetHotbarSlot, PlayerId = playerId, From = slot, Item = item };
+        public static Command HolsterLaser(int playerId, bool holster) => new Command { Kind = CommandKind.HolsterLaser, PlayerId = playerId, Count = holster ? 1 : 0 };
+        /// <summary>Troca a receita. Grade antiga (Building): o que estava dentro vai pro chão. Máquina (Structure, D36): o
+        /// progresso zera e os estoques ficam (dá para tirar à mão).</summary>
         public static Command SetRecipe(int id, string recipe) => new Command { Kind = CommandKind.SetRecipe, Id = id, Recipe = recipe };
+        /// <summary>Veículo dirigido/estacionado (D32): nova posição da estrutura em mm e giro em décimos de grau.</summary>
+        public static Command MoveStructure(int id, int xMm, int yMm, int zMm, int yawTenths) =>
+            new Command { Kind = CommandKind.MoveStructure, Id = id, X = xMm, Y = yMm, Z = zMm, Rotation = yawTenths };
+        /// <summary>Motor do veículo ligado (acelerando: gasta bateria) ou desligado (parado perto de um poste: recarrega).</summary>
+        public static Command SetVehicleMotor(int id, bool on) => new Command { Kind = CommandKind.SetVehicleMotor, Id = id, Count = on ? 1 : 0 };
+        /// <summary>Do inventário para a entrada da máquina: até `count` do item (o que couber). Items do resultado = quanto foi.</summary>
+        public static Command MachineInsert(int playerId, int machineId, int item, int count) =>
+            new Command { Kind = CommandKind.MachineInsert, PlayerId = playerId, Id = machineId, Item = item, Count = count };
+        /// <summary>Da saída (ou da entrada, fromInput) da máquina para o inventário: até `count` (o que couber).</summary>
+        public static Command MachineTake(int playerId, int machineId, int item, int count, bool fromInput = false) =>
+            new Command { Kind = CommandKind.MachineTake, PlayerId = playerId, Id = machineId, Item = item, Count = count, From = fromInput ? 1 : 0 };
+        /// <summary>Kit de melhoria (D37): gasta 1 upgradeItem do inventário e sobe a máquina um nível, no lugar.</summary>
+        /// <summary>Pede `count` peças ao Fabricador; o material (inputCount × count) sai do inventário na hora (D19).</summary>
+        public static Command FabricatorEnqueue(int playerId, int fabricatorId, string recipe, int count) =>
+            new Command { Kind = CommandKind.FabricatorEnqueue, PlayerId = playerId, Id = fabricatorId, Recipe = recipe, Count = count };
+        /// <summary>Cancela o pedido `index` da fila; o material das peças que faltavam volta ao inventário (o resto, chão).</summary>
+        public static Command FabricatorCancel(int playerId, int fabricatorId, int index) =>
+            new Command { Kind = CommandKind.FabricatorCancel, PlayerId = playerId, Id = fabricatorId, From = index };
+        public static Command UpgradeMachine(int playerId, int machineId) =>
+            new Command { Kind = CommandKind.UpgradeMachine, PlayerId = playerId, Id = machineId };
+        /// <summary>Batida (D39): tira `amount` ‰ da vida do veículo (o Unity calcula pelo impacto, Data/vehicles.json).</summary>
+        public static Command DamageVehicle(int vehicleId, int amount) => new Command { Kind = CommandKind.DamageVehicle, Id = vehicleId, Count = amount };
+        /// <summary>Bancada de mecânico (D39): gasta World.RepairCost do inventário e volta a vida a 1000. Só na garagem.</summary>
+        public static Command RepairVehicle(int playerId, int vehicleId) => new Command { Kind = CommandKind.RepairVehicle, PlayerId = playerId, Id = vehicleId };
+        /// <summary>Porta-malas (D39): a pilha do espaço do jogador vai para o veículo (o que couber). Items = quanto foi.</summary>
+        public static Command TrunkPut(int playerId, int vehicleId, int playerSlot) => new Command { Kind = CommandKind.TrunkPut, PlayerId = playerId, Id = vehicleId, From = playerSlot };
+        /// <summary>Porta-malas (D39): a pilha do espaço do veículo vai para o inventário (o que couber). Items = quanto foi.</summary>
+        public static Command TrunkTake(int playerId, int vehicleId, int trunkSlot) => new Command { Kind = CommandKind.TrunkTake, PlayerId = playerId, Id = vehicleId, From = trunkSlot };
+        /// <summary>Cabo de energia (D40) entre as tomadas de duas estruturas; gasta 1 cabo a cada cable.mmPerItem do
+        /// comprimento (Data/power.json) do inventário. EntityId = id do cabo.</summary>
+        public static Command ConnectCable(int playerId, int structA, int structB) =>
+            new Command { Kind = CommandKind.ConnectCable, PlayerId = playerId, From = structA, To = structB };
+        /// <summary>Início/vitrine/testes: cabo já instalado, sem custo (como SpawnStructure). Alcance e tomadas valem.</summary>
+        public static Command SpawnCable(int structA, int structB) => ConnectCable(0, structA, structB);
+        /// <summary>Tira o cabo; os cabos voltam ao inventário (o que não couber vai pro chão). Items = quanto voltou.</summary>
+        public static Command RemoveCable(int playerId, int cableId) => new Command { Kind = CommandKind.RemoveCable, PlayerId = playerId, Id = cableId };
     }
 
     public readonly struct CommandResult
@@ -166,7 +290,7 @@ namespace Marte.Simulation
         public static CommandResult Fail(string reason) => new CommandResult(false, reason, 0, null);
     }
 
-    public sealed class World
+    public sealed partial class World
     {
         public const int TicksPerSecond = 20;
         static readonly int[] Dx = { 0, 1, 0, -1 };
@@ -196,6 +320,12 @@ namespace Marte.Simulation
                 byId.Add(b.Id, b); grid.Add((b.X, b.Y), b);
                 if (b.Type == BuildingType.Smelter && b.Recipe == null) b.Recipe = data.Buildings[b.Type].Recipes[0];   // saves antigos
             }
+            foreach (var st in s.Structures)   // itens novos no fim de items.json: estoques crescem
+            {
+                if (st.In.Length > 0 && st.In.Length < data.Items.Count) { Array.Resize(ref st.In, data.Items.Count); Array.Resize(ref st.Out, data.Items.Count); }
+                if (data.Vehicles.TryGetValue(st.Def, out var v) && st.Trunk.Length < v.TrunkSlots)   // saves antigos / porta-malas maior
+                    st.Trunk = st.Trunk.Concat(Inventory.Create(v.TrunkSlots - st.Trunk.Length)).ToArray();
+            }
         }
 
         public GameData Data { get; }
@@ -211,6 +341,10 @@ namespace Marte.Simulation
         public Building? At(int x, int y) => grid.TryGetValue((x, y), out var b) ? b : null;
         // ponytail: busca linear nos nós; indexar por célula quando houver milhares
         public ResourceNode? NodeAt(int x, int y) => s.Nodes.FirstOrDefault(n => n.X == x && n.Y == y);
+        /// <summary>O que se coleta à mão na célula: o nó, ou solo marciano em qualquer chão sem nó (D26, Caio 11/12/2026).</summary>
+        public ResourceNode CollectTarget(int x, int y) =>
+            NodeAt(x, y) ?? new ResourceNode { X = x, Y = y, Item = "martian_soil", Grade = Grade.Low };
+
         public int HandTicks(ResourceNode node) => Data.Collection.HandTicksPerItem[node.Grade];
         /// <summary>O nó aparece no mapa (e destacado no terreno): sempre visível ou setor já varrido pelo satélite.</summary>
         public bool IsDiscovered(ResourceNode node) =>
@@ -240,23 +374,30 @@ namespace Marte.Simulation
 
         public CommandResult Apply(Command c)
         {
+            if (c.Kind == CommandKind.SpawnStructure || c.Kind == CommandKind.PlaceStructure
+                || c.Kind == CommandKind.RemoveStructure || c.Kind == CommandKind.MoveStructure) { networks = null; lines = null; }   // refaz as redes e os tubos
+            if (c.Kind == CommandKind.ConnectCable || c.Kind == CommandKind.RemoveCable) { networks = null; return CableCommand(c); }
             if (c.Kind == CommandKind.Place) return Place(c);
             if (c.Kind == CommandKind.AddPlayer)
             {
                 var p = new Player
                 {
                     Id = s.NextId++, Inventory = Inventory.Create(Data.Player.InventorySlots), CargoModules = new bool[Data.Player.CargoModuleSockets],
+                    SuitCharge = Data.Suit.Capacity,
                 };
                 s.Players.Add(p);
                 return CommandResult.Success(p.Id);
             }
             if (c.Kind == CommandKind.ScanSector || c.Kind == CommandKind.CancelScan) return Scan(c);
+            if (c.Kind == CommandKind.SetPlayerIndoors || c.Kind == CommandKind.DockSuit || c.Kind == CommandKind.WearSuit) return Suit(c);
+            if (c.Kind == CommandKind.StartAssemble || c.Kind == CommandKind.StartAnalyze || c.Kind == CommandKind.HolsterLaser) return Laser(c);
             if (c.Kind == CommandKind.SpawnStructure) return Spawn(c);
             if (c.Kind == CommandKind.SetFreeBuild) { s.FreeBuild = c.Count == 1; return CommandResult.Success(0); }
             if (c.Kind == CommandKind.OperateDoor || c.Kind == CommandKind.CycleAirlock || c.Kind == CommandKind.SetAirlockOccupant) return Airlock(c);
+            if (c.Kind == CommandKind.MoveStructure || c.Kind == CommandKind.SetVehicleMotor || c.Kind == CommandKind.DamageVehicle) return Vehicle(c);
             if (c.Kind != CommandKind.Remove && c.Kind != CommandKind.Rotate && c.Kind != CommandKind.SetRecipe) return ApplyPlayer(c);
             var b = Get(c.Id);
-            if (b == null) return CommandResult.Fail("unknown_entity");
+            if (b == null) return c.Kind == CommandKind.SetRecipe ? SetMachineRecipe(c) : CommandResult.Fail("unknown_entity");
             if (c.Kind == CommandKind.SetRecipe)
             {
                 if (b.Type != BuildingType.Smelter) return CommandResult.Fail("no_recipe_choice");
@@ -290,27 +431,35 @@ namespace Marte.Simulation
             switch (c.Kind)
             {
                 case CommandKind.StartCollect:
-                    var node = NodeAt(c.X, c.Y);
-                    if (node == null) return CommandResult.Fail("no_resource_node");
+                    if (p.SuitDock >= 0) return CommandResult.Fail("no_suit");
+                    if (p.SuitCharge <= 0) return CommandResult.Fail("suit_empty");
+                    if (p.LaserHolstered) return CommandResult.Fail("laser_holstered");
+                    var node = CollectTarget(c.X, c.Y);
                     if (!Inventory.HasRoom(inv, Data, Data.ItemIndex(node.Item))) return CommandResult.Fail("inventory_full");
                     if (!p.Collecting || p.CollectX != c.X || p.CollectY != c.Y) p.CollectProgress = 0;
+                    StopLaser(p);
                     p.Collecting = true; p.CollectX = c.X; p.CollectY = c.Y;
                     return CommandResult.Success(p.Id);
 
-                case CommandKind.StopCollect:
-                    p.Collecting = false; p.CollectProgress = 0;
+                case CommandKind.StopCollect:   // para qualquer uso do laser (coletar, analisar, montar)
+                    StopLaser(p);
                     return CommandResult.Success(p.Id);
 
                 case CommandKind.PlaceStructure:
                 {
                     if (c.Recipe == null || !Data.CatalogById.TryGetValue(c.Recipe, out var def) || def.Model == "")
                         return CommandResult.Fail("unknown_structure");
+                    if (s.FreeBuild) return Spawn(c);   // modo de teste: ignora custo e pesquisa
                     if (def.Locked) return CommandResult.Fail("locked");
-                    if (s.FreeBuild) return Spawn(c);
+                    if (!Unlocked(def.Id)) return CommandResult.Fail("not_analyzed");
+                    var placement = PlacementError(def, c.X, c.Z);   // antes de pagar
+                    if (placement != null) return CommandResult.Fail(placement);
                     foreach (var cost in def.Cost)
                         if (Inventory.CountOf(inv, Data.ItemIndex(cost.Key)) < cost.Value) return CommandResult.Fail("missing_items");
                     foreach (var cost in def.Cost) Inventory.Remove(inv, Data.ItemIndex(cost.Key), cost.Value);
-                    return Spawn(c);
+                    var placed = Spawn(c);
+                    if (placed.Ok) StartFrame(GetStructure(placed.EntityId)!);   // D41: fica em montagem até o laser terminar
+                    return placed;
                 }
 
                 case CommandKind.RemoveStructure:
@@ -318,12 +467,19 @@ namespace Marte.Simulation
                     var st = GetStructure(c.Id);
                     if (st == null) return CommandResult.Fail("unknown_entity");
                     s.Structures.Remove(st);
+                    DropMachineContents(st);   // D36: o que estava dentro cai no chão
+                    int cableItems = RemoveCablesOf(st.Id);   // D40: os cabos dela saem junto e voltam como item
                     var refund = new int[Data.Items.Count];
                     if (s.FreeBuild) return CommandResult.Success(st.Id, refund);
+                    if (cableItems > 0)
+                    {
+                        int ci = Data.ItemIndex(Data.Power.Cable.Item);
+                        refund[ci] += Inventory.Add(inv, Data, ci, cableItems);   // o que não coube (vai pro chão abaixo)
+                    }
                     foreach (var cost in Data.CatalogById[st.Def].Cost)
                     {
                         int item = Data.ItemIndex(cost.Key);
-                        refund[item] = Inventory.Add(inv, Data, item, cost.Value);   // o que não coube
+                        refund[item] += Inventory.Add(inv, Data, item, cost.Value);   // o que não coube
                     }
                     if (refund.Sum() > 0)
                     {
@@ -364,6 +520,12 @@ namespace Marte.Simulation
                     Inventory.Sort(inv, Data);
                     return CommandResult.Success(p.Id);
 
+                case CommandKind.SetHotbarSlot:
+                    if (c.From < 0 || c.From >= p.Hotbar.Length) return CommandResult.Fail("invalid_slot");
+                    if (c.Item < -1 || c.Item >= Data.Items.Count) return CommandResult.Fail("invalid_item");
+                    p.Hotbar[c.From] = c.Item;
+                    return CommandResult.Success(p.Id);
+
                 case CommandKind.EquipCargoModule:
                     if (c.Socket < 0 || c.Socket >= p.CargoModules.Length) return CommandResult.Fail("invalid_socket");
                     if (p.CargoModules[c.Socket]) return CommandResult.Fail("socket_occupied");
@@ -383,6 +545,18 @@ namespace Marte.Simulation
                     p.Inventory = kept;
                     Inventory.Add(kept, Data, Data.CargoModuleItem, 1);
                     return CommandResult.Success(p.Id);
+
+                case CommandKind.MachineInsert:
+                case CommandKind.MachineTake:
+                case CommandKind.UpgradeMachine:
+                    return MachineHand(c, p);
+                case CommandKind.FabricatorEnqueue:
+                case CommandKind.FabricatorCancel:
+                    return FabricatorOrder(c, p);
+                case CommandKind.RepairVehicle:
+                case CommandKind.TrunkPut:
+                case CommandKind.TrunkTake:
+                    return VehicleHand(c, p);
 
                 case CommandKind.GiveItems:
                     if (c.Item < 0 || c.Item >= Data.Items.Count || c.Count <= 0) return CommandResult.Fail("invalid_item");
@@ -437,11 +611,185 @@ namespace Marte.Simulation
 
         CommandResult Spawn(Command c)
         {
-            if (c.Recipe == null || !Data.CatalogById.TryGetValue(c.Recipe, out var def) || def.Model == "")
-                return CommandResult.Fail("unknown_structure");
+            // Spawn direto (início, testes) aceita peça sem modelo: o Unity mostra um cubo. O PAD continua pedindo modelo.
+            if (c.Recipe == null || !Data.CatalogById.ContainsKey(c.Recipe)) return CommandResult.Fail("unknown_structure");
+            var placement = PlacementError(Data.CatalogById[c.Recipe], c.X, c.Z);
+            if (placement != null) return CommandResult.Fail(placement);
             var st = new Structure { Id = s.NextId++, Def = c.Recipe, X = c.X, Y = c.Y, Z = c.Z, Yaw = ((c.Rotation % 3600) + 3600) % 3600 };
+            InitMachine(st);
+            if (Data.Vehicles.TryGetValue(c.Recipe, out var v)) { st.Charge = v.Capacity; st.Trunk = Inventory.Create(v.TrunkSlots); }   // chega carregado
+            if (Data.Power.RobotById.TryGetValue(c.Recipe, out var rd)) { st.Charge = rd.Capacity; st.HomeX = st.X; st.HomeZ = st.Z; }
+            // RTG só na peça que já vem no início (MOXIE, D34); construída pelo jogador não tem.
+            if (c.Kind == CommandKind.SpawnStructure && Data.Power.ById.TryGetValue(c.Recipe, out var pe)) st.RtgW = pe.StartRtgW;
             s.Structures.Add(st);
             return CommandResult.Success(st.Id);
+        }
+
+        CommandResult Vehicle(Command c)
+        {
+            var st = GetStructure(c.Id);
+            if (st == null) return CommandResult.Fail("unknown_entity");
+            if (c.Kind == CommandKind.SetVehicleMotor)
+            {
+                if (!Data.Vehicles.ContainsKey(st.Def)) return CommandResult.Fail("not_a_vehicle");
+                if (c.Count == 1 && st.Health <= 0) return CommandResult.Fail("vehicle_broken");
+                st.MotorOn = c.Count == 1;
+                return CommandResult.Success(st.Id);
+            }
+            if (c.Kind == CommandKind.DamageVehicle) return Damage(st, c.Count);
+            // Qualquer estrutura (a garagem também estaciona veículos ainda não dirigíveis).
+            st.X = c.X; st.Y = c.Y; st.Z = c.Z;
+            st.Yaw = ((c.Rotation % 3600) + 3600) % 3600;
+            return CommandResult.Success(st.Id);
+        }
+
+        /// <summary>Carga da bateria em 0..100 (só veículos; outros = 0).</summary>
+        public int ChargePercent(Structure st) =>
+            Data.Vehicles.TryGetValue(st.Def, out var v) ? (int)(st.Charge * 100 / v.Capacity) : 0;
+
+        // Motor ligado gasta; desligado perto de um poste de recarga (ou estacionado na garagem) recarrega na fração de
+        // energia que o carregador recebe.
+        void StepVehicle(Structure st, VehicleDef v)
+        {
+            if (st.MotorOn) { st.Charge = System.Math.Max(0, st.Charge - v.DrainW); return; }
+            var post = ChargingPostFor(st, v);
+            if (post != null) st.Charge = System.Math.Min(v.Capacity, st.Charge + (long)v.ChargeW * post.Power / 1000);
+        }
+
+        /// <summary>Poste que recarrega o veículo agora (o primeiro no alcance, por Id), ou null se não precisa/não tem.</summary>
+        Structure? ChargingPostFor(Structure st, VehicleDef v)
+        {
+            if (st.MotorOn || st.Charge >= v.Capacity) return null;
+            long r = v.ChargeRangeM * 1000L;
+            foreach (var post in s.Structures)
+            {
+                if (post.Def != "charging_post" && post.Def != "garage") continue;   // garagem recarrega quem está nas vagas
+                long dx = post.X - st.X, dz = post.Z - st.Z;
+                if (dx * dx + dz * dz <= r * r) return post;
+            }
+            return null;
+        }
+
+        // ---------- Energia (D34, design/energia.md) ----------
+
+        List<PowerNetwork>? networks;   // null = refazer (alguma peça entrou, saiu ou mudou de lugar)
+        static readonly PowerGroup[] Groups = { PowerGroup.Life, PowerGroup.Recharge, PowerGroup.Production };
+
+        /// <summary>Tick dentro do sol atual: 0 = nascer do Sol, DayTicks = pôr do Sol, até SolTicks (noite).</summary>
+        public long SolTick => (s.Tick + Data.Power.StartTick) % Data.Power.SolTicks;
+        public bool IsNight => SolTick >= Data.Power.DayTicks;
+        /// <summary>Luz do Sol em milésimos: parábola (0 ao nascer e ao pôr, 1000 ao meio-dia), 0 à noite. Inteiro → determinístico.</summary>
+        public int SunLevel
+        {
+            get
+            {
+                long t = SolTick, d = Data.Power.DayTicks;
+                return t >= d ? 0 : (int)(4 * t * (d - t) * 1000 / (d * d));
+            }
+        }
+
+        public IReadOnlyList<PowerNetwork> PowerNetworks => networks ??= BuildNetworks();
+        public PowerNetwork? PowerNetworkOf(int structureId) => PowerNetworks.FirstOrDefault(n => n.Members.Contains(structureId));
+
+        // Redes (D40/D42, definitivo): só as peças da base encaixadas conduzem entre si e para os móveis dentro delas
+        // (BaseLinks, World.Cables.cs); o resto só por cabo. Fundações não conduzem. Componentes conexos = redes.
+        // ponytail: O(peças da base × peças) nos pares; grade espacial quando houver centenas de peças da base.
+        List<PowerNetwork> BuildNetworks()
+        {
+            var parts = s.Structures.Where(st => st.BuildLeft == 0 && Data.Power.ById.ContainsKey(st.Def)).ToList();
+            var root = Enumerable.Range(0, parts.Count).ToArray();
+            int Find(int i) { while (root[i] != i) i = root[i] = root[root[i]]; return i; }
+            var index = new Dictionary<int, int>();
+            for (int i = 0; i < parts.Count; i++) index[parts[i].Id] = i;
+            for (int i = 0; i < parts.Count; i++)
+            {
+                if (Data.Power.ById[parts[i].Def].BaseMm == 0) continue;
+                for (int j = 0; j < parts.Count; j++)
+                    if (j != i && BaseLinks(parts[i], parts[j])) root[Find(j)] = Find(i);
+            }
+            foreach (var cable in s.Cables)
+                if (index.TryGetValue(cable.A, out int a) && index.TryGetValue(cable.B, out int b)) root[Find(b)] = Find(a);
+            var byRoot = new Dictionary<int, PowerNetwork>();
+            var list = new List<PowerNetwork>();
+            for (int i = 0; i < parts.Count; i++)   // em ordem de Id: redes e membros saem ordenados
+            {
+                int k = Find(i);
+                if (!byRoot.TryGetValue(k, out var net)) { byRoot[k] = net = new PowerNetwork(); list.Add(net); }
+                net.Members.Add(parts[i].Id);
+            }
+            return list;
+        }
+
+        /// <summary>Quanto a peça pede agora (W). Câmara de ar só no ciclo; poste de recarga = o que os veículos puxam.</summary>
+        long DemandW(Structure st, PowerEntryDef e)
+        {
+            if (st.Def == "airlock")
+                return st.Air == AirlockState.Depressurizing || st.Air == AirlockState.Cleaning || st.Air == AirlockState.Pressurizing ? e.LoadW : 0;
+            if (st.Def == "suit_station") return SuitStationDemandW(st);
+            if (st.Def == "charging_post" || st.Def == "garage")
+            {
+                // ponytail: a recarga da garagem entra no grupo Vida da garagem (prioridade maior que Recarga);
+                // separar em dois consumidores se isso pesar no balanceamento.
+                long w = st.Def == "garage" ? e.LoadW : 0;
+                foreach (var veh in s.Structures)
+                {
+                    if (Data.Vehicles.TryGetValue(veh.Def, out var v) && ChargingPostFor(veh, v) == st) w += v.ChargeW;
+                    if (veh.Robot == RobotMode.Charging && veh.RobotTarget == st.Id && Data.Power.RobotById.TryGetValue(veh.Def, out var rd)
+                        && veh.Charge < rd.Capacity) w += rd.ChargeW;
+                }
+                return w;
+            }
+            // Máquina parada (sem entrada ou saída cheia) gasta só IdlePercent; parada por falta de energia pede tudo.
+            var def = Data.CatalogById[st.Def];
+            if ((def.Produces || def.Machine == MachineKind.Fabricator) && (st.State == MachineState.NoInput || st.State == MachineState.OutputFull))
+                return (long)e.LoadW * Data.Power.IdlePercent / 100;
+            return e.LoadW;
+        }
+
+        // Por rede: gera (sol + RTG), atende Vida → Recarga → Produção (o grupo que não coube inteiro recebe a mesma
+        // fração), tira da bateria o que faltou e guarda a sobra. W por tick = W·tick, a mesma unidade da carga.
+        void StepPower()
+        {
+            int sun = SunLevel;
+            foreach (var net in PowerNetworks)
+            {
+                var members = net.Members.Select(id => GetStructure(id)!).ToList();
+                long gen = 0, discharge = 0;
+                var demand = new long[Groups.Length];
+                var demandOf = new long[members.Count];
+                for (int i = 0; i < members.Count; i++)
+                {
+                    var st = members[i];
+                    var e = Data.Power.ById[st.Def];
+                    gen += (long)e.PeakW * sun / 1000 + st.RtgW;
+                    if (e.StoreWh > 0) discharge += System.Math.Min(st.Charge, e.MaxW);
+                    demand[(int)e.Group] += demandOf[i] = DemandW(st, e);
+                }
+                long avail = gen + discharge, used = 0;
+                var share = new int[Groups.Length];
+                for (int g = 0; g < Groups.Length; g++)
+                {
+                    long give = System.Math.Min(demand[g], avail);
+                    share[g] = demand[g] == 0 ? 1000 : (int)(give * 1000 / demand[g]);
+                    avail -= give; used += give;
+                }
+                long fromBattery = System.Math.Max(0, used - gen), surplus = System.Math.Max(0, gen - used);
+                long stored = 0, capacity = 0;
+                for (int i = 0; i < members.Count; i++)
+                {
+                    var st = members[i];
+                    var e = Data.Power.ById[st.Def];
+                    st.Power = demandOf[i] > 0 ? share[(int)e.Group] : 1000;
+                    if (e.StoreWh == 0) continue;
+                    long take = System.Math.Min(fromBattery, System.Math.Min(st.Charge, e.MaxW));
+                    st.Charge -= take; fromBattery -= take;
+                    long put = System.Math.Min(surplus, System.Math.Min(e.Capacity - st.Charge, e.MaxW - take));
+                    st.Charge += put; surplus -= put;
+                    stored += st.Charge; capacity += e.Capacity;
+                }
+                net.GenW = gen; net.DemandW = demand.Sum(); net.SuppliedW = used;
+                net.StoredWh = stored / 72000; net.CapacityWh = capacity / 72000;
+            }
         }
 
         CommandResult Airlock(Command c)
@@ -461,6 +809,7 @@ namespace Marte.Simulation
             if (c.Kind == CommandKind.CycleAirlock)
             {
                 if (cycling) return CommandResult.Fail("airlock_cycling");
+                if (st.Air == AirlockState.Pressurized && SuitlessInside(st)) return CommandResult.Fail("no_suit");
                 st.OuterOpen = st.InnerOpen = false;
                 st.AirPending = -1;
                 StartCycle(st);
@@ -476,7 +825,7 @@ namespace Marte.Simulation
                 if (st.Occupants.Count > 0 && !st.OuterOpen && !st.InnerOpen && !cycling)
                 {
                     var target = door == Command.OuterDoor ? AirlockState.Pressurized : AirlockState.Depressurized;
-                    if (st.Air != target)
+                    if (st.Air != target && !(target == AirlockState.Depressurized && SuitlessInside(st)))
                     {
                         st.AirPending = door == Command.OuterDoor ? Command.InnerDoor : Command.OuterDoor;
                         StartCycle(st);
@@ -600,9 +949,19 @@ namespace Marte.Simulation
         /// <summary>Avança 1 tick (1/20 s). Ordem fixa por Id → determinístico.</summary>
         public void Tick()
         {
+            StepPower();   // antes das peças: o veículo recarrega com a fração que o poste recebeu
             foreach (var b in s.Buildings) Step(b, Data.Buildings[b.Type]);
-            foreach (var p in s.Players) StepCollect(p);
-            foreach (var st in s.Structures) if (st.Def == "airlock") StepAirlock(st);
+            foreach (var p in s.Players) { StepSuit(p); StepCollect(p); StepLaser(p); }
+            foreach (var st in s.Structures)
+            {
+                if (st.BuildLeft > 0) continue;   // em montagem (D41): ainda não funciona
+                if (st.Def == "airlock") StepAirlock(st);
+                else if (Data.Vehicles.TryGetValue(st.Def, out var v)) StepVehicle(st, v);
+                else if (Data.Power.RobotById.TryGetValue(st.Def, out var rd)) StepRobot(st, rd);
+                else if (Data.CatalogById[st.Def].Produces) StepMachine(st);
+                else if (Data.CatalogById[st.Def].Machine == MachineKind.Fabricator) StepFabricator(st);
+            }
+            StepTubes();   // depois das máquinas: o que ficou pronto já pode sair
             if (s.ScanningSector >= 0 && ++s.ScanProgress >= Data.Satellite.ScanTicks)
             {
                 MarkScanned(s.ScanningSector);
@@ -615,8 +974,7 @@ namespace Marte.Simulation
         void StepCollect(Player p)
         {
             if (!p.Collecting) return;
-            var node = NodeAt(p.CollectX, p.CollectY);
-            if (node == null) { p.Collecting = false; p.CollectProgress = 0; return; }
+            var node = CollectTarget(p.CollectX, p.CollectY);
             if (++p.CollectProgress < HandTicks(node)) return;
             p.CollectProgress = 0;
             int item = Data.ItemIndex(node.Item);

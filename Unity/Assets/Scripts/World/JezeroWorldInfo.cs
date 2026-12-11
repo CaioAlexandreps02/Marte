@@ -15,6 +15,8 @@ namespace Marte.World
         public string horizonResource = "Terrain/JezeroHorizon";
         public int horizonStep = 32;
         public Material horizonMaterial;
+        [Tooltip("Marte/Terrain material for the streamed tiles (Marte/Visual/Setup Lighting...). Empty = Unity default.")]
+        public Material terrainMaterial;
 
         [Header("Backdrop (visual only, beyond the playable map)")]
         public string backdropResource = "Terrain/JezeroBackdrop";

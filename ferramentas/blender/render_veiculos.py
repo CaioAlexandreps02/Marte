@@ -7,6 +7,8 @@ Uso (da raiz do repo):
 
 Gera em design/veiculos/modelos/: {v}_<peca>.png (estúdio 3/4), {v}_folha.png (frota, como vei_01),
 {v}_doca.png (rover pressurizado acoplado pelo Socket_Dock), {v}_expedicao.png (rover aberto em Marte).
+Rover pressurizado v2 (só quando pedido): ... -- v1 rover2 [final] → design/veiculos/modelos/rover_pressurizado_v2/
+{v}_34_frente.jpg, {v}_34_traseira.jpg, {v}_interior.jpg e {v}_folha.jpg (frente, lado, topo e traseira, como rov_04).
 """
 import math
 import os
@@ -31,6 +33,7 @@ ARGS = [a for a in ARGS if a != "final"]
 SAMPLES = 128 if FINAL else 24
 RES = (1920, 1080) if FINAL else (1280, 720)
 WHAT = set(a for a in ARGS[1:] if a not in V.PIECES) or {"pecas", "folha", "doca", "expedicao"}
+ROV2 = os.path.join(K.ROOT, "design", "veiculos", "modelos", "rover_pressurizado_v2")
 ONLY = [a for a in ARGS[1:] if a in V.PIECES]
 OUT = os.path.join(K.ROOT, "design", "veiculos", "modelos")
 os.makedirs(OUT, exist_ok=True)
@@ -69,13 +72,13 @@ def render_pieces():
         rad = (hi - lo).length / 2
         K.studio()
         az = {"rover_pressurizado": 38, "poste_recarga": -70}.get(name, -58)
-        el = {"robo_auxiliar_braco": 26, "robo_auxiliar_limpeza": 26}.get(name, 20)
+        el = 20
         K.camera(c, az, el, rad * 2.9, lens=35)
         K.render(out(name))
 
 
 SHEET = (("rover_aberto", (-11.5, 8)), ("rover_minerador", (-1.5, 9)), ("rover_pressurizado", (10, 9)),
-         ("caminhao_carga", (-0.5, 0.5)), ("robo_auxiliar_braco", (-11, -4.5)), ("robo_auxiliar_limpeza", (-8.3, -5)),
+         ("caminhao_carga", (-0.5, 0.5)),
          ("trator_terraplanagem", (1.5, -6.5)), ("poste_recarga", (9.5, -5.5)))
 
 
@@ -164,6 +167,100 @@ def render_expedition():
     K.render(out("expedicao"))
 
 
+def see_through():
+    """Só no render: o vidro M_Window fica transparente (no Unity o StructureViews faz o mesmo com o objeto Glass)."""
+    b = bpy.data.materials["M_Window"].node_tree.nodes.get("Principled BSDF")
+    b.inputs["Emission Strength"].default_value = 0.0
+    b.inputs["Base Color"].default_value = (0.75, 0.85, 0.9, 1)
+    b.inputs["Roughness"].default_value = 0.02
+    b.inputs["Transmission Weight"].default_value = 1.0
+    b.inputs["IOR"].default_value = 1.05
+
+
+def astronaut(at, yaw=0.0):
+    """Astronauta do jogo (FBX do Unity) com 1,8 m, de pé em `at` (escala)."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.fbx(filepath=os.path.join(K.ROOT, "Unity", "Assets", "Art", "Characters", "Astronaut", "Astronaut.fbx"))
+    new = [o for o in bpy.data.objects if o not in before]
+    bpy.context.view_layer.update()
+    pts = [o.matrix_world @ Vector(c) for o in new if o.type == "MESH" for c in o.bound_box]
+    h = max(p.z for p in pts) - min(p.z for p in pts)
+    piv = bpy.data.objects.new("Astro", None)
+    bpy.context.scene.collection.objects.link(piv)
+    for o in new:
+        if o.parent is None:
+            o.parent = piv
+    piv.scale = (1.8 / h,) * 3
+    piv.rotation_euler.z = math.radians(yaw)
+    piv.location = (at[0], at[1], -min(p.z for p in pts) * 1.8 / h)
+
+
+def jpg_render(path):
+    sc = bpy.context.scene
+    sc.render.image_settings.file_format = "JPEG"
+    sc.render.image_settings.quality = 90
+    K.render(path)
+
+
+def render_rover2():
+    import numpy as np
+    os.makedirs(ROV2, exist_ok=True)
+    V.reset_scene()
+    sc = K.setup_render(RES, SAMPLES)
+    r = V.build("rover_pressurizado")
+    see_through()
+    lo, hi = bbox([r])
+    c = (lo + hi) / 2
+    K.studio()
+    astronaut((2.4, -2.6), yaw=160)
+    for tag, az, el in (("34_frente", -128, 14), ("34_traseira", 50, 16)):
+        K.clear_scene_extras()
+        K.plane("_ground", 400, K.node_mat("_grey", (0.55, 0.55, 0.56), 0.9))
+        K.sun(3.0, (1, 0.98, 0.95), (50, 0, 20), angle=8)
+        K.camera(c, az, el, 11.5, lens=35)
+        jpg_render(os.path.join(ROV2, f"{VER}_{tag}.jpg"))
+    K.clear_scene_extras()                      # cabine vista do banco do motorista
+    K.sun(3.0, (1, 0.98, 0.95), (50, 0, 160), angle=8)
+    cam = K.camera((0.3, -4.6, 2.2), 0, 0, 1, lens=16)
+    cam.location = (0.5, -1.75, 2.13)          # olho do motorista (Driver + 0,75)
+    cam.rotation_euler = (Vector((0.2, -4.6, 1.8)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+    jpg_render(os.path.join(ROV2, f"{VER}_interior.jpg"))
+    # folha: frente, lado (frente à esquerda), topo e traseira, em projeção ortográfica
+    w, h = RES[0] // 2, RES[1] // 2
+    sc.render.resolution_x, sc.render.resolution_y = w, h
+    sc.render.image_settings.file_format = "PNG"
+    for o in bpy.data.objects:
+        top = o
+        while top.parent:
+            top = top.parent
+        if top.name == "Astro":
+            o.hide_render = True
+    tiles = []
+    for az, el, sc_ in ((-90, 0, 7.6), (0, 0, 9.2), (0, 89.9, 9.2), (90, 0, 7.6)):
+        K.clear_scene_extras()
+        K.sun(3.0, (1, 0.98, 0.95), (50, 0, 20 if az != 90 else 160), angle=8)
+        K.camera(c, az, el, 40, ortho=sc_)
+        tmp = os.path.join(ROV2, "_tmp.png")
+        K.render(tmp)
+        im = bpy.data.images.load(tmp)
+        a = np.empty(w * h * 4, np.float32)
+        im.pixels.foreach_get(a)
+        tiles.append(a.reshape(h, w, 4))
+        bpy.data.images.remove(im)
+        os.remove(tmp)
+    grid = np.concatenate([np.concatenate(tiles[2:], axis=1), np.concatenate(tiles[:2], axis=1)], axis=0)
+    grid[..., 3] = 1
+    img = bpy.data.images.new("_sheet", w * 2, h * 2, alpha=False)
+    img.pixels.foreach_set(grid.ravel())
+    img.filepath_raw = os.path.join(ROV2, f"{VER}_folha.jpg")
+    img.file_format = "JPEG"
+    img.save()
+    print("render:", img.filepath_raw)
+
+
+if "rover2" in WHAT:
+    render_rover2()
+    WHAT = set()
 if "pecas" in WHAT:
     render_pieces()
 if "folha" in WHAT:

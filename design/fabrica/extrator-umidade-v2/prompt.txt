@@ -1,0 +1,10 @@
+Concept art for a Mars colony + light factory game (semi-realistic stylized like Subnautica / Planet Crafter; Mars caramel/ochre). Use your image generation tool. Save PNGs 1536x1024 with the exact names below. No text, logos or brand marks.
+Style: match the approved machines (ref_maquinas.jpg) and fluid system (ref_patio_fluidos.jpg): beige/off-white panels, dark grey, yellow-orange accents, cyan status light, water pipe with BLUE bands leaving through an orange output ring.
+
+Machine: MOISTURE EXTRACTOR — it works on ANY ground: it pulls Martian soil (regolith) in, HEATS it to release the water trapped in the minerals, CONDENSES the vapor into liquid water, and dumps the dry soil back out. The previous design (ref_rejeitado.jpg: three exposed drills under a gantry frame) was REJECTED because it reads as a drilling rig, not a water machine. Make something CLEARLY DIFFERENT that reads instantly as "water from soil":
+- Avoid the three-drill gantry look entirely.
+Explore 3 distinct directions, each one image:
+- umi_A.png — "soil oven + condenser": a compact rotating kiln/drum fed by a small scoop or conveyor of red soil, glowing warm vents, a frosty condenser coil/fins, a big clear water tank with visible blue water level, a little pile of dry pale soil coming out the other side.
+- umi_B.png — "dome harvester": a low dome/tent placed on the ground that heats the soil under it (warm glow at the base edge), vapor visibly rising inside a transparent upper section and condensing into droplets, collected into a tank with blue water level.
+- umi_C.png — "walking scraper": a small machine that scrapes a thin layer of soil with a rotating front scoop wheel into a heated chamber, with a condenser and water tank on its back, leaving a darker scraped track behind.
+- umi_folha.png — side-by-side comparison of A, B and C on neutral background with an astronaut (1.8 m) for scale.

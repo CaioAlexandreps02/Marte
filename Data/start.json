@@ -1,23 +1,18 @@
 // PROVISÓRIO — começo do jogo (base v0 + D19).
-// baseBox = o que a caixa da base inicial já tem (carga do pouso).
-// structures = o que os robôs já montaram antes do jogador chegar: id do catálogo (buildings.json), posição em metros
+// baseBox = o que a caixa da base inicial já tem (carga do pouso). Inclui o rolo de cabo inicial (D40: 100 cabos = 50 m).
+// O MOXIE inicial tem RTG próprio (D34): é uma rede de uma peça só e não precisa de cabo.
+// structures = o que já está no chão no início (MOXIE montado + o 1º robô, que veio na cápsula de entrega, D33) antes do jogador chegar: id do catálogo (buildings.json), posição em metros
 // a leste (eastM) e ao norte (northM) do início do jogador (pad de pouso) e giro em graus (0 = como o modelo foi feito).
 {
   "baseBox": [
-    { "item": "iron_plate",      "count": 20 },
-    { "item": "iron_beam",       "count": 4 },
-    { "item": "electronics_kit", "count": 6 }
+    { "item": "iron_ore",  "count": 40 },
+    { "item": "water",     "count": 20 },
+    { "item": "seeds",     "count": 10 },
+    { "item": "electronics_kit", "count": 3 },
+    { "item": "power_cable", "count": 100 }
   ],
   "structures": [
-    { "id": "base_module",   "eastM": 0,   "northM": 40,    "yawDeg": 0 },
-    { "id": "airlock",       "eastM": 0,   "northM": 30.43, "yawDeg": 90 },
-    { "id": "fabricator",    "eastM": -12, "northM": 32,    "yawDeg": 90 },
-    { "id": "Storage",       "eastM": -12, "northM": 28,    "yawDeg": 0 },
-    { "id": "Smelter",       "eastM": -23, "northM": 38,    "yawDeg": 90 },
-    { "id": "power_pole",    "eastM": -7,  "northM": 27,    "yawDeg": 0 },
-    { "id": "charging_post", "eastM": 12,  "northM": 33,    "yawDeg": 0 },
-    { "id": "rover_open",    "eastM": 16,  "northM": 31,    "yawDeg": 0 },
-    { "id": "robot_arm",     "eastM": 10,  "northM": 28,    "yawDeg": 30 },
-    { "id": "robot_cleaner", "eastM": 12.5,"northM": 27,    "yawDeg": -20 }
+    { "id": "moxie",         "eastM": 10,  "northM": 46,    "yawDeg": 0 },
+    { "id": "robot_multi",   "eastM": 6,   "northM": 40,    "yawDeg": 0 }
   ]
 }

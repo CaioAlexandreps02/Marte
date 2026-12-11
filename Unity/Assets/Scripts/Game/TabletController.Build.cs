@@ -6,36 +6,23 @@ namespace Marte.Game
 {
     using Marte.Simulation;
 
-    // Construção (D20): categories and cards from Data/buildings.json (file order). Costs turn amber when the inventory
-    // doesn't have enough. "Colocar planta" closes the PAD and starts BuildMode with the chosen model (D24); the
-    // Fabricador panel is static (UXML).
+    // Construção (D20): categories and cards from Data/buildings.json (file order), each with a picture of the model
+    // (Resources/BuildThumbs/<model>.png, rendered in Blender). Costs turn amber when the inventory doesn't have enough.
+    // Clicking a card closes the PAD and starts BuildMode with it right away (Caio 11/12, D24). Fabricador queue:
+    // TabletController.Fabricator.cs.
     public partial class TabletController
     {
-        VisualElement buildCategories, buildingGrid, buildDetail;
-        Label catalogHeading, buildDescription;
-        Button placePlan;
+        VisualElement buildCategories, buildingGrid;
+        Label catalogHeading;
         readonly Dictionary<string, Button> categoryButtons = new Dictionary<string, Button>();
         string buildCategory;
-        BuildingDef selectedBuilding;
 
         void SetupBuild()
         {
             buildCategories = root.Q("build-categories");
             buildingGrid = root.Q("building-grid");
-            buildDetail = root.Q("build-detail");
             catalogHeading = root.Q<Label>("catalog-heading");
-            buildDescription = root.Q<Label>("build-description");
-            placePlan = root.Q<Button>("place-plan");
-            placePlan.clicked += () =>
-            {
-                if (selectedBuilding == null) return;
-                if (selectedBuilding.Model == "") { ShowToast("Ainda sem modelo 3D"); return; }
-                if (buildMode == null) { ShowToast("Modo construção indisponível"); return; }
-                var building = selectedBuilding;
-                SetOpen(false);
-                buildMode.Begin(building);
-            };
-            root.Q<Button>("print-new").clicked += () => ShowToast("Em breve — pedidos ao Fabricador (D19)");
+            SetupFabricator();
 
             foreach (var category in host.Data.Catalog.Select(b => b.Category).Distinct())
             {
@@ -52,7 +39,6 @@ namespace Marte.Game
         void SelectCategory(string category)
         {
             buildCategory = category;
-            selectedBuilding = null;
             foreach (var pair in categoryButtons) pair.Value.EnableInClassList("build-category--active", pair.Key == category);
             RefreshBuild();
         }
@@ -65,9 +51,11 @@ namespace Marte.Game
             foreach (var b in host.Data.Catalog.Where(b => b.Category == buildCategory))
             {
                 var card = Element("building", buildingGrid);
-                card.EnableInClassList("building--locked", b.Locked);
-                card.EnableInClassList("building--selected", b == selectedBuilding);
-                Glyph(b.Icon, card);
+                bool analyzed = host.World.Unlocked(b.Id);   // D41: some pieces need their material analyzed first
+                card.EnableInClassList("building--locked", b.Locked || !analyzed);
+                var thumb = b.Model == "" ? null : UnityEngine.Resources.Load<UnityEngine.Texture2D>("BuildThumbs/" + b.Model);
+                if (thumb != null) Element("building-thumb", card).style.backgroundImage = new StyleBackground(thumb);
+                else Glyph(b.Icon, card);
                 Text(b.Name, "building-name", card);
                 var costs = Element("costs", card);
                 costs.pickingMode = PickingMode.Ignore;
@@ -81,15 +69,21 @@ namespace Marte.Game
                     Text("×" + cost.Value, "cost-text", row);
                 }
                 if (b.Locked) Text("requer pesquisa", "building-locked", card);
+                else if (!analyzed) Text("analise " + host.Data.Items[host.Data.ItemIndex(host.Data.Collection.UnlockedBy[b.Id])].Name.ToLowerInvariant(), "building-locked", card);
                 var building = b;
-                card.RegisterCallback<ClickEvent>(_ => { selectedBuilding = building; RefreshBuild(); });
+                card.RegisterCallback<ClickEvent>(_ => StartBuilding(building));
             }
+        }
 
-            buildDetail.EnableInClassList("build-detail--visible", selectedBuilding != null);
-            if (selectedBuilding == null) return;
-            buildDescription.text = selectedBuilding.Locked ? selectedBuilding.Description
-                : selectedBuilding.Description + " Você ou seus robôs podem concluir a construção.";
-            placePlan.SetEnabled(!selectedBuilding.Locked && selectedBuilding.Model != "");
+        void StartBuilding(BuildingDef building)
+        {
+            if (building.Locked && !host.World.FreeBuild) { ShowToast("Requer pesquisa (F3 = construção livre)"); return; }
+            if (!host.World.Unlocked(building.Id) && !host.World.FreeBuild)
+            { ShowToast("Analise o material com o laser (botão direito) para liberar"); return; }
+            if (building.Model == "") { ShowToast("Ainda sem modelo 3D"); return; }
+            if (buildMode == null) { ShowToast("Modo construção indisponível"); return; }
+            SetOpen(false);
+            buildMode.Begin(building);
         }
     }
 }

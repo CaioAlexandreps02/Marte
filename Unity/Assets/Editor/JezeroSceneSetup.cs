@@ -40,6 +40,7 @@ namespace Marte.EditorTools
             CreateLandmarks(info);
             CreateGameSystems(player, info);
             SetupFog();
+            VisualSetup.Apply();
             // Objects created from code don't dirty the scene by themselves; without this, saving skips it.
             UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
             Debug.Log("[Marte] World (streaming), water, player and fog created.");
@@ -76,9 +77,12 @@ namespace Marte.EditorTools
             SetRefs(host, ("world", info));
             simulation.SetActive(true);
 
+            // Build catalog models (also the deposit models Depositos/<item> used by the resource nodes).
+            var models = BuildModelsSetup.Setup();
+
             // Resource nodes (D18) on a root object at the origin, like the terrain (FloatingOrigin-safe).
             var resources = new GameObject("Resources");
-            SetRefs(resources.AddComponent<ResourceNodeViews>(), ("host", host), ("world", info));
+            SetRefs(resources.AddComponent<ResourceNodeViews>(), ("host", host), ("world", info), ("models", models));
 
             var cam = player.GetComponentInChildren<Camera>().transform;
             var arms = CreateBody(player, cam);
@@ -86,7 +90,6 @@ namespace Marte.EditorTools
                     ("controller", player.GetComponent<FirstPersonController>()), ("arms", arms));
 
             // Structures built from the PAD or by the robots (D19/D21/D24), on a root at the origin like the terrain.
-            var models = BuildModelsSetup.Setup();
             var structuresRoot = new GameObject("Structures");
             var structures = structuresRoot.AddComponent<StructureViews>();
             SetRefs(structures, ("host", host), ("models", models));

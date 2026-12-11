@@ -1,0 +1,16 @@
+You are generating CONCEPT IMAGES for a Mars colony game (first person, semi-realistic stylized like Subnautica / Planet Crafter). Use your image generation tool and save PNGs with the exact names below in the current folder, 1536x1024. No text, no logos, no UI, no red anywhere (red is reserved for alarms).
+
+Approved visual language (attached): ref_base.jpg = base made of ROUND opaque modules (faceted beige/white roofs, not glass) joined by tube corridors with yellow-orange rings, cyan status lights. ref_patio.jpg / ref_maquinas_3d.jpg = factory machines on 4x4 m concrete foundations, off-white/light-grey worn metal, yellow-orange accents, cyan screens/status lights, thin item tubes. ref_poste.jpg = the approved power pole (keep it exactly like this). Mars terrain: caramel/ochre/rust ground, butterscotch sky.
+
+NEW PIECES (energy system):
+1. FIXED SOLAR PANEL — simple and cheap: one large tilted dark-blue photovoltaic panel (~3 x 4 m) on a rigid A-frame metal stand with self-levelling legs, same off-white metal and yellow-orange accents, small cyan status light and a cable junction box. Fits a 4x4 m foundation.
+2. SOLAR TRACKER PANEL — slightly more advanced, visibly a step above the fixed one but the same family: the panel sits on a single motorized pivot mast with a gear head so it can turn and tilt to follow the Sun; small actuator arm, slightly larger panel, same palette. Fits a 4x4 m foundation.
+3. BATTERY — a chunky industrial energy storage unit (~2 x 2 x 2.5 m), off-white panelled cabinet with cooling fins, yellow-orange corner guards, a vertical cyan charge-level light strip (shows how full it is), cable ports. Several can sit side by side.
+
+Images:
+- en_01_folha.png — clean product sheet: fixed panel, solar tracker and battery side by side on foundations, plus the power pole from ref_poste for scale, neutral Mars ground, daylight, a small astronaut for scale.
+- en_02_campo_dia.png — the base by day (round modules + corridors) with a field of fixed panels and a few trackers turned toward the Sun, a row of 4 batteries, cables running between power poles to a small factory (machines on foundations).
+- en_03_por_do_sol.png — same place at sunset (Mars sunset is BLUE around the Sun): trackers all turned low toward the horizon, battery light strips full and bright cyan, base lights turning on.
+- en_04_noite.png — same place at night: panels idle and dark, batteries discharging (light strips half full), base and factory lit, an astronaut checking a battery.
+- en_05_tempestade.png — dust storm: dim brown light, dust settling on the panels, a small helper robot brushing a panel clean.
+After finishing, list the files saved. Do not write other files.

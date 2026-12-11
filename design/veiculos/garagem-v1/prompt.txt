@@ -1,0 +1,18 @@
+You are generating CONCEPT IMAGES for a Mars colony game (first person, semi-realistic stylized like Subnautica / Planet Crafter). Use your image generation tool and save PNGs with the exact names below, 1536x1024.
+
+Approved visual language (attached): ref_base.jpg / ref_kit.jpg = base made of ROUND opaque modules (faceted beige/white dome-shaped roofs, not glass), joined by tube corridors with yellow-orange rings, industrial details, yellow-orange accents, cyan status lights. ref_frota.jpg = the vehicles (white/beige bodies, orange accents, chunky wheels): small = open rover, mining rover, helper robots; large = pressurized rover, cargo truck, dozer.
+
+NEW PIECE: a VEHICLE GARAGE MODULE attached to the base. Requirements:
+- Same family as the base modules (rounded/faceted, same panels and colors) but larger and longer — like a rounded hangar/bay. It connects to the base by a normal tube corridor on one side.
+- A big vehicle pressure door on the outside (segmented or sliding, yellow-black hazard edges, guide lights on the ground leading in).
+- Inside it fits TWO small vehicles side by side OR ONE large vehicle (two marked bays that merge into one big bay).
+- It works as a VEHICLE AIRLOCK: door closes, dust-cleaning air jets from the ceiling, re-pressurization; charging arms plug into parked vehicles; a small control booth/window and a pedestrian hatch to the base corridor.
+- Entering is an automatic "docking" sequence like Subnautica (the player does not park manually): guide lights, a clamp/turntable or rails that align the vehicle.
+
+Images:
+- gar_01_exterior.png — the garage attached to a small base (2 round modules + corridor), big door closed, a pressurized rover outside on the ground lights approaching.
+- gar_02_entrando.png — docking sequence: door open, guide lights/lasers on the ground, the open rover being pulled/aligned in automatically, dust being blown.
+- gar_03_interior_2_pequenos.png — interior, pressurized, door closed, two small vehicles (open rover + mining rover) parked in their bays with charging arms connected, astronaut walking to the base hatch.
+- gar_04_interior_1_grande.png — same interior with ONE large pressurized rover occupying the merged bay.
+- gar_05_corte.png — cutaway/isometric view showing the bays, the vehicle door, the airlock jets, the charging arms and the hatch to the base corridor.
+No text, no logos, no UI.

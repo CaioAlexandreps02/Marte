@@ -32,6 +32,10 @@ namespace Marte.EditorTools
         const string IdleSource = MixamoAnimationPostprocessor.Folder + "Start Walking.fbx";   // first frame = standing
         const string WalkClip = MixamoAnimationPostprocessor.Folder + "Walking.fbx";
         const string RunClip = MixamoAnimationPostprocessor.Folder + "Running.fbx";
+        // Vehicle clips made in Blender (ferramentas/blender/animacoes_astronauta.py): same rig, animation only.
+        public const string VehicleClipsPath = AnimFolder + "/Astronaut_Vehicle.fbx";
+        const string DriveIdle = "Drive_Idle";
+        static readonly string[] Kinds = { "Open", "Cab" };   // VehicleKind 0, 1 (RoverView.SeatKind)
 
         [MenuItem("Marte/Characters/Setup Astronaut")]
         public static void Setup()
@@ -39,13 +43,24 @@ namespace Marte.EditorTools
             SetupTextures();
             SetupModel();
             SetupMaterialRemap(SetupMaterial());
-            BuildAnimator();
+            BuildAnimator(SetupVehicleClips());
             var avatar = AssetDatabase.LoadAllAssetsAtPath(ModelPath).OfType<Avatar>().FirstOrDefault();
             Debug.Log($"[Marte] Astronaut ready. Avatar valid: {avatar != null && avatar.isValid}, human: {avatar != null && avatar.isHuman}");
         }
 
-        /// <summary>Locomotion: 1D blend on "Speed" (m/s) idle → walk → run, with the IK pass on for the arms (FirstPersonArms).</summary>
-        static void BuildAnimator()
+        /// <summary>Re-imports the Blender vehicle clips and rebuilds the controller (after re-exporting the FBX).</summary>
+        [MenuItem("Marte/Characters/Import Vehicle Animations")]
+        public static void ImportVehicleAnimations()
+        {
+            var clips = SetupVehicleClips();
+            BuildAnimator(clips);
+            Debug.Log($"[Marte] Vehicle clips: {string.Join(", ", clips.Select(c => $"{c.Key} {c.Value.length:0.00}s"))}");
+        }
+
+        /// <summary>Locomotion: 1D blend on "Speed" (m/s) idle → walk → run, with the IK pass on for the arms (FirstPersonArms).
+        /// Vehicles (D32): trigger Enter + int VehicleKind → Enter_Open/Enter_Cab → Drive_Idle (loop); trigger Exit →
+        /// Exit_* → Locomotion. Bool Seated is the fallback both ways (seated without an Enter clip, or cancelled).</summary>
+        static void BuildAnimator(Dictionary<string, AnimationClip> vehicle)
         {
             var walk = LoopClip(WalkClip);
             var run = LoopClip(RunClip);
@@ -62,12 +77,113 @@ namespace Marte.EditorTools
             float walkSpeed = TravelSpeed(walk), runSpeed = TravelSpeed(run);
             tree.AddChild(walk, walkSpeed);
             tree.AddChild(run, runSpeed);
+            controller.AddParameter("Seated", AnimatorControllerParameterType.Bool);
+            controller.AddParameter("VehicleKind", AnimatorControllerParameterType.Int);
+            controller.AddParameter("Enter", AnimatorControllerParameterType.Trigger);
+            controller.AddParameter("Exit", AnimatorControllerParameterType.Trigger);
             var layers = controller.layers;
             layers[0].iKPass = true;
             controller.layers = layers;
+            if (vehicle.ContainsKey(DriveIdle)) AddVehicleStates(controller.layers[0].stateMachine, vehicle);
             AssetDatabase.SaveAssets();
             Debug.Log($"[Marte] Animator: walk {walkSpeed:0.00} m/s, run {runSpeed:0.00} m/s");
         }
+
+        static void AddVehicleStates(UnityEditor.Animations.AnimatorStateMachine sm, Dictionary<string, AnimationClip> clips)
+        {
+            var locomotion = sm.defaultState;
+            var drive = sm.AddState(DriveIdle);
+            drive.motion = clips[DriveIdle];
+            var exits = new List<UnityEditor.Animations.AnimatorState>();
+            for (int kind = 0; kind < Kinds.Length; kind++)
+            {
+                if (!clips.TryGetValue("Enter_" + Kinds[kind], out var enterClip) || !clips.TryGetValue("Exit_" + Kinds[kind], out var exitClip)) continue;
+                var enter = sm.AddState(enterClip.name);
+                enter.motion = enterClip;
+                var go = locomotion.AddTransition(enter);
+                go.hasExitTime = false;
+                go.duration = 0.15f;
+                go.AddCondition(UnityEditor.Animations.AnimatorConditionMode.If, 0f, "Enter");
+                go.AddCondition(UnityEditor.Animations.AnimatorConditionMode.Equals, kind, "VehicleKind");
+                var sit = enter.AddTransition(drive);   // the Enter clip ends exactly on Drive_Idle's first frame
+                sit.hasExitTime = true;
+                sit.exitTime = 1f;
+                sit.duration = 0f;
+
+                var exit = sm.AddState(exitClip.name);
+                exit.motion = exitClip;
+                var leave = drive.AddTransition(exit);
+                leave.hasExitTime = false;
+                leave.duration = 0.1f;
+                leave.AddCondition(UnityEditor.Animations.AnimatorConditionMode.If, 0f, "Exit");
+                leave.AddCondition(UnityEditor.Animations.AnimatorConditionMode.Equals, kind, "VehicleKind");
+                exits.Add(exit);
+            }
+            foreach (var exit in exits)
+            {
+                var stand = exit.AddTransition(locomotion);
+                stand.hasExitTime = true;
+                stand.exitTime = 1f;
+                stand.duration = 0.15f;
+            }
+            // Fallbacks, after the clip transitions (Unity takes the first that matches).
+            var seat = locomotion.AddTransition(drive);
+            seat.hasExitTime = false;
+            seat.duration = 0.3f;
+            seat.AddCondition(UnityEditor.Animations.AnimatorConditionMode.If, 0f, "Seated");
+            var up = drive.AddTransition(locomotion);
+            up.hasExitTime = false;
+            up.duration = 0.3f;
+            up.AddCondition(UnityEditor.Animations.AnimatorConditionMode.IfNot, 0f, "Seated");
+        }
+
+        // Humanoid import of the animation-only FBX, with its own avatar from the same bone map (the rig is the
+        // astronaut's, so the clips retarget 1:1). Root motion all baked into the pose, based on the original root:
+        // the hips move relative to the body root exactly as in Blender (seated hips at the root).
+        static Dictionary<string, AnimationClip> SetupVehicleClips()
+        {
+            var result = new Dictionary<string, AnimationClip>();
+            AssetDatabase.ImportAsset(VehicleClipsPath);
+            if (!(AssetImporter.GetAtPath(VehicleClipsPath) is ModelImporter importer))
+            {
+                Debug.LogWarning($"[Marte] {VehicleClipsPath} missing: run ferramentas/blender/animacoes_astronauta.py -- --fbx");
+                return result;
+            }
+            importer.globalScale = 1f;
+            importer.useFileScale = true;
+            importer.bakeAxisConversion = true;
+            importer.materialImportMode = ModelImporterMaterialImportMode.None;
+            importer.importAnimation = true;
+            importer.animationType = ModelImporterAnimationType.Human;
+            importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            importer.SaveAndReimport();
+            var description = importer.humanDescription;
+            description.human = HumanBones();
+            importer.humanDescription = description;
+            importer.SaveAndReimport();
+
+            var clips = importer.defaultClipAnimations;
+            foreach (var c in clips)
+            {
+                c.name = c.takeName.Substring(c.takeName.LastIndexOf('|') + 1);   // Blender names takes "AstronautRig|Drive_Idle"
+                c.loopTime = c.name == DriveIdle;
+                c.lockRootRotation = c.lockRootHeightY = c.lockRootPositionXZ = true;
+                c.keepOriginalOrientation = c.keepOriginalPositionY = c.keepOriginalPositionXZ = true;
+                c.heightFromFeet = false;
+            }
+            importer.clipAnimations = clips;
+            importer.SaveAndReimport();
+            foreach (var clip in AssetDatabase.LoadAllAssetsAtPath(VehicleClipsPath).OfType<AnimationClip>())
+                if (!clip.name.StartsWith("__preview")) result[clip.name] = clip;
+            return result;
+        }
+
+        static HumanBone[] HumanBones() => BoneMap.Select(pair => new HumanBone
+        {
+            humanName = pair.Key,
+            boneName = pair.Value,
+            limit = new HumanLimit { useDefaultValues = true },
+        }).ToArray();
 
         // Ground speed of the original clip, from its root curves (the in-place bake hides it from averageSpeed).
         static float TravelSpeed(AnimationClip clip)
@@ -164,12 +280,7 @@ namespace Marte.EditorTools
 
             // Unity fills the skeleton on the first import; replace its guessed bone map with ours.
             var description = importer.humanDescription;
-            description.human = BoneMap.Select(pair => new HumanBone
-            {
-                humanName = pair.Key,
-                boneName = pair.Value,
-                limit = new HumanLimit { useDefaultValues = true },
-            }).ToArray();
+            description.human = HumanBones();
             importer.humanDescription = description;
             importer.SaveAndReimport();
         }

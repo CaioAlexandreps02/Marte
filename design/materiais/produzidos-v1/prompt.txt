@@ -1,0 +1,48 @@
+Continue the material concept art for the Mars colony game, now for the PRODUCED materials (refined goods and parts made in the colony). The owner APPROVED the style of the attached references: `solo_marciano_inventario.png`, `oxido_de_ferro_inventario.png`, `tijolo_marciano_inventario.png` (inventory icons) and `solo_marciano_3d.jpg`, `oxido_de_ferro_3d.jpg`, `tijolo_marciano_3d.jpg`, `co2_3d.jpg` (3D view on the base lab workbench). Match them EXACTLY: icons = 512x512 PNG with transparent background, single stylized slightly low-poly 3D-rendered object, 3/4 view, soft top light, subtle cyan rim light, readable at 64 px, no text; 3D views = 1024x768 PNG, SAME white/grey workbench, same cyan LED strip, same window with caramel Mars landscape, same camera angle and lighting as the references, semi-realistic stylized render, no text, no people.
+
+Representation rule (owner decision): solids appear as the object itself (ingots, plates, parts, powders in a sample tray); GASES are shown inside the SAME gas CYLINDER as `co2_3d.jpg` (white/light-grey pressure cylinder, colored band near the top, small valve/gauge; only the band color changes; no text); LIQUIDS go in a tank of similar shape but with a LARGE viewing window showing the liquid. Produced goods look clean and manufactured (made on Mars: slightly rough, matte industrial finish, small casting marks), not like Earth retail products. No red as a main color.
+
+Use your image generation tool. For each item save `<id>_inventario.png` and `<id>_3d.png` in THIS directory. Do not overwrite existing files. Items:
+
+Early (iron and basics)
+1. `lingote_de_ferro` — Iron ingot: two or three dark grey trapezoidal cast ingots, slightly rough, faint rust-orange tint on edges.
+2. `concreto` — Concrete (made from Martian basalt): a stack of grey-charcoal cast concrete blocks with fine dark basalt aggregate.
+3. `placa_de_ferro` — Iron plate: flat grey metal plate (~40x30 cm) with a raised cross-shaped rib on top and 4 dark bolt holes near the corners; a small stack of 2-3.
+4. `viga_de_ferro` — Iron beam: grey steel I-beam (~60 cm) with 3 round lightening holes painted dark on the web; one or two beams.
+5. `tubo_de_ferro` — Iron pipe: short grey metal pipe segments with flanged ends, two or three bundled.
+6. `agua` — Water: LIQUID TANK with a big window showing clear blue water.
+7. `oxigenio` — Oxygen: GAS CYLINDER, band color light cyan.
+8. `metano` — Methane: GAS CYLINDER, band color purple.
+9. `plastico` — Plastic (made from methane): white/translucent polyethylene pellets in a clear sealed bag plus one small extruded white sheet.
+
+Next tier
+10. `vidro` — Glass (from silica): a few thick slightly greenish glass slabs/ingots, translucent with cyan reflections.
+11. `aco` — Steel: bright blue-grey steel billets with a cleaner machined surface than the iron ingot.
+12. `fibra_de_basalto` — Basalt fiber: spools of dark bronze-brown shiny fiber thread plus a folded woven mat.
+13. `enxofre` — Sulfur: bright yellow sulfur crystals/lumps in a small sample tray.
+14. `painel_de_vidro` — Glass panel: rectangular window pane in a thin metal frame with corner brackets.
+15. `membrana` — Membrane: a rolled flexible beige-white technical fabric with a visible dark basalt-fiber weave, partly unrolled.
+
+Mid game
+16. `concentrado_ilmenita` — Ilmenite concentrate: black metallic-sheen fine granules in a metal sample tray.
+17. `concentrado_cromita` — Chromite concentrate: dark brown-black granules with a slight greenish-bronze glint in a metal sample tray (distinct from ilmenite).
+18. `magnesio` — Magnesium: light silvery-white lightweight ingots with a soft matte sheen.
+19. `aluminio` — Aluminium: clean bright silver ingots, slightly bluish, smoother than magnesium.
+20. `niquel` — Nickel: warm silver-yellowish nickel pellets/cathode squares.
+21. `platinoides` — Platinum-group metals: a small heavy sealed vial with a few bright silver-white metal grains/nuggets (precious, rare look).
+22. `silicio` — Silicon: dark blue-grey crystalline silicon chunks with glittering facets (metallurgical silicon).
+23. `titanio` — Titanium: grey titanium bar with a subtle blue-purple heat-tint along one edge.
+24. `inox` — Stainless steel: polished mirror-like stainless sheets/bar with a brushed finish.
+25. `fertilizante` — Fertilizer: a sealed sack/canister with greyish-white granules, small green leaf-shaped tag shape (no text).
+26. `chapa_de_aluminio` — Aluminium sheet: a stack of thin bright aluminium sheets with rounded corners and rivet holes.
+27. `cabo` — Cable: a coil of thick power cable with aluminium-grey conductor visible at the cut end, dark insulation, orange stripe.
+28. `motor` — Electric motor: compact cylindrical industrial motor with cooling fins, mounting feet and a shaft, white-grey with orange accent.
+29. `bateria_ni_fe` — Ni-Fe battery: rugged rectangular battery cell with two terminals, steel case, cyan charge indicator strip.
+30. `celula_solar` — Solar cell: a few dark blue photovoltaic cells/wafers with thin silver grid lines, one in a small frame.
+31. `tanque_pressurizado` — Pressure tank: spherical-ended stainless pressure vessel with valve and mounting bands (empty part, not a gas item: no colored band).
+
+Late game
+32. `gas_estufa` — Greenhouse gas (PFC, for terraforming): GAS CYLINDER, band color bright green.
+33. `aerogel` — Aerogel: a nearly transparent bluish "frozen smoke" block, glowing softly at the edges.
+
+Keep the whole set consistent with the references and readable at small size. After finishing, list all files saved. Do not write any other files.

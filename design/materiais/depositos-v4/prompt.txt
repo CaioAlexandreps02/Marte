@@ -1,0 +1,16 @@
+REVISE resource deposit concepts for a Mars colony + light factory game (semi-realistic stylized like Subnautica / Planet Crafter; Mars caramel/ochre). Use your image generation tool. Save PNGs 1536x1024 with the exact names below. No text except the 3 small labels in the cycle image.
+
+Problem with the previous version (ref_v3_ciclo.png): the deposit was just a FLAT COLORED STAIN painted on the ground — it looks ugly. Do NOT paint a stain. Keep the material identities from ref_v2_folha.png and the ref_<material>.jpg images.
+New design, like resource nodes in Satisfactory:
+- BASE = a LOW ROCKY SHELF/OUTCROP made of the mineral's own rock, ~6–7 m wide and 30–50 cm tall, cracked into slabs, with broken irregular edges, mineral veins and embedded grains of the ore clearly visible in the rock (it is solid rock rising slightly from the ground, not paint).
+- ON TOP, in the center: a taller, richer cluster 1–1.5 m high (the part the player mines by hand), brighter and more mineral-rich than the shelf.
+- EDGES: loose rocks and fragments of the same material scattered around and half buried, blending naturally into the normal ochre ground.
+- When the top cluster is used up it breaks; the rocky shelf remains with a deep CRACK/CRATER-like hole in its middle where the extractor's drill goes.
+A white-suited astronaut (1.8 m, orange details) next to each for scale; 3/4 view from ~35° above, ~10 m away.
+
+Images:
+- dep4_01_ferro.png (iron oxide: dark red-brown rusty rock, grey "blueberry" spherules embedded and scattered),
+- dep4_02_basalto.png (dark grey-black porous basalt slabs and short columns),
+- dep4_03_silica.png (pale milky-white opaline crust and nodules on light rock),
+- dep4_04_olivina.png (dark rock studded with olive-green glassy grains),
+- dep4_05_ciclo_ferro.png — the same iron deposit in 3 panels: (1) full with the top cluster; (2) top broken into fragments, rocky shelf with the cracked hole in the middle; (3) the extractor machine (white/beige industrial, yellow-orange accents) standing on the shelf with its drill into the hole. Labels only: "COLETA À MÃO", "QUEBROU", "EXTRATOR".

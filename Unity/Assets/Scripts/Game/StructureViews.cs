@@ -35,6 +35,10 @@ namespace Marte.Game
         void Start()
         {
             if (host == null || host.World == null) return;
+            // Runtime helpers (no scene edit): piles on the ground and the machine panel (D36).
+            if (GetComponent<DropViews>() == null) gameObject.AddComponent<DropViews>();
+            if (FindFirstObjectByType<MachinePanel>() == null) gameObject.AddComponent<MachinePanel>();
+            if (FindFirstObjectByType<VehiclePanel>() == null) gameObject.AddComponent<VehiclePanel>();   // D39: bench + trunk
             host.StateChanged += Sync;
             Sync();
         }
@@ -69,7 +73,9 @@ namespace Marte.Game
         {
             var connectors = new List<(Transform socket, Transform piece)>();
             foreach (var go in views.Values)
-                if (go != null)
+                // Only pressurized base pieces seal (Caio 11/12): foundations, transport tubes etc. also have Socket_*
+                // for snapping, but must not get hatches or seal rings.
+                if (go != null && host.Data.CatalogById.TryGetValue(go.GetComponent<StructureView>().Def, out var b) && b.Category == "Base")
                     foreach (var t in go.GetComponentsInChildren<Transform>())
                         if (BuildModels.IsConnector(t.name)) connectors.Add((t, go.transform));
 
@@ -234,11 +240,11 @@ namespace Marte.Game
             }
             foreach (var r in go.GetComponentsInChildren<MeshRenderer>())
             {
-                if (r.name != "Windows") continue;
+                if (r.name != "Windows" && r.name != "Glass") continue;   // Glass = view windows of tubes/machines/vehicles (vehicle panes are M_Window)
                 var mats = r.sharedMaterials;
                 bool changed = false;
                 for (int i = 0; i < mats.Length; i++)
-                    if (mats[i] != null && mats[i].name.StartsWith("M_Glass")) { mats[i] = glass; changed = true; }
+                    if (mats[i] != null && (mats[i].name.StartsWith("M_Glass") || mats[i].name.StartsWith("M_ViewGlass") || mats[i].name.StartsWith("M_Window"))) { mats[i] = glass; changed = true; }
                 if (changed)
                 {
                     r.sharedMaterials = mats;
@@ -262,12 +268,27 @@ namespace Marte.Game
             foreach (var filter in go.GetComponentsInChildren<MeshFilter>())
                 if (filter.GetComponent<Collider>() == null) filter.gameObject.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
             MakeGlassClear(go);
+            BuildModels.SyncPorts(go, def);   // tube ports where the simulation expects them (D36)
             var view = go.AddComponent<StructureView>();
             view.Id = st.Id;
             view.Def = st.Def;
             foreach (var t in go.GetComponentsInChildren<Transform>())
                 if (Door.IsDoor(t.name)) t.gameObject.AddComponent<Door>().Index = Command.OuterDoor;
             if (def.Id == "airlock") go.AddComponent<AirlockView>();
+            if (def.Id == "garage") go.AddComponent<GarageView>();
+            if (host.Data.Vehicles.ContainsKey(def.Id)) go.AddComponent<RoverView>();   // drivable (Data/vehicles.json, D32)
+            if (host.Data.Power.RobotById.ContainsKey(def.Id)) go.AddComponent<RobotView>();   // battery + trips to the charging post (D34)
+            if (def.Id == "robot_multi")   // single robot (D39): starts with the gripper; RobotView switches the right-hand tool
+                foreach (var t in go.GetComponentsInChildren<Transform>(true))
+                    if (t.name == "Tool_Welder" || t.name == "Tool_Brush") t.gameObject.SetActive(false);
+            if (def.Machine == MachineKind.Tube) go.AddComponent<TubeFlowView>().Models = models;           // real items (D36)
+            if (MachineView.Handles(host.Data, def.Id)) go.AddComponent<MachineView>();                     // light + rate hologram
+            if (MachineAnimator.Handles(host.Data, def.Id)) go.AddComponent<MachineAnimator>();             // working animations (D38)
+            if (host.Data.Power.ById.ContainsKey(def.Id)) go.AddComponent<PowerView>();   // grid piece (D34)
+            if (st.BuildLeft > 0) go.AddComponent<ConstructionView>();                     // assembling with the laser (D41)
+            if (def.Id == "suit_station") go.AddComponent<SuitStationView>();              // hang the suit to charge
+            if (def.Id == "bunk_bed") go.AddComponent<BedView>();                          // sleep through the night (D21)
+            if (def.Id == "fabricator") go.AddComponent<FabricatorView>().Models = models;   // printing animation (demo)
             return go;
         }
     }
@@ -276,5 +297,14 @@ namespace Marte.Game
     {
         public int Id;
         public string Def;
+
+        /// <summary>Tells the simulation where this piece is now (vehicles: driven or parked). Local space of the
+        /// StructureViews root = true map position; local yaw = heading, as StructureViews.Build sets it.</summary>
+        public void SendPose(SimulationHost host)
+        {
+            Vector3 p = transform.localPosition;
+            host.Apply(Command.MoveStructure(Id, Mathf.RoundToInt(p.x * 1000f), Mathf.RoundToInt(p.y * 1000f),
+                Mathf.RoundToInt(p.z * 1000f), Mathf.RoundToInt(transform.localEulerAngles.y * 10f)));
+        }
     }
 }

@@ -381,6 +381,36 @@ def hatch(fr, face, name, ro=PORT_OD / 2, segs=48):
     return hb.build(name)
 
 
+def power_socket(mb, pos, normal, w=0.28, h=0.3):
+    """Tomada de energia (D40): caixinha cinza-escura (w × h, 0,14 de fundo) com faixa amarela-laranja em cima,
+    4 parafusos e uma bucha/isolador saindo da frente. `pos` = centro da caixa na superfície, `normal` = pra fora
+    (o fundo entra 0,05 m na peça, cobre superfícies curvas). Devolve a matriz do empty Socket_Power: ponta da
+    bucha, +Z pra fora, +Y pra cima (onde o cabo prende; CableViews.cs)."""
+    n = Vector(normal).normalized()
+    fr = frame(Vector(pos), n)
+    box(mb, fr, w, h, -0.05, 0.14, "M_Joint")
+    box(mb, fr @ Matrix.Translation((0, h / 2 - 0.05, 0)), w + 0.01, 0.06, -0.05, 0.145, "M_Trim")
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            bolt(mb, fr @ Vector((sx * (w / 2 - 0.035), sy * (h / 2 - 0.035) - (0.03 if sy > 0 else 0), 0.14)), n,
+                 r=0.012, h=0.008)
+    b = fr @ Matrix.Translation((0, -0.03, 0))
+    lathe(mb, [(0.03, 0.14), (0.055, 0.14), (0.055, 0.17), (0.03, 0.17)], "M_Metal", segs=12, fr=b)   # flange
+    lathe(mb, [(0.03, 0.17), (0.065, 0.185), (0.065, 0.195), (0.03, 0.205), (0.06, 0.22), (0.06, 0.23),
+               (0.03, 0.24), (0.025, 0.25)], "M_Panel", segs=12, fr=b)                                   # isolador
+    lathe(mb, [(0.025, 0.25), (0.018, 0.25), (0.018, 0.29), (0.008, 0.3)], "M_Metal", segs=8, fr=b)       # terminal
+    return frame(b @ Vector((0, 0, 0.3)), n)
+
+
+def power_post(mb, x, y, normal, z=1.4):
+    """Tomada num poste curto (peças sem parede livre a ~1,5 m: domo do extrator, painel fixo): sapata + tubo do
+    chão até um pouco acima da caixa. Devolve a matriz do Socket_Power (ver power_socket)."""
+    n = Vector(normal).normalized()
+    box(mb, frame(Vector((x, y, 0)), UP, n), 0.24, 0.24, 0.0, 0.04, "M_Metal")
+    prism(mb, frame(Vector((x, y, 0)), UP), circle(0.05, 10), 0.04, z + 0.22, "M_Joint")
+    return power_socket(mb, Vector((x, y, z)) + n * 0.05, n)
+
+
 def socket_frame(fr, s_face, dirn):
     """Matriz do socket na face de uma ponta de tubo: origem no centro da face,
     +Z = pra fora (dirn·eixo do frame), +Y = pra cima."""

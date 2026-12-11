@@ -1,0 +1,18 @@
+Concept art for a Mars colony + factory game: the pieces that still have NO image. Match the approved style of the attached references EXACTLY.
+
+Machines/structures: same style as `ref_maquinas_folha.jpg` and `ref_patio.jpg` (off-white/light-grey worn industrial metal panels, bolts, yellow-orange accents and handrails, cyan only on screens/status/glass, machines sitting on square 4x4 m concrete foundations, thin panelled item tubes with small windows, INPUT ports ringed BLUE, OUTPUT ports ringed ORANGE, fluid pipe ports smaller with the same blue/orange rings, a status light and a small holographic rate panel on top). Base modules in the background like `ref_base.jpg` (opaque round dome modules, tube corridors, no glass domes). Caramel Mars sky, ochre ground. 1600x900 PNG, semi-realistic stylized render, 3/4 view, an astronaut for scale where useful, no readable text, no red except tiny alarm lights.
+
+Items: icon = 512x512 PNG transparent background in the style of `ref_icone.png`; 3D view = 1024x768 PNG on the same lab workbench as `ref_bancada.jpg`. No text.
+
+Use your image generation tool. Save in THIS directory, do not overwrite existing files:
+
+1. `maq_reator_quimico.png` — CHEMICAL REACTOR (mid game, 4x8 m): two or three vertical stainless reaction columns and a horizontal pressure vessel, heat-exchanger coils, small fluid pipe ports (blue in, orange out) plus one item tube input and one item tube output, sampling window with glowing liquid. Makes nickel (with acid), fertilizer, greenhouse gas, aerogel.
+2. `maq_separador.png` — SEPARATOR (mid game, 4x4 m): hopper on top receiving black heavy sand from a tube, a rotating magnetic drum visible behind a window, and TWO output ports on different sides (one with black ilmenite granules, one with dark brown chromite) — clearly one input, two outputs.
+3. `maq_refinaria_eletrica.png` — ELECTRIC REFINERY (mid game, 4x8 m): row of insulated electrolysis cells with glowing orange molten salt visible through small hatches, thick power cables and busbars, a cooling fan bank; outputs silvery ingots (magnesium/aluminium). Should look power-hungry.
+4. `maq_aquecedor_metano.png` — METHANE HEATER (end of the first act, first terraforming machine, 4x4 m): a tall chimney-like burner tower fed by a methane pipe (purple-banded) and oxygen pipe, warm glow and heat shimmer at the top, slow plume rising into the sky, small gauge panel showing a rising temperature graph (no numbers).
+5. `maq_conector_tubo.png` — TUBE CONNECTOR (small): compact hub on a support post where one thin item tube enters (blue ring) and splits into up to three thin tubes (orange rings); small windows show items on cyan trays choosing a branch. Show it in the factory yard between machines.
+6. `hab_coberto_solo.png` — SOIL-COVERED HABITAT: one approved round base module partly buried under a thick shell of stacked martian bricks and packed reddish regolith (radiation protection), only the entrance airlock, a few small windows and the status lights exposed; a robot adding bricks.
+7. `kit_melhoria_inventario.png` + `kit_melhoria_3d.png` — UPGRADE KIT: rugged orange-and-grey hard case opened showing machined parts, a small motor, a circuit board and a data chip, with a stylized upward-chevron shape embossed on the lid (no text).
+8. `modulo_carga_inventario.png` + `modulo_carga_3d.png` — SUIT CARGO MODULE: compact backpack-like cargo compartment that clips onto the astronaut suit, with a small compactor mechanism, straps and quick-release latches, white/grey with orange accents. The current icon `ref_cargo_module_icone_atual.png` is a placeholder; make a proper one in the material icon style.
+
+After finishing, list all files saved. Do not write any other files.

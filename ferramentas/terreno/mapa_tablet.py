@@ -35,9 +35,15 @@ DECLIVE_MAX_GRAUS = 18          # no terreno do jogo (com exagero vertical)
 ACIMA_DO_ENTORNO_MAX_M = 40     # exclui topo de mesas (inacessivel)
 NOS_DA_BASE = [                 # feitos a mao, sempre no comeco da lista
     {"item": "iron_ore", "grade": "Medium", "xKm": 14.62, "zKm": 13.82},
-    {"item": "martian_soil", "grade": "High", "xKm": 13.98, "zKm": 13.30},
+    {"item": "basalt", "grade": "High", "xKm": 13.98, "zKm": 13.30},
     {"item": "iron_ore", "grade": "Low", "xKm": 15.30, "zKm": 13.30},
     {"item": "iron_ore", "grade": "High", "xKm": 16.50, "zKm": 14.20},
+    {"item": "iron_ore", "grade": "Medium", "xKm": 14.50, "zKm": 13.62},   # Caio 11/12: ferro pertinho da base (~280 m)
+    {"item": "basalt", "grade": "Medium", "xKm": 14.02, "zKm": 13.62},     # Caio 11/12: basalto perto da base (~260 m)
+    # D40: cobre pequeno perto da base (cabo de energia), 150–400 m do pad (14,25; 13,50), fora da vitrine (demo.json)
+    {"item": "copper_ore", "grade": "Medium", "xKm": 14.40, "zKm": 13.40},  # ~180 m a sudeste
+    {"item": "copper_ore", "grade": "Low", "xKm": 14.10, "zKm": 13.30},     # ~250 m a sudoeste
+    {"item": "copper_ore", "grade": "Medium", "xKm": 14.30, "zKm": 13.85},  # ~350 m ao norte
 ]
 
 
@@ -107,7 +113,7 @@ def gerar_depositos(z, d, declive, meta, cfg):
 def gravar_nodes(nos):
     linhas = ["// PROVISÓRIO — nós de recurso (D17: infinitos, com teor). Posição em km no sistema de REFERÊNCIA do mapa",
               "// (o mesmo de ferramentas/terreno/marcos.json e edicoes.json: x leste, z norte).",
-              "// Os 4 primeiros são feitos à mão perto da base (setor já varrido, D18); o resto é GERADO por",
+              "// Os 9 primeiros são feitos à mão perto da base (setor já varrido, D18); o resto é GERADO por",
               "// ferramentas/terreno/mapa_tablet.py --depositos (semente fixa) até a sessão de recursos. Não editar à mão.",
               "["]
     for k, n in enumerate(nos):

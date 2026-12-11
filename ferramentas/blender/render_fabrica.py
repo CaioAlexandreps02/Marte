@@ -52,7 +52,7 @@ def bbox(roots):
 
 CELLS = {"sinterizadora": [(-2, 0), (2, 0)], "sabatier": [(-2, 0), (2, 0)],
          "forno_reducao": [(-2, -2), (2, -2), (-2, 2), (2, 2)], "montadora": [(-2, -2), (2, -2), (-2, 2), (2, 2)],
-         "moxie": [(0, 0)]}
+         "moxie": [(0, 0)], "extrator_umidade": [(0, 0)]}
 
 
 def machine_on_foundations(name, at=(0, 0), rot=0.0):

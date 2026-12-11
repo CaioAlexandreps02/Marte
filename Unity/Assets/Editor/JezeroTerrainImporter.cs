@@ -100,6 +100,7 @@ namespace Marte.EditorTools
             EditorUtility.SetDirty(info);
             AssetDatabase.SaveAssets();
             EditorUtility.UnloadUnusedAssetsImmediate();
+            VisualSetup.SetupTerrainMaterial();   // the import resets horizonMaterial to the placeholder
 
             Debug.Log($"[Marte] Jezero imported: {tilesX * tilesZ} streamable tiles ({tilesX}x{tilesZ} km) + horizon {hsx}x{hsz}, playable area {info.playableArea.Length} vertices.");
         }

@@ -37,6 +37,8 @@ namespace Marte.Game
             ["already_queued"] = "Setor já está na fila do satélite",
             ["missing_items"] = "Faltam materiais no inventário",
             ["locked"] = "Requer pesquisa",
+            ["needs_deposit"] = "O extrator precisa ficar sobre um depósito",
+            ["deposit_taken"] = "Esse depósito já tem um extrator",
         };
 
         VisualElement root, tablet, pad, tooltip, toast;
@@ -105,7 +107,7 @@ namespace Marte.Game
                 if (keyboard.digit4Key.wasPressedThisFrame) ShowPage(Pages[3]);
                 if (currentPage == "mapa") UpdatePlayerOnMap();
             }
-            if (keyboard.f2Key.wasPressedThisFrame) GiveTestItems();
+            if (keyboard.f2Key.wasPressedThisFrame) { if (keyboard.shiftKey.isPressed) GiveMaterialSamples(); else GiveTestItems(); }
         }
 
         void SetOpen(bool open)
@@ -152,11 +154,13 @@ namespace Marte.Game
             RefreshSuit();
             RefreshMap();
             RefreshBuild();
+            RefreshFabricator();
         }
 
         void OnTicked()
         {
             if (built && IsOpen && currentPage == "mapa") TickMap();
+            if (built && IsOpen && currentPage == "construcao") TickFabricator();
         }
 
         /// <summary>Sends a command; a rejection shows a short message instead of failing silently.</summary>
@@ -244,6 +248,16 @@ namespace Marte.Game
             host.Apply(Command.GiveItems(id, host.Data.ItemIndex("iron_plate"), 20));
             host.Apply(Command.GiveItems(id, host.Data.ItemIndex("concrete"), 20));
             if (host.Data.CargoModuleItem >= 0) host.Apply(Command.GiveItems(id, host.Data.CargoModuleItem, 1));
+        }
+
+        // Shift+F2: 5 of each material from design/materiais (to check the inventory icons).
+        void GiveMaterialSamples()
+        {
+            if (host == null || host.World == null) return;
+            foreach (var item in new[] { "silica", "basalt", "ice", "gypsum", "white_stone", "olivine", "serpentine", "carbonate",
+                "apatite", "heavy_sand", "fluorite", "iron_nickel", "samples", "co2", "nitrogen", "hydrogen", "catalyst", "seeds",
+                "nuclear_fuel", "polymers" })
+                host.Apply(Command.GiveItems(host.LocalPlayerId, host.Data.ItemIndex(item), 5));
         }
     }
 }

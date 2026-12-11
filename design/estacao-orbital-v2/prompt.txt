@@ -1,0 +1,13 @@
+Concept art v2 for the opening cutscene of a Mars colony game. ONLY interiors of the orbital station (the station is never shown from outside).
+
+`ref_janela_aprovada.png` is APPROVED: keep its composition, cabin, round window, lighting, colours and Mars view exactly. The ONLY change requested: the astronaut must look OLDER — an experienced mission commander in their mid-to-late 40s: short hair with some grey at the temples, a weathered calm face, a few lines around the eyes. Not a specific real person. Suit exactly like `ref_astronauta.jpg`. The capsule interior should match the capsule of `ref_capsula.jpg`.
+No readable text, no logos, no red except tiny alarm lights. 1600x900 PNG.
+
+Use your image generation tool. Save in THIS directory, do not overwrite existing files:
+
+1. `est2_01_janela.png` — same shot as `ref_janela_aprovada.png` with the older astronaut (profile of the face slightly visible, looking at Mars).
+2. `est2_02_reflexo.png` — close-up of the older astronaut's face reflected on the window glass, Mars visible behind the reflection, quiet and emotional.
+3. `est2_03_corredor.png` — the same cabin style: a short corridor with handrails and hatches; the older astronaut floats towards the open docking hatch, helmet under the arm; through the hatch the lit capsule interior is visible.
+4. `est2_04_capsula_dentro.png` — inside the descent capsule: the older astronaut strapped in the seat, helmet on with the visor open, cyan control panel lights, a small window showing Mars getting bigger (right after undocking).
+
+After finishing, list all files saved. Do not write any other files.

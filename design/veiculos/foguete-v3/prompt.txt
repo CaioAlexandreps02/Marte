@@ -1,0 +1,12 @@
+REVISE the cargo rocket concept for a Mars colony game (semi-realistic stylized like Subnautica / Planet Crafter). Use your image generation tool. Save PNGs 1536x1024 with the exact names below. No text, logos or brand marks.
+
+Start from ref_foguete_v2.png / ref_engates_v2.png (approved general idea: tall methane rocket with fins, landing legs, cargo bay with transport-tube couplings at the base) and change:
+1. Make it CHUBBIER — wider body, less tapering: a fat cylinder with a shorter, rounder nose (about 12 m diameter, ~45 m tall); it must not look thin or pointy.
+2. COLORS like the approved supply capsule (ref_capsula_v1.png): beige/off-white panels with ORANGE bands and accents, dark grey details, cyan status lights — not bare stainless steel.
+3. THREE couplings in the cargo bay at the base, side by side: INPUT with a BLUE ring (cargo to Earth), OUTPUT with an ORANGE ring (supplies arriving) — both with the thin metal transport tubes with small windows and items visible — and a third FUEL coupling with a GREEN ring where a thick insulated METHANE PIPE (not a capsule tube) connects for refuelling. Remove the separate side hose; the fuel goes through this third coupling.
+
+Images:
+- fog3_01_pad.png — landed on the pad at the base, all three lines connected (two tubes + the fuel pipe) running to the base, astronaut and rover for scale.
+- fog3_02_engates.png — close-up of the three couplings.
+- fog3_03_lancamento.png — lift-off at blue Martian sunset, couplings closed.
+- fog3_04_folha.png — model sheet on neutral background: front and side with a human figure for scale, plus detail of the three couplings.

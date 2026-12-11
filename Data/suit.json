@@ -1,5 +1,8 @@
 // PROVISÓRIO — equipamento fixo do traje mostrado no PAD (D20) até existir a simulação do traje (Fatia 3).
-// oxygenMinutes/oxygenMaxMinutes/energyPercent são valores de EXEMPLO (as barras ainda não mudam).
+// oxygenMinutes/oxygenMaxMinutes são valores de EXEMPLO (a barra de O₂ ainda não muda).
+// Bateria (Caio 11/12/2026, simulada): batteryWh = capacidade; outsideW = gasto fora de lugar pressurizado;
+//   collectW = gasto extra do laser coletando; chargeW = recarga pendurado na estação do traje (rede, grupo Recarga).
+//   300 Wh / 500 W = 36 min fora; coletando 300 / 1500 W = 12 min; recarga 300 / 1500 W = 12 min.
 {
   "helmet": "Viseira padrão",
   "tank": "Tanque Mk1",
@@ -7,5 +10,8 @@
   "tool": "Coletor a laser",
   "oxygenMinutes": 42,
   "oxygenMaxMinutes": 60,
-  "energyPercent": 68
+  "batteryWh": 300,
+  "outsideW": 500,
+  "collectW": 1000,
+  "chargeW": 1500
 }

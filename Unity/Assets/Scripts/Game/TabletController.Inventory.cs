@@ -8,7 +8,8 @@ namespace Marte.Game
 
     // Inventário (D20): grid = the simulation's inventory (24/30/36 slots), 6 columns. Drag moves/swaps/merges (MoveSlot),
     // right click splits into the first empty slot (SplitSlot), dropping outside the PAD screen drops on the ground
-    // (DropSlot at the player's cell), "Ordenar" sends SortInventory.
+    // (DropSlot at the player's cell), "Ordenar" sends SortInventory. Dropping on the item bar at the bottom (ItemBar,
+    // D42) points that bar slot to the item type (SetHotbarSlot); the inventory does not change.
     public partial class TabletController
     {
         const int Columns = 6;
@@ -20,6 +21,7 @@ namespace Marte.Game
         int dragFrom = -1, dropTarget = -1, hoverSlot = -1;
         bool dragging;
         Vector2 dragStart;
+        ItemBar itemBar;
 
         void SetupInventory()
         {
@@ -129,6 +131,8 @@ namespace Marte.Game
                 HideTooltip();
                 slots[dragFrom].AddToClassList("slot--drag-source");
                 SetVariant(dragGhost, "item--", host.Data.Items[host.LocalPlayer.Inventory[dragFrom].Item].Id);
+                if (dragGhost.parent != root) root.Add(dragGhost);   // above the item bar, which sits after the PAD
+                dragGhost.BringToFront();
                 dragGhost.style.display = DisplayStyle.Flex;
             }
             dragGhost.style.left = p.x - 42f;
@@ -147,7 +151,10 @@ namespace Marte.Game
             if (!wasDragging) return;
 
             int to = SlotAt(p);
+            if (itemBar == null) itemBar = FindFirstObjectByType<ItemBar>();
+            int bar = itemBar != null ? itemBar.SlotAt(p) : -1;
             if (to >= 0) { if (to != from) Send(Command.MoveSlot(host.LocalPlayerId, from, to)); }
+            else if (bar >= 0) Send(Command.SetHotbarSlot(host.LocalPlayerId, bar, host.LocalPlayer.Inventory[from].Item));
             else if (!pad.worldBound.Contains(p)) DropOnGround(from);
         }
 

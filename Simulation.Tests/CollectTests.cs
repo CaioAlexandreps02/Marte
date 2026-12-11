@@ -64,10 +64,12 @@ namespace Marte.Simulation.Tests
         }
 
         [Test]
-        public void Start_NeedsANodeAndAKnownPlayer()
+        public void BareGround_GivesMartianSoil_AndNeedsAKnownPlayer()
         {
             var (w, p) = NewWorld();
-            Assert.That(w.Apply(Command.StartCollect(p, 0, 0)).Reason, Is.EqualTo("no_resource_node"));
+            Assert.That(w.Apply(Command.StartCollect(p, 0, 0)).Ok, "chão sem nó = solo marciano (D26)");
+            Run(w, w.HandTicks(w.CollectTarget(0, 0)));
+            Assert.That(Inventory.CountOf(w.GetPlayer(p)!.Inventory, Data.ItemIndex("martian_soil")), Is.EqualTo(1));
             Assert.That(w.Apply(Command.StartCollect(999, 3, 4)).Reason, Is.EqualTo("unknown_player"));
         }
 

@@ -1,0 +1,9 @@
+REVISE the cargo rocket concept for a Mars colony game (semi-realistic stylized like Subnautica / Planet Crafter). Use your image generation tool. Save PNGs 1536x1024 with the exact names below. No text, logos or brand marks.
+
+Start from ref_v3_folha.png / ref_v3_pad.png (APPROVED: chubby wide body, beige/off-white panels with orange bands, dark grey lower section, cyan lights, three couplings blue/orange/green with the methane hose, landing legs, fins). Keep ALL of that.
+ONLY change: the top is now too cylindrical/blunt (a round dome). Make the NOSE POINTED — a longer ogive nose cone tapering to a sharp point, like a Starship/classic rocket nose (see the nose of ref_v2_pad.png), occupying roughly the top quarter of the rocket, with a dark heat-shield side and a small orange band at its base. The body below stays wide and chubby.
+
+Images:
+- fog4_01_pad.png — landed on the pad, all three lines connected to the base, astronaut and rover for scale.
+- fog4_03_lancamento.png — lift-off at blue Martian sunset.
+- fog4_04_folha.png — model sheet on neutral background: front and side with a human figure for scale, plus detail of the three couplings.

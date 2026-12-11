@@ -4,12 +4,15 @@ namespace Marte.Game
 {
     using Marte.Simulation;
 
-    // Placeholder look for resource nodes (D17/D18): a cluster of coloured rocks with colliders the laser can hit.
+    // Resource nodes (D17/D18/D29): the deposit model Depositos/<item> (Shelf + Outcrop + Debris, ferramentas/blender/
+    // depositos.py) with colliders the laser can hit; a cluster of coloured spheres when the model is missing.
     // Built from the simulation's nodes when Play starts. Lives on a root object at the origin (FloatingOrigin-safe).
     public class ResourceNodeViews : MonoBehaviour
     {
         [SerializeField] SimulationHost host;
         [SerializeField] Marte.World.JezeroWorldInfo world;
+        [Tooltip("Deposit models (Depositos/<item>), from Marte/Build/Setup Build Models.")]
+        [SerializeField] BuildModels models;
         [Tooltip("Beacon over deposits found by the satellite (D18), hidden when the player is this close (m).")]
         [SerializeField] float beaconHideDistance = 15f;
         [SerializeField] float beaconHeight = 40f;
@@ -49,10 +52,25 @@ namespace Marte.Game
             view.X = node.X;
             view.Y = node.Y;
             views.Add((node, root.transform, BuildBeacon(root.transform, node)));
+            var rng = new System.Random(node.X * 73856093 ^ node.Y * 19349663);
+            var prefab = models != null ? models.Get("Depositos/" + node.Item) : null;
+            if (prefab != null)
+            {
+                root.transform.localRotation = Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f);
+                var deposit = Instantiate(prefab, root.transform, false);
+                foreach (var mf in deposit.GetComponentsInChildren<MeshFilter>())
+                {
+                    // Shelf = slab (extractor sits on Socket_Extractor), Outcrop = hand-collectable cluster; Debris has no collider.
+                    // ponytail: the Outcrop never breaks yet — hide it when the node's hand stock runs out, once the
+                    // simulation keeps that stock per node (D29).
+                    if (mf.name.StartsWith("Shelf") || mf.name.StartsWith("Outcrop"))
+                        mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+                }
+                return;
+            }
             var mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
             mat.SetColor("_BaseColor", ColorFor(node.Item, node.Grade));
             mat.SetFloat("_Smoothness", 0.15f);
-            var rng = new System.Random(node.X * 73856093 ^ node.Y * 19349663);
             for (int i = 0; i < 4; i++)
             {
                 var rock = GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -82,7 +100,7 @@ namespace Marte.Game
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             mr.receiveShadows = false;
             var mat = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-            mat.SetColor("_BaseColor", node.Item == "iron_ore" ? new Color(0.91f, 0.45f, 0.24f) : new Color(0.94f, 0.88f, 0.71f));
+            mat.SetColor("_BaseColor", node.Item == "iron_ore" ? new Color(0.91f, 0.45f, 0.24f) : node.Item == "basalt" ? new Color(0.62f, 0.66f, 0.72f) : new Color(0.94f, 0.88f, 0.71f));
             mr.sharedMaterial = mat;
             beacon.SetActive(false);
             return beacon;
@@ -95,6 +113,7 @@ namespace Marte.Game
             {
                 "iron_ore" => new Color(0.42f, 0.16f, 0.10f),
                 "martian_soil" => new Color(0.62f, 0.48f, 0.36f),
+                "basalt" => new Color(0.20f, 0.19f, 0.19f),
                 _ => new Color(0.5f, 0.5f, 0.5f),
             };
             float k = grade == Grade.High ? 1.25f : grade == Grade.Low ? 0.8f : 1f;

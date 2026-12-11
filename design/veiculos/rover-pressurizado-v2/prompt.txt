@@ -1,0 +1,10 @@
+You are generating CONCEPT IMAGES for a Mars colony game (semi-realistic stylized like Subnautica / Planet Crafter; Mars caramel/ochre; human tech white/beige with yellow-orange accents and cyan lights — same family as ref_frota.jpg and ref_base.jpg). Use your image generation tool. Save PNGs 1536x1024 with the exact names below. No text, logos or UI.
+
+REDESIGN the PRESSURIZED ROVER (a small mobile habitat, electric, 6 wheels). The current model (ref_atual.jpg) looks like a truck. The player LOVES THE STYLE of ref_estilo.jpg — keep that style exactly: faceted/chamfered beige-white hull with rivets and panel lines, a BIG WRAP-AROUND FRONT WINDOW split in two large panes, octagonal side windows, orange suspension arms and chunky wheels, roof solar panel, roof boxes and antenna, cyan lights, headlights low in the orange bumper.
+BUT make it SMALLER and with FEWER SEATS: about 6.5 m long (instead of ~10 m), ~2.8 m wide, ~3 m tall; only 2 seats in front (driver + 1) and a small living/work area behind (bench/bunk, small lab table, suit storage) — so only ONE or TWO side windows per side, not a row of bus windows. Still 6 wheels but a shorter wheelbase. At the back: a rear door and two SUITPORTS (suits docked on the outside).
+
+Images:
+- rov_01_frente.png — 3/4 front view on the Martian plain, astronaut next to it for scale.
+- rov_02_traseira.png — 3/4 rear view showing the suitports and rear door.
+- rov_03_cabine.png — interior view from the driver seat looking out through the two big front windows at the Martian landscape (dashboard with cyan screens).
+- rov_04_folha.png — model sheet on neutral background: front, side, top and rear views with a human figure for scale.

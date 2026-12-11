@@ -23,6 +23,20 @@ namespace Marte.Simulation
         // Coleta à mão em andamento (D18): nó na célula (CollectX, CollectY), progresso em ticks até o próximo item.
         public bool Collecting;
         public int CollectX, CollectY, CollectProgress;
+        // Traje (bateria, W·tick): carga, se está dentro de um lugar pressurizado (o Unity avisa: SetPlayerIndoors) e a
+        // estação em que o traje está pendurado (-1 = vestido).
+        public long SuitCharge;
+        public bool Indoors;
+        public int SuitDock = -1;
+        // Laser (D41): guardado ou na mão; montando uma estrutura (id, -1 = não) ou analisando um nó (célula + progresso).
+        public bool LaserHolstered;
+        public int Assembling = -1;
+        public bool Analyzing;
+        public int AnalyzeX, AnalyzeY, AnalyzeProgress;
+        /// <summary>Barra de itens embaixo (D42, versão B): cada espaço aponta para um TIPO de item (índice em
+        /// GameData.Items, -1 = vazio), não para um espaço do inventário; a contagem vem do inventário.</summary>
+        public int[] Hotbar = System.Linq.Enumerable.Repeat(-1, HotbarSlots).ToArray();
+        public const int HotbarSlots = 8;
     }
 
     /// <summary>Regras do inventário de espaços com pilhas (D18). Só a simulação chama; o Unity manda comandos.</summary>

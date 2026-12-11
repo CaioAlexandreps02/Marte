@@ -1,0 +1,11 @@
+Concept art for a Mars colony + light factory game (semi-realistic stylized like Subnautica / Planet Crafter; Mars caramel/ochre). Use your image generation tool. Save PNGs 1536x1024 with the exact names below. No text, logos or brand marks.
+Style must match the approved game art: ref_patio.jpg (beige/off-white panels, dark grey, yellow-orange accents, cyan status lights, bolts) and ref_rover.jpg. ref_proposta_rejeitada.jpg shows rejected wheeled robots — do NOT make it like those.
+
+Design ONE unified worker robot that does everything: builds blueprints (places parts, welds), cleans dust off solar panels, repairs machines, and carries items and large parts (it can lift heavy crates/beams with both arms).
+Shape: UPRIGHT/VERTICAL, SEMI-HUMANOID but not fully human: a torso with two strong articulated arms with tool hands (one gripper hand, the other able to swap to a welder/brush), a sensor head (camera cluster / visor, not a human face), compact backpack with battery and a charging port; NO legs — the lower body sits on a TRACKED base (two small tank tracks) with a waist joint so the torso can turn and lean. Height about 1.7–1.9 m (a bit shorter than the astronaut, 1.8 m with helmet). Friendly and industrial, not menacing. No weapons.
+
+Images:
+- robo_01_herói.png — 3/4 view in the colony yard at sunset, next to the astronaut for scale.
+- robo_02_tarefas.png — 4 panels of the SAME robot: building a blueprint hologram (welding a beam), cleaning a solar panel with a brush tool, repairing a machine, carrying a large crate/beam with both arms.
+- robo_03_estacao.png — the small wall-mounted robot charging station inside/next to the base module, robot docked and charging.
+- robo_04_folha.png — model sheet on neutral background: front, side, back, plus close-ups of the hand tools and the tracks; human figure for scale.

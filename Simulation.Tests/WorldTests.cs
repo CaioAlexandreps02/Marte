@@ -17,7 +17,7 @@ namespace Marte.Simulation.Tests
         static World NewWorld() => new World(Data, new[]
         {
             new ResourceNode { X = 0, Y = 0, Item = "iron_ore" },
-            new ResourceNode { X = 0, Y = 5, Item = "martian_soil" },
+            new ResourceNode { X = 0, Y = 5, Item = "basalt" },
         });
 
         static int Place(World w, BuildingType t, int x, int y, int rot = East)
@@ -204,7 +204,7 @@ namespace Marte.Simulation.Tests
         public void Smelter_SetRecipe_MakesConcreteAndDropsOldContents()
         {
             var w = NewWorld();
-            // minerador de solo (0,5) → esteira (1,5) → forno (2,5) → esteira (3,5) → baú (4,5)
+            // minerador de basalto (0,5) → esteira (1,5) → forno (2,5) → esteira (3,5) → baú (4,5)
             Place(w, BuildingType.Miner, 0, 5);
             Place(w, BuildingType.Conveyor, 1, 5);
             int smelter = Place(w, BuildingType.Smelter, 2, 5);
@@ -250,7 +250,7 @@ namespace Marte.Simulation.Tests
 
             // Rejeição não consome ID.
             Assert.That(Place(w, BuildingType.Miner, 0, 5), Is.EqualTo(id + 1));
-            Assert.That(w.Get(id + 1)!.Item, Is.EqualTo(Data.ItemIndex("martian_soil")));
+            Assert.That(w.Get(id + 1)!.Item, Is.EqualTo(Data.ItemIndex("basalt")));
 
             Assert.That(w.Apply(Command.Rotate(id)).Ok);
             Assert.That(w.Get(id)!.Rotation, Is.EqualTo(East + 1));

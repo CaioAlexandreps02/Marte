@@ -1,0 +1,13 @@
+You are generating CONCEPT IMAGES for a Mars colony + light factory game (first person, semi-realistic stylized like Subnautica / Planet Crafter; Mars caramel/ochre/rust; human tech white/beige with yellow-orange accents, cyan status lights; same visual family as the attached base, garage, vehicles and transport tube references). Use your image generation tool. Save PNGs with the exact names below, 1536x1024. No text, logos or UI.
+
+1) The CARGO ROCKET (real basis: a reusable methane/oxygen lander like Starship, but our own design — do NOT copy SpaceX shapes or logos): tall (~40 m) stainless/white-beige body with orange bands, landing legs, lands on the landing pad near the base during launch windows and flies back to Earth with Martian methane (it has a fuel port with a hose). At its base it has a CARGO BAY with TWO TRANSPORT-TUBE COUPLINGS: one INPUT (marked with a blue ring — cargo going to Earth) and one OUTPUT (orange ring — supplies arriving). The transport tubes are the game's thin (~0.8 m) metal tubes with small windows and items levitating on maglev trays inside (see ref_tubo).
+2) The SUPPLY CAPSULE: a smaller one-way cargo pod (~3 m tall) that arrives by parachute + retro-rockets, with a hatch, cargo racks inside, scorched heat shield, landing feet. After being emptied, the player DISMANTLES it for scrap (metal ingots and plates).
+
+Images:
+- fog_01_pad.png — the rocket landed on the pad at the base, two transport tubes connected to its cargo bay couplings (blue = input, orange = output) running to the base, a fuel hose connected, astronaut for scale.
+- fog_02_acoplamento.png — close-up of the cargo bay: the two couplings with the tubes attached, items visible through tube windows (crates/ingots going in; supply boxes coming out).
+- fog_03_lancamento.png — the rocket lifting off from the pad at dusk (blue Martian sunset), exhaust and dust cloud, base modules in the foreground — an epic moment.
+- fog_04_capsula_pouso.png — the supply capsule descending under parachutes with retro-rockets firing over the plain near the base.
+- fog_05_capsula_aberta.png — the landed capsule with its hatch open, cargo racks with supply crates, astronaut unloading.
+- fog_06_capsula_desmontada.png — the empty capsule being dismantled: panels removed, a small pile of metal ingots and plates next to it, astronaut with a laser tool.
+- fog_07_folha.png — a model sheet (neutral background) with the rocket (front and side) and the capsule (closed, open), plus a detail of the two couplings, for 3D modeling reference.

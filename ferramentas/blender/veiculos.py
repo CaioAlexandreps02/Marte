@@ -11,12 +11,12 @@ Convenções (iguais às máquinas): metros, +Z pra cima, FRENTE = −Y. Esquerd
 - Origem = chão (plano de contato das rodas/esteiras), no meio entre os eixos.
 - Rodas: objetos Wheel_FL/FR/ML/MR/RL/RR (L = +X), pivô no centro do cubo, eixos locais = do veículo
   (girar em X local; esterçar em Z local). Esteiras: Track_L/Track_R (rolar a UV).
-- Partes animadas separadas, pivô na junta: Arm_* / DrillHead (minerador), Blade (trator), Brush (robô),
-  RobotArm_1* (robô), CableArm (poste), Container_1..3 (caminhão), Suspension_* (rover aberto).
+- Partes animadas separadas, pivô na junta: Arm_* / DrillHead (minerador), Blade (trator),
+  CableArm (poste), Container_1..3 (caminhão), Suspension_* (rover aberto).
 - Luzes: Headlights (M_Head, branco emissivo), TailLights (M_Tail, vermelho — permitido em veículo).
 - Empties: Driver / Seat_N (posição do quadril, orientação do veículo); Socket_Charge (tomada de recarga,
-  +Z pra fora); Socket_Dock (rover pressurizado: MESMA regra dos sockets da base — centro da face do
-  colar Ø 2,5 m, eixo a PORT_Z = 1,85 m do chão, +Z pra fora, +Y pra cima); Socket_Plug (ponta do cabo do poste).
+  +Z pra fora); Socket_Plug (ponta do cabo do poste). Rover pressurizado: sem colar/Socket_Dock (D27, entra na
+  garagem); porta traseira Door_Rear (pivô na dobradiça, gira em Z local).
 """
 import math
 import os
@@ -30,7 +30,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fabrica as FB  # noqa: E402
 import kit_comum as K  # noqa: E402
 from fabrica import F, bblk, beam, blk, cham, cyl, plain  # noqa: E402
-from kit_comum import (FLANGE_R, MATS, MB, PORT_OD, PORT_Z, UP, bolt, box, circle, finish, frame, join,  # noqa: E402
+from kit_comum import (MATS, MB, UP, bolt, box, circle, finish, frame, join,  # noqa: E402
                        lathe, lin, principled, prism, rect, ring, root_empty, tri_report)
 
 SAIDA = os.path.join(K.SAIDA, "veiculos")
@@ -49,6 +49,7 @@ def rotx(deg):
 def reset_scene():
     """Materiais do kit + fábrica + os dos veículos (kit_comum/fabrica não mudam)."""
     FB.reset_scene()
+    bpy.data.materials.remove(MATS.pop("M_Solar"))   # a fábrica também tem M_Solar; o do veículo fica com o nome limpo
     MATS.update({
         "M_Tyre": principled("M_Tyre", lin("2F2C29"), 0.9, noise=0.12, ao=0.45),
         "M_Solar": plain("M_Solar", lin("16224A"), 0.34, metal=0.3),
@@ -57,6 +58,7 @@ def reset_scene():
         "M_Tail": plain("M_Tail", lin("B01010"), 0.3, emis=lin("FF2418"), es=8.0),
         "M_Visor": plain("M_Visor", lin("C8963A"), 0.08, metal=1.0),
         "M_Bristle": principled("M_Bristle", lin("3B3129"), 0.95, noise=0.15),
+        "M_Seat": principled("M_Seat", lin("5A4536"), 0.8, noise=0.08, ao=0.5),
     })
     return MATS
 
@@ -241,66 +243,6 @@ def side_bolts(m, x, y0, y1, z, n, sgn):
     FB.bolt_line(m.bolts, (x, y0, z), (x, y1, z), n, (sgn, 0, 0))
 
 
-# ---------------------------------------------------------------- 1. robôs auxiliares
-def robo_base(name):
-    m = Veh(name)
-    mb = m.body
-    R, W = 0.17, 0.13
-    wheels(m, [("F", -0.36), ("M", 0.0), ("R", 0.36)], 0.335, R, W, segs=14, lugs=12)
-    # chassi e corpo
-    blk(mb, -0.2, 0.2, -0.48, 0.48, 0.12, 0.22, "M_Joint")
-    for sg in (1, -1):
-        blk(mb, sg * 0.2 - 0.03, sg * 0.2 + 0.03, -0.42, 0.42, 0.13, 0.21, "M_Metal")
-        for y in (-0.36, 0.0, 0.36):
-            cyl(mb, (sg * 0.18, y, R), (sg * 0.27, y, R), 0.045, "M_Joint", n=8)
-    loftY(mb, [(-0.53, cs(0.46, 0.22, 0.42, 0.03, 0.07)), (-0.47, cs(0.5, 0.2, 0.5, 0.03, 0.06)),
-               (0.47, cs(0.5, 0.2, 0.5, 0.03, 0.06)), (0.52, cs(0.46, 0.22, 0.46, 0.03, 0.06))], "M_Panel")
-    for sg in (1, -1):  # faixa laranja + parafusos (rodas começam em |x| = 0,27)
-        blk(mb, sg * 0.25 - 0.012, sg * 0.25 + 0.012, -0.44, 0.44, 0.22, 0.3, "M_Trim")
-        side_bolts(m, sg * 0.262, -0.4, 0.4, 0.26, 6, sg)
-    blk(mb, -0.27, 0.27, -0.56, -0.5, 0.2, 0.27, "M_Trim")          # para-choque
-    blk(mb, -0.27, 0.27, 0.5, 0.55, 0.2, 0.27, "M_Trim")
-    m.strip((0, -0.535, 0.37), (0, -1, 0), 0.3, 0.035)                 # "rosto" ciano
-    for sg in (1, -1):
-        m.lamp((sg * 0.18, -0.535, 0.37), (0, -1, 0), 0.06, 0.045, c=0.008)
-        m.lamp((sg * 0.17, 0.525, 0.36), (0, 1, 0), 0.06, 0.03, "M_Tail", c=0.008)
-    antenna(mb, (-0.18, 0.36, 0.5), 0.42, r=0.012)
-    m.emp("Socket_Charge", (0.0, 0.53, 0.3), (0, 1, 0))
-    return m
-
-
-def build_robo_braco():
-    m = robo_base("robo_auxiliar_braco")
-    mb = m.body
-    solar(mb, (0, -0.33, 0.52), 0.44, 0.2, tilt=-14, nx=3, ny=1, k=0.3)
-    crate(mb, (0.08, 0.25, 0.5), 0.3, 0.34, 0.28)
-    FB.robot_arm(m, 1, (-0.12, 0.0, 0.5), (0, -1, 0), lean=15, k=0.5)
-    return m.done()
-
-
-def build_robo_limpeza():
-    m = robo_base("robo_auxiliar_limpeza")
-    mb = m.body
-    solar(mb, (0, 0.05, 0.515), 0.46, 0.5, tilt=-4, nx=3, ny=3, k=0.3)
-    bblk(mb, -0.16, 0.16, 0.32, 0.47, 0.5, 0.62, "M_Panel", 0.02)
-    m.strip((0, 0.31, 0.57), (0, -1, 0), 0.2, 0.03)
-    # escova rolo na frente (gira em X local), braços laranja
-    yb, zb, rb = -0.7, 0.13, 0.13
-    for sg in (1, -1):
-        beam(mb, (sg * 0.24, -0.5, 0.26), (sg * 0.36, yb, zb + 0.02), 0.05, 0.06, "M_Trim", up=X)
-    br = MB()
-    cyl(br, (-0.33, yb, zb), (0.33, yb, zb), rb * 0.55, "M_Joint", n=12)
-    fr = frame(Vector((0, yb, zb)), X)
-    for i in range(16):
-        a = 2 * math.pi * i / 16
-        q = fr.to_3x3() @ Vector((math.cos(a), math.sin(a), 0))
-        box(br, frame(Vector((0, yb, zb)) + q * rb * 0.5, q, X), 0.035, 0.62, 0.0, rb * 0.55, "M_Bristle")
-    for sg in (1, -1):
-        cyl(br, (sg * 0.33, yb, zb), (sg * 0.37, yb, zb), rb * 0.6, "M_Trim", n=12)
-    m.part("Brush", br, (0, yb, zb))
-    return m.done()
-
-
 # ---------------------------------------------------------------- 2. rover aberto
 def build_rover_aberto():
     m = Veh("rover_aberto")
@@ -360,6 +302,10 @@ def build_rover_aberto():
         bblk(mb, -0.12, 0.12, -0.03, 0.07, 0.76, 0.92, "M_Dark", 0.03, fr=bk)
     m.emp("Driver", (0.36, -0.12, 1.05))
     m.emp("Seat_1", (-0.36, -0.12, 1.05))
+    # estribo do motorista (+X): onde o clipe Enter_Open pisa (sola a 0,55 m, entre as rodas)
+    bblk(mb, 0.7, 0.98, -0.32, 0.12, 0.5, 0.55, "M_Metal", 0.015)
+    for y in (-0.26, 0.06):
+        blk(mb, 0.62, 0.74, y - 0.03, y + 0.03, 0.5, 0.62, "M_Joint")          # mão-francesa até a banheira
     # gaiola
     cr = 0.045
     posts = {}
@@ -377,10 +323,11 @@ def build_rover_aberto():
     for i in (0, 1):
         cyl(mb, posts[1][i], posts[-1][i], cr, "M_Joint", n=8)
     # painel solar do teto (escorado) + scanner + farol de teto
-    fr = solar(mb, (0, 0.05, 2.12), 2.0, 1.55, tilt=-4, nx=4, ny=3)
+    # painel alto (2,40 m): o capacete do astronauta sentado chega a ~2,15 m
+    fr = solar(mb, (0, 0.05, 2.40), 2.0, 1.55, tilt=-4, nx=4, ny=3)
     for sg in (1, -1):
         for y in (-0.45, 0.55):
-            cyl(mb, (sg * 0.62, y, 2.0), (sg * 0.62, y, 2.1), 0.035, "M_Joint", n=8)
+            cyl(mb, (sg * 0.62, y, 2.0), (sg * 0.62, y, 2.38), 0.035, "M_Joint", n=8)
     blk(mb, -0.45, 0.45, -0.5, -0.4, 1.98, 2.06, "M_Joint")
     for x in (-0.3, 0.0, 0.3):
         m.lamp((x, -0.505, 2.02), (0, -1, 0), 0.14, 0.05)
@@ -439,12 +386,12 @@ def build_rover_minerador():
         bblk(mb, *sorted((sg * 0.85, sg * 1.13)), -2.8, 2.9, 1.08, 1.3, "M_Trim", 0.03)
     # cabine (laranja) à esquerda na frente, caixa de equipamento no meio, ore bed atrás
     loftY(mb, [(y, [(x + 0.55, z) for x, z in sec]) for y, sec in (
-        (-2.85, cs(1.1, 1.3, 2.25, 0.05, 0.16)), (-2.55, cs(1.2, 1.3, 2.55, 0.05, 0.18)),
-        (-1.35, cs(1.2, 1.3, 2.55, 0.05, 0.18)))], "M_Trim")
+        (-2.85, cs(1.1, 1.3, 2.65, 0.05, 0.16)), (-2.55, cs(1.2, 1.3, 3.0, 0.05, 0.18)),
+        (-1.35, cs(1.2, 1.3, 3.0, 0.05, 0.18)))], "M_Trim")      # teto 3,0 m: capacete sentado ~2,85 m
     gl = m.glass
-    prism(mb, F(0.55, -2.85, 1.84, (0, -1, 0)), cham(0.98, 0.54, 0.08), -0.01, 0.015, "M_Joint")
-    prism(gl, F(0.55, -2.85, 1.84, (0, -1, 0)), cham(0.88, 0.44, 0.06), 0.0, 0.025, "M_Window")
-    prism(gl, F(1.155, -1.95, 2.05, (1, 0, 0)), cham(0.85, 0.55, 0.06), 0.0, 0.02, "M_Window")
+    prism(mb, F(0.55, -2.85, 2.05, (0, -1, 0)), cham(0.98, 0.7, 0.08), -0.01, 0.015, "M_Joint")
+    prism(gl, F(0.55, -2.85, 2.05, (0, -1, 0)), cham(0.88, 0.6, 0.06), 0.0, 0.025, "M_Window")
+    prism(gl, F(1.155, -1.95, 2.3, (1, 0, 0)), cham(0.85, 0.6, 0.06), 0.0, 0.02, "M_Window")
     bblk(mb, -1.12, 1.12, -1.35, 0.25, 1.3, 2.5, "M_Panel", 0.05)
     FB.louver(mb, F(1.125, -0.55, 1.85, (1, 0, 0)), 0.6, 0.45, 5)
     FB.louver(mb, F(-1.125, -0.55, 1.85, (-1, 0, 0)), 0.6, 0.45, 5)
@@ -519,11 +466,6 @@ def build_rover_minerador():
 
 
 # ---------------------------------------------------------------- 4. rover pressurizado
-P_YR = 3.3                  # parede traseira
-P_YD = 4.1                  # face do colar (Socket_Dock)
-P_W = 3.2
-
-
 def suit(mb, Fs):
     """Traje acoplado ao suitport (costas no casco). Fs: +Z pra fora, +Y pra cima, origem no chão."""
     def P(a, h, o):
@@ -556,100 +498,284 @@ def suit(mb, Fs):
 
 
 def build_rover_pressurizado():
+    """Rover pressurizado v2 (D32, conceito design/veiculos/rover-pressurizado-v2/): ~6,6 m, casco facetado OCO
+    (dá pra ver a cabine pelas janelas), para-brisa grande dividido em dois envolvendo a frente, janelas octogonais,
+    suspensão e para-choques laranja, 6 rodas, painel solar e caixas no teto, porta traseira octogonal + 2 suitports.
+    O casco tem uma "banheira" estreita entre as rodas: o piso da cabine fica baixo e o casco largo começa logo
+    acima dos pneus (proporção do conceito)."""
     m = Veh("rover_pressurizado")
     mb, gl = m.body, m.glass
-    R, W, TX = 0.84, 0.64, 1.44
-    ZB, ZT = 1.75, 3.85          # fundo e teto da cabine
-    AX = [("F", -2.75), ("M", -0.25), ("R", 1.5)]
+    R, W, TX = 0.7, 0.55, 1.25
+    ZB, ZT, HW = 1.5, 2.85, 1.5         # fundo do casco largo, teto, meia largura
+    TW, TZ = 0.93, 0.85                 # banheira: meia largura e fundo
+    YF, YR = -3.75, 2.85                # frente (−Y) e traseira
+    WALL = 0.08
+    FL = TZ + WALL                      # piso da cabine
+    AX = [("F", -1.6), ("M", 0.0), ("R", 1.6)]
     wheels(m, AX, TX, R, W)
-    # chassi baixo entre as rodas
-    blk(mb, -0.95, 0.95, -4.1, 3.2, 0.62, ZB, "M_Joint")
+
+    def sec(h, zb, zt, cb, ct, tw=TW, tz=TZ):
+        """Seção (x, z): banheira (tw, tz) + casco largo chanfrado; 12 pontos, mesma ordem que cs()."""
+        return [(-tw, tz), (tw, tz), (tw, zb), (h - cb, zb), (h, zb + cb), (h, zt - ct), (h - ct, zt), (-h + ct, zt),
+                (-h, zt - ct), (-h, zb + cb), (-h + cb, zb), (-tw, zb)]
+
+    def inner(h, zb, zt, cb, ct):
+        return sec(h - WALL, zb + WALL, zt - WALL, cb - 0.03, ct - 0.03, TW - WALL, TZ + WALL)
+    MAIN = sec(HW, ZB, ZT, 0.15, 0.38)
+    N0, N1, N2 = (YF, sec(1.15, ZB, 1.85, 0.1, 0.1)), (YF + 0.13, sec(1.3, ZB, 1.92, 0.12, 0.14)), (-2.95, MAIN)
+    # --- casco: loft fechado − cavidade, depois − (janelas + porta)
+    hull, cav, cut = MB(), MB(), MB()
+    solid = lambda mb_, secs: loftY(mb_, [(y, pts[::-1]) for y, pts in secs], "M_Panel")   # loftY sai do avesso; o boolean precisa de volume positivo
+    solid(hull, [N0, N1, N2, (YR, MAIN)])
+    solid(cav, [(YF + 0.22, inner(1.28, ZB, 1.98, 0.13, 0.13)), (N2[0] + 0.07, inner(HW, ZB, ZT, 0.15, 0.38)),
+                (YR - WALL, inner(HW, ZB, ZT, 0.15, 0.38))])
+    axis_c = lambda c: Vector((0, c.y, 2.1))
+
+    def win(fr, hole, outer, strip=True):
+        prism(cut, fr, hole, -0.3, 0.3, "M_Panel")
+        prism(gl, fr, hole, -0.05, -0.03, "M_Window")
+        prism(mb, fr, outer, -0.004, 0.03, "M_Joint", inner=hole)
+        if strip:   # luz ciano em cima da janela (como no conceito)
+            top = max(p[1] for p in outer)
+            prism(mb, fr @ T((0, top - 0.035, 0)), rect(min(0.5, (max(p[0] for p in hole) - min(p[0] for p in hole)) * 0.45),
+                                                        0.025), 0.03, 0.04, "M_Glass")
+
+    # para-brisa: faces do nariz entre N1 e N2 (lados, chanfros de cima e topo dividido no meio)
+    s1, s2 = N1[1], N2[1]
+    P = lambda sec_, y, k: Vector((sec_[k][0], y, sec_[k][1]))
+    for a, b in ((4, 5), (5, 6), (7, 8), (8, 9)):
+        quad = [P(s1, N1[0], a), P(s1, N1[0], b), P(s2, N2[0], b), P(s2, N2[0], a)]
+        fr, p2 = facet(quad, axis_c)
+        win(fr, inset2d(p2, 0.05), inset2d(p2, 0.0), strip=False)
+    quad = [P(s1, N1[0], 6), P(s1, N1[0], 7), P(s2, N2[0], 7), P(s2, N2[0], 6)]
+    fr, p2 = facet(quad, axis_c)
+    for sg in (1, -1):                  # metade de cada lado do pilar central (u = 0)
+        lo, hi = sorted((p for p in p2 if p[0] * sg > 0), key=lambda p: p[1])
+        poly = ccw([(0.0, lo[1]), lo, hi, (0.0, hi[1])])
+        win(fr, inset2d(poly, 0.05), inset2d(poly, 0.0), strip=True)
+    prism(mb, fr, rect(0.1, max(p[1] for p in p2) - min(p[1] for p in p2)), -0.004, 0.035, "M_Joint")   # pilar central
+    # janelas laterais octogonais (cabine e meio)
+    ZW = (ZB + 0.15 + ZT - 0.38) / 2
+    for sg in (1, -1):
+        for y, w in ((-1.7, 1.3), (0.0, 1.1)):
+            fr = F(sg * HW, y, ZW, (sg, 0, 0))
+            win(fr, cham(w, 0.68, 0.2), cham(w + 0.14, 0.8, 0.25))
+    # porta traseira (abertura octogonal) — a porta é o objeto Door_Rear
+    ZD = 2.05
+    fdr = F(0, YR, ZD, (0, 1, 0))
+    prism(cut, fdr, cham(0.86, 1.3, 0.26), -0.3, 0.3, "M_Panel")
+    hob = hull.build("Hull")
+    K.boolean(hob, cav)
+    K.boolean(hob, cut, self_inter=True)
+    absorb(mb, hob)
+    # --- costuras de painel (anéis escuros) + rebites
+    SEAMS = (-2.93, -0.78, 0.82, 1.9, YR - 0.05)
+    for y in SEAMS:
+        loftY(mb, [(y - 0.018, grow(MAIN, 0.012)), (y + 0.018, grow(MAIN, 0.012))], "M_Joint", caps=False)
+    for k in (4, 5, 6, 7, 8, 9):          # rebites ao longo das arestas do casco
+        x, z = MAIN[k]
+        n = Vector((x, 0, z - 2.1)).normalized()
+        for y0, y1 in zip(SEAMS, SEAMS[1:]):
+            FB.bolt_line(m.bolts, (x + n.x * 0.004, y0 + 0.08, z + n.z * 0.004), (x + n.x * 0.004, y1 - 0.08, z + n.z * 0.004),
+                         max(2, int((y1 - y0) / 0.3)), n, r=0.02)
+    for y in SEAMS[1:-1]:                  # rebites dos anéis (lados e teto)
+        for k in (4, 5, 6, 7, 8):
+            a, b = Vector((MAIN[k][0], y, MAIN[k][1])), Vector((MAIN[k + 1][0], y, MAIN[k + 1][1]))
+            n = Vector(((a + b).x, 0, (a + b).z - 4.2)).normalized()
+            off = Vector((0, 0.035, 0))
+            FB.bolt_line(m.bolts, a + n * 0.012 + off, b + n * 0.012 + off, max(2, int((b - a).length / 0.28)), n, r=0.02)
+    # --- frente: faixas ciano, para-choque laranja com faróis, grade e ganchos
+    for sg in (1, -1):
+        m.strip((sg * 0.62, YF - 0.005, 1.68), (0, -1, 0), 0.42, 0.05)
+    bblk(mb, -1.32, 1.32, YF - 0.2, YF + 0.05, 0.86, ZB - 0.02, "M_Trim", 0.04)
+    FB.louver(mb, F(0, YF - 0.2, 1.17, (0, -1, 0)), 0.5, 0.16, 3)
+    for sg in (1, -1):
+        for dx in (-0.12, 0.12):
+            m.lamp((sg * 0.86 + dx, YF - 0.205, 1.17), (0, -1, 0), 0.16, 0.13, c=0.03)
+        for x in (sg * 0.42, sg * 0.58):
+            cyl(mb, (x, YF - 0.2, 0.94), (x, YF - 0.32, 0.94), 0.025, "M_Trim", n=6)
+        cyl(mb, (sg * 0.42, YF - 0.32, 0.94), (sg * 0.58, YF - 0.32, 0.94), 0.025, "M_Trim", n=6)
+    # --- chassi, saias laranja e suspensão (juntas laranja entre as rodas, braços por dentro)
+    blk(mb, -0.8, 0.8, YF + 0.3, YR - 0.3, 0.6, TZ + 0.01, "M_Dark")
     for _, y in AX:
-        cyl(mb, (-TX + 0.3, y, R), (TX - 0.3, y, R), 0.13, "M_Joint", n=10)
-        for sg in (1, -1):
-            bblk(mb, sg * 0.98 - 0.1, sg * 0.98 + 0.1, y - 0.4, y + 0.4, R - 0.1, ZB - 0.1, "M_Trim", 0.03)
-    for sg in (1, -1):   # saias laranja entre as rodas (com faixa ciano)
-        for y0, y1 in ((-4.45, -3.62), (-1.88, -1.12)):
-            bblk(mb, *sorted((sg * 1.2, sg * 1.58)), y0, y1, 1.15, ZB, "M_Trim", 0.03)
-            m.strip((sg * 1.585, (y0 + y1) / 2, 1.35), (sg, 0, 0), (y1 - y0) * 0.6, 0.04)
-    # cabine (casco chanfrado; cantos traseiros chanfrados recebem os suitports)
-    loftY(mb, [(-4.62, cs(2.8, ZB + 0.02, 2.55, 0.12, 0.3)), (-4.0, cs(P_W, ZB, ZT, 0.15, 0.55)),
-               (2.2, cs(P_W, ZB, ZT, 0.15, 0.55)), (P_YR, cs(2.0, ZB, ZT, 0.1, 0.4))], "M_Panel")
-    zs = ZT - 0.55
+        cyl(mb, (-TX + 0.3, y, R), (TX - 0.3, y, R), 0.1, "M_Joint", n=10)
     for sg in (1, -1):
-        band = [(sg * 1.6, ZB + 0.02), (sg * 1.64, ZB + 0.02), (sg * 1.64, ZB + 0.38), (sg * 1.6, ZB + 0.38)]
-        loftY(mb, [(-4.0, band), (2.2, band)], "M_Trim")
-        side_bolts(m, sg * 1.655, -3.9, 2.1, ZB + 0.2, 18, sg)
-        for _, y in AX:
-            ring(mb, frame(Vector((sg * TX, y, R)), X), R + 0.08, R + 0.2, -W / 2 - 0.05, W / 2 + 0.05, "M_Trim",
-                 segs=16, a0=0, a1=180)
-        for y in (-2.7, -1.4, -0.1):
-            blk(mb, sg * 1.6 - 0.01, sg * 1.6 + 0.012, y - 0.02, y + 0.02, ZB + 0.4, zs, "M_Joint")
-        for y in (-4.0, 2.2):   # colunas laranja nos cantos (frente e traseira)
-            blk(mb, sg * 1.6 - 0.02, sg * 1.6 + 0.03, y - 0.12 if y > 0 else y, y if y > 0 else y + 0.12, ZB, zs, "M_Trim")
-        for y in (-2.05, 0.55):
-            m.strip((sg * 1.645, y, ZB + 0.2), (sg, 0, 0), 0.4, 0.05)
-    # janelas laterais grandes + para-brisa
+        bblk(mb, *sorted((sg * 0.9, sg * 1.42)), YF + 0.05, -2.42, 1.0, ZB + 0.01, "M_Trim", 0.03)   # saia da frente
+        bblk(mb, *sorted((sg * 0.9, sg * 1.42)), 2.42, YR - 0.02, 1.0, ZB + 0.01, "M_Trim", 0.03)     # saia de trás
+        band = [(sg * 1.3, ZB - 0.03), (sg * 1.4, ZB - 0.03), (sg * 1.54, ZB + 0.18), (sg * 1.48, ZB + 0.22)]
+        loftY(mb, [(-2.45, band), (2.45, band)], "M_Trim")                 # faixa laranja sobre as rodas
+        for _, yw in AX:                                                   # arcos laranja sobre cada roda (conceito)
+            ro, n = R + 0.14, 7
+            for i in range(n):
+                a0, a1 = (math.radians(18 + (144 / n) * (i + k)) for k in (-0.08, 1.08))
+                p0, p1 = (Vector((sg * TX, yw + ro * math.cos(a), R + ro * math.sin(a))) for a in (a0, a1))
+                beam(mb, p0, p1, W + 0.08, 0.1, "M_Trim", up=Vector((0, (p0 + p1).y / 2 - yw, (p0 + p1).z / 2 - R)))
+        for y in (-0.8, 0.8):
+            m.strip((sg * 1.515, y, ZB + 0.1), (sg, 0, 0), 0.3, 0.035)
+        for y in (-2.4, -0.8, 0.8, 2.4):                                   # juntas e braços da suspensão
+            j = Vector((sg * 1.25, y, 1.33))
+            cyl(mb, j - X * sg * 0.32, j + X * sg * 0.3, 0.085, "M_Trim", n=12)
+            cyl(mb, j + X * sg * 0.3, j + X * sg * 0.33, 0.055, "M_Joint", n=10)
+            for dy in ((-0.45,) if y > 2 else (0.45,) if y < -2 else (-0.45, 0.45)):
+                low = Vector((sg * 0.96, y + dy, R + 0.05))
+                beam(mb, j - X * sg * 0.28, low, 0.09, 0.1, "M_Trim", up=Vector((sg, 0, 0)))
+        FB.louver(mb, F(sg * HW, 1.35, ZW, (sg, 0, 0)), 0.5, 0.3, 4)
+        m.strip((sg * (HW + 0.004), 2.4, ZW + 0.12), (sg, 0, 0), 0.04, 0.36)
+    # --- teto: painel solar (3 × 2), 2 caixas de equipamento, antena, alças laranja
+    solar(mb, (0, 0.55, ZT + 0.2), 1.75, 3.6, tilt=0, nx=2, ny=3)
     for sg in (1, -1):
-        for y, w in ((-3.35, 1.1), (-2.05, 1.15), (-0.75, 1.15), (0.55, 1.0), (1.65, 0.7)):
-            fr = F(sg * 1.6, y, 2.68, (sg, 0, 0))
-            prism(mb, fr, cham(w + 0.14, 0.98, 0.16), -0.02, 0.03, "M_Joint")
-            prism(gl, fr, cham(w, 0.84, 0.12), 0.0, 0.035, "M_Window")
-    a, b = Vector((0, -4.62, 2.55)), Vector((0, -4.0, ZT))      # linha central da face inclinada
-    n = (b - a).cross(X).normalized()
-    if n.y > 0:
-        n = -n
-    fr = frame((a + b) / 2 + n * 0.005, n)
-    prism(mb, fr, cham(2.25, (b - a).length * 0.92, 0.14), -0.02, 0.02, "M_Joint")
-    prism(gl, fr, cham(2.05, (b - a).length * 0.78, 0.1), 0.0, 0.03, "M_Window")
-    # frente: para-choque, faróis, faixa ciano
-    blk(mb, -1.3, 1.3, -4.75, -4.6, 1.25, ZB, "M_Trim")
+        for y in (-1.0, 0.55, 2.1):
+            bblk(mb, sg * 0.86 - 0.05, sg * 0.86 + 0.05, y - 0.06, y + 0.06, ZT - 0.01, ZT + 0.16, "M_Trim", 0.015)
+        for y in (-1.6, 2.6):              # alças (pega-mão) no teto
+            for dy in (-0.14, 0.14):
+                cyl(mb, (sg * 0.6, y + dy, ZT - 0.02), (sg * 0.6, y + dy, ZT + 0.07), 0.022, "M_Trim", n=6)
+            cyl(mb, (sg * 0.6, y - 0.14, ZT + 0.07), (sg * 0.6, y + 0.14, ZT + 0.07), 0.022, "M_Trim", n=6)
     for sg in (1, -1):
-        m.lamp((sg * 1.0, -4.625, 2.15), (0, -1, 0), 0.32, 0.14)
-        cyl(mb, (sg * 0.9, -4.75, 1.35), (sg * 0.9, -4.95, 1.35), 0.06, "M_Joint", n=8)
-    m.strip((0, -4.625, 2.15), (0, -1, 0), 1.0, 0.05)
-    # teto: painéis solares, caixas, mastro
-    solar(mb, (0, -0.8, ZT + 0.18), 2.0, 5.2, tilt=0, nx=2, ny=6)
-    for x in (-0.85, 0.85):
-        for y in (-3.0, -0.8, 1.4):
-            cyl(mb, (x, y, ZT), (x, y, ZT + 0.14), 0.05, "M_Joint", n=8)
-    bblk(mb, -0.5, 0.2, 2.05, 2.75, ZT - 0.02, ZT + 0.35, "M_Panel", 0.04)
-    FB.louver(mb, F(0.205, 2.4, ZT + 0.17, (1, 0, 0)), 0.45, 0.22, 3)
-    bblk(mb, 0.55, 1.0, -4.0, -3.55, ZT - 0.02, ZT + 0.2, "M_Panel", 0.03)
-    m.lamp((0.775, -4.005, ZT + 0.09), (0, -1, 0), 0.3, 0.1)
-    antenna(mb, (-0.75, -3.75, ZT - 0.02), 1.1)
-    # traseira: colar de acoplamento Ø 2,5 m (mesmo encaixe dos corredores) + suitports nos cantos chanfrados
-    fd = frame(Vector((0, 0, PORT_Z)), Y)
-    ro = PORT_OD / 2
-    for i in range(6):  # sanfona do colar
-        s = P_YR - 0.05 + i * 0.12
-        ring(mb, fd, 1.11, ro if i % 2 == 0 else ro - 0.04, s, s + 0.12, "M_Metal", segs=40)
-    ring(mb, fd, 1.11, FLANGE_R, P_YD - 0.12, P_YD, "M_Trim", segs=40)
-    ring(mb, fd, 1.11, FLANGE_R + 0.04, P_YR - 0.15, P_YR + 0.05, "M_Joint", segs=40)
-    ring(mb, fd, FLANGE_R + 0.02, FLANGE_R + 0.2, P_YR - 0.1, P_YR + 0.02, "M_Trim", segs=40)   # moldura laranja
-    for q in circle(FLANGE_R - 0.06, 16):
-        bolt(m.bolts, fd @ Vector((q[0], q[1], P_YD)), Y, r=0.022, h=0.016)
-    prism(mb, fd, circle(1.12, 40), P_YR - 0.1, P_YR + 0.0, "M_Joint")          # porta interna do colar
-    box(mb, fd @ T((0, -0.15, 0)), 0.9, 1.6, P_YR, P_YR + 0.04, "M_Metal")
-    blk(mb, -1.0, 1.0, 2.95, 3.5, 0.62, ZB, "M_Joint")                           # berço do colar
-    m.ready.append(K.hatch(fd, P_YD, "Hatch_Dock"))
-    m.sockets.append(("Socket_Dock", K.socket_frame(fd, P_YD, 1)))
+        x = sg * 0.4
+        bblk(mb, x - 0.3, x + 0.3, -2.6, -2.05, ZT - 0.02, ZT + 0.32, "M_Panel", 0.04)
+        FB.louver(mb, F(x, -2.6, ZT + 0.17, (0, -1, 0)), 0.42, 0.13, 3)
+        m.strip((x, -2.605, ZT + 0.05), (0, -1, 0), 0.22, 0.025)
+        FB.louver(mb, F(x + sg * 0.3, -2.32, ZT + 0.15, (sg, 0, 0)), 0.3, 0.12, 2)
+    antenna(mb, (-0.95, -2.75, ZT - 0.04), 0.95)
+    # --- traseira: moldura laranja da porta, 2 suitports com traje, para-choque com luzes e degraus
+    prism(mb, fdr, cham(1.14, 1.58, 0.36), -0.004, 0.1, "M_Trim", inner=cham(0.86, 1.3, 0.26))
+    for q in cham(1.0, 1.44, 0.31):
+        bolt(m.bolts, fdr @ Vector((q[0], q[1], 0.1)), Vector((0, 1, 0)), r=0.022, h=0.014)
+    for sg in (-1, 1):
+        m.strip((sg * 0.5, YR + 0.004, ZD), (0, 1, 0), 0.035, 0.4)
+    m.strip((0, YR + 0.1, ZD + 0.72), (0, 1, 0), 0.3, 0.03)
+    dm = MB()
+    prism(dm, fdr, cham(0.84, 1.28, 0.25), -0.06, 0.04, "M_Panel")
+    prism(dm, fdr @ T((0, 0.22, 0)), cham(0.44, 0.44, 0.13), 0.04, 0.08, "M_Trim", inner=cham(0.3, 0.3, 0.09))
+    prism(dm, fdr @ T((0, 0.22, 0)), cham(0.3, 0.3, 0.09), 0.0, 0.05, "M_Window")   # vigia (fica opaca no Unity)
+    prism(dm, fdr @ T((0, -0.3, 0)), rect(0.5, 0.035), 0.04, 0.05, "M_Joint")
+    cyl(dm, fdr @ Vector((0.3, -0.25, 0.05)), fdr @ Vector((0.3, -0.25, 0.11)), 0.015, "M_Metal", n=6)
+    cyl(dm, fdr @ Vector((0.3, -0.05, 0.05)), fdr @ Vector((0.3, -0.05, 0.11)), 0.015, "M_Metal", n=6)
+    cyl(dm, fdr @ Vector((0.3, -0.27, 0.11)), fdr @ Vector((0.3, -0.03, 0.11)), 0.018, "M_Metal", n=6)   # alça
+    m.part("Door_Rear", dm, (-0.43, YR, ZD))     # pivô na dobradiça (lado −X); abre girando em Z local
+    ZF = 1.2                                     # pés dos trajes (degrau em cima do para-choque)
     for sg in (1, -1):
-        p0, p1 = Vector((sg * P_W / 2, 2.2)), Vector((sg * 1.0, P_YR))
-        c = (p0 + p1) / 2
-        d = (p1 - p0).normalized()
-        nrm = Vector((d.y, -d.x))
-        if nrm.x * sg < 0:
-            nrm = -nrm
-        Fs = frame(Vector((c.x, c.y, 0)), Vector((nrm.x, nrm.y, 0))) @ T((0, 0.14, 0))   # 14 cm acima do padrão
-        prism(mb, Fs @ T((0, 2.05, 0)), cham(0.86, 1.25, 0.25), -0.02, 0.07, "M_Trim", inner=cham(0.66, 1.05, 0.2))
-        prism(mb, Fs @ T((0, 2.05, 0)), cham(0.7, 1.1, 0.2), -0.02, 0.03, "M_Joint")
-        suit(mb, Fs)
-        m.lamp((c.x * 1.01, c.y, ZB + 0.15), (nrm.x, nrm.y, 0), 0.2, 0.08, "M_Tail")
-    m.emp("Driver", (0.75, -3.6, ZB + 0.45))
-    m.emp("Seat_1", (-0.75, -3.6, ZB + 0.45))
-    m.emp("Socket_Charge", (1.645, -3.9, ZB + 0.2), (1, 0, 0))
+        xs = sg * 1.02
+        fs = F(xs, YR, 2.17, (0, 1, 0))
+        prism(mb, fs, cham(0.8, 1.06, 0.25), -0.004, 0.08, "M_Trim", inner=cham(0.62, 0.9, 0.2))
+        prism(mb, fs, cham(0.62, 0.9, 0.2), -0.004, 0.02, "M_Dark")                       # nicho do suitport
+        suit(mb, frame(Vector((xs, YR, 0)), Y) @ T((0, ZF - 1.02, 0)))
+        bblk(mb, xs - 0.38, xs + 0.38, YR, YR + 0.5, ZF - 0.07, ZF - 0.01, "M_Trim", 0.015)    # degrau laranja
+        m.strip((sg * 1.44, YR + 0.004, 2.0), (0, 1, 0), 0.035, 0.45)
+    bblk(mb, -1.4, 1.4, YR - 0.05, YR + 0.22, 0.86, ZF - 0.07, "M_Trim", 0.04)
+    FB.louver(mb, F(0, YR + 0.22, 1.0, (0, 1, 0)), 0.5, 0.14, 3)
+    for sg in (1, -1):
+        m.lamp((sg * 0.9, YR + 0.225, 1.0), (0, 1, 0), 0.24, 0.1, "M_Tail", c=0.03)
+        for x in (sg * 0.42, sg * 0.58):
+            cyl(mb, (x, YR + 0.22, 0.9), (x, YR + 0.34, 0.9), 0.025, "M_Trim", n=6)
+        cyl(mb, (sg * 0.42, YR + 0.34, 0.9), (sg * 0.58, YR + 0.34, 0.9), 0.025, "M_Trim", n=6)
+    # --- cabine: piso, 2 bancos, painel com manche e telas, console, armários e caixas no fundo
+    blk(mb, -TW + WALL, TW - WALL, YF + 0.3, YR - 0.1, FL, FL + 0.02, "M_Dark")
+    zs = FL + 0.45                       # assento (= empty Driver; o capacete chega a ~zs + 1,1)
+    for sg in (1, -1):
+        x = sg * 0.5
+        bblk(mb, x - 0.2, x + 0.2, -2.0, -1.62, FL, zs - 0.1, "M_Dark", 0.03)                  # base
+        bblk(mb, x - 0.26, x + 0.26, -2.32, -1.62, zs - 0.12, zs, "M_Seat", 0.05)              # almofada
+        bk = T((x, -1.62, zs - 0.05)) @ rotx(-12)
+        bblk(mb, -0.26, 0.26, -0.02, 0.14, 0.0, 0.68, "M_Seat", 0.05, fr=bk)                   # encosto
+        bblk(mb, -0.14, 0.14, 0.0, 0.12, 0.72, 0.92, "M_Seat", 0.04, fr=bk)                    # apoio de cabeça
+        bblk(mb, -0.28, -0.24, -0.05, 0.16, 0.3, 0.42, "M_Trim", 0.01, fr=bk)
+        bblk(mb, 0.24, 0.28, -0.05, 0.16, 0.3, 0.42, "M_Trim", 0.01, fr=bk)
+    ZDB = 1.72                                                                                 # topo do painel
+    bblk(mb, -TW + WALL, TW - WALL, -3.45, -2.82, FL, ZDB, "M_Panel", 0.05)                    # painel
+    for sg in (1, -1):
+        bblk(mb, *sorted((sg * 0.82, sg * 1.2)), -3.42, -2.82, ZB + WALL, ZDB, "M_Panel", 0.04)
+    ft = T((0, -2.95, ZDB + 0.03)) @ rotx(-28)                                                 # tampo inclinado
+    bblk(mb, -1.18, 1.18, -0.28, 0.08, -0.06, 0.02, "M_Dark", 0.02, fr=ft)
+    for x, w in ((-0.05, 0.42), (-0.55, 0.3), (1.0, 0.16)):                                    # telas do painel
+        FB.screen(mb, F(x, -2.84, ZDB + 0.09, (0, 1, 0.6)), w, 0.15)
+    col0, col1 = Vector((0.5, -2.9, ZDB - 0.05)), Vector((0.5, -2.6, ZDB + 0.15))
+    bblk(mb, 0.42, 0.58, -2.95, -2.8, ZDB - 0.25, ZDB + 0.02, "M_Dark", 0.02)
+    cyl(mb, col0, col1, 0.04, "M_Metal", n=8)
+    yk = frame(col1, col1 - col0)
+    prism(mb, yk, cham(0.24, 0.17, 0.05), 0.0, 0.06, "M_Dark")                               # cubo do manche
+    prism(mb, yk, rect(0.12, 0.07), 0.06, 0.065, "M_Glass")                                    # telinha
+    for s in (-1, 1):                                                                          # alças do manche
+        cyl(mb, yk @ Vector((s * 0.12, 0.0, 0.03)), yk @ Vector((s * 0.2, -0.04, 0.03)), 0.03, "M_Dark", n=8)
+        cyl(mb, yk @ Vector((s * 0.2, -0.04, 0.03)), yk @ Vector((s * 0.21, -0.2, 0.03)), 0.032, "M_Dark", n=8)
+    bblk(mb, -0.18, 0.18, -2.82, -1.85, FL, zs + 0.05, "M_Panel", 0.03)                        # console central
+    prism(mb, F(0, -2.3, zs + 0.055, (0, 0, 1)), rect(0.22, 0.3), 0.0, 0.006, "M_Glass")
+    for sg in (1, -1):                                                                         # armários na prateleira
+        x0, x1 = sorted((sg * 1.4, sg * 0.88))
+        bblk(mb, x0, x1, 0.95, 2.7, ZB + WALL, 2.38, "M_Panel", 0.03)
+        for y in (1.4, 2.25):
+            blk(mb, *sorted((sg * 0.87, sg * 0.89)), y - 0.06, y + 0.06, 2.0, 2.05, "M_Trim")
+    crate(mb, (0.42, 0.45, FL), 0.5, 0.5, 0.42)
+    crate(mb, (0.42, 0.45, FL + 0.42), 0.44, 0.44, 0.34)
+    crate(mb, (-0.45, 0.6, FL), 0.55, 0.6, 0.45)
+    blk(mb, -0.7, 0.7, -2.2, 2.4, ZT - WALL - 0.03, ZT - WALL, "M_Light")                       # luz do teto
+    # --- recarga e empties
+    prism(mb, F(HW, 2.4, ZW - 0.2, (1, 0, 0)), circle(0.1, 12), -0.01, 0.03, "M_Joint")         # tomada de recarga
+    prism(mb, F(HW, 2.4, ZW - 0.2, (1, 0, 0)), circle(0.07, 12), 0.03, 0.045, "M_Charge", inner=circle(0.045, 12))
+    m.emp("Socket_Charge", (HW + 0.045, 2.4, ZW - 0.2), (1, 0, 0))
+    m.emp("Driver", (0.5, -1.98, zs))
+    m.emp("Seat_1", (-0.5, -1.98, zs))
     return m.done()
+
+
+def facet(pts, axis_c):
+    """Frame no plano de um polígono convexo 3D (+Z pra fora do eixo do casco) e os pontos 2D (CCW, sem repetidos)."""
+    pts = [Vector(p) for p in pts]
+    pts = [p for i, p in enumerate(pts) if (p - pts[i - 1]).length > 1e-6]
+    c = sum(pts, Vector()) / len(pts)
+    n = Vector()
+    for a, b in zip(pts, pts[1:] + pts[:1]):
+        n += a.cross(b)
+    n.normalize()
+    if n.dot(c - axis_c(c)) < 0:
+        n = -n
+    fr = frame(c, n)
+    inv = fr.inverted()
+    return fr, ccw([tuple((inv @ p).xy) for p in pts])
+
+
+def ccw(poly):
+    a = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]))
+    return poly if a > 0 else poly[::-1]
+
+
+def inset2d(poly, m):
+    """Contorno convexo CCW recuado m pra dentro (m < 0 = pra fora), mesmo nº de pontos."""
+    n = len(poly)
+    lines = []
+    for i in range(n):
+        a, b = Vector(poly[i]), Vector(poly[(i + 1) % n])
+        d = (b - a).normalized()
+        nin = Vector((-d.y, d.x))
+        lines.append((a + nin * m, d))
+    out = []
+    for i in range(n):
+        (p0, d0), (p1, d1) = lines[i - 1], lines[i]
+        den = d0.x * d1.y - d0.y * d1.x
+        if abs(den) < 1e-9:
+            out.append(tuple(p1))
+            continue
+        t = ((p1.x - p0.x) * d1.y - (p1.y - p0.y) * d1.x) / den
+        out.append(tuple(p0 + d0 * t))
+    return out
+
+
+def grow(sec, d):
+    """Seção (x, z) do casco inflada d (pro anel de costura ficar por fora)."""
+    cx, cz = 0.0, sum(z for _, z in sec) / len(sec)
+    return [(x + math.copysign(d, x), z + (d if z > cz else -d)) for x, z in sec]
+
+
+def absorb(mb, ob):
+    """Copia um objeto pronto (ex.: resultado de boolean) pro MB e apaga o objeto."""
+    me = ob.data
+    names = [s.material.name for s in ob.material_slots]
+    o = len(mb.v)
+    mb.v += [ob.matrix_world @ v.co for v in me.vertices]
+    for p in me.polygons:
+        mb.f.append([o + i for i in p.vertices])
+        mb.m.append(names[p.material_index] if names else "M_Panel")
+    bpy.data.objects.remove(ob, do_unlink=True)
 
 
 # ---------------------------------------------------------------- 5. caminhão de carga
@@ -664,17 +790,18 @@ def build_caminhao():
         cyl(mb, (-TX + 0.25, y, R), (TX - 0.25, y, R), 0.11, "M_Joint", n=10)
     # cabine baixa em cunha (autônoma, com visor); fundo acima das rodas da frente
     zc = 1.4
-    loftY(mb, [(-5.25, cs(2.2, 0.8, 1.45, 0.12, 0.2)), (-4.55, cs(2.55, zc, 2.15, 0.12, 0.32)),
-               (-2.85, cs(2.55, zc, 2.2, 0.12, 0.3))], "M_Panel")
+    zr = 2.95     # teto: capacete sentado ~2,85 m (era 2,15–2,2)
+    loftY(mb, [(-5.25, cs(2.2, 0.8, 1.45, 0.12, 0.2)), (-4.55, cs(2.55, zc, zr, 0.12, 0.32)),
+               (-2.85, cs(2.55, zc, zr + 0.05, 0.12, 0.3))], "M_Panel")
     for sg in (1, -1):
         band = [(sg * 1.27, zc + 0.08), (sg * 1.31, zc + 0.08), (sg * 1.31, zc + 0.36), (sg * 1.27, zc + 0.36)]
         loftY(mb, [(-4.55, band), (-2.85, band)], "M_Trim")
         side_bolts(m, sg * 1.32, -4.4, -3.0, zc + 0.22, 6, sg)
-        prism(gl, F(sg * 1.275, -3.7, 1.92, (sg, 0, 0)), cham(1.1, 0.3, 0.06), 0.0, 0.02, "M_Window")
+        prism(gl, F(sg * 1.275, -3.7, 2.3, (sg, 0, 0)), cham(1.1, 0.45, 0.06), 0.0, 0.02, "M_Window")
         for y in AX:
             ring(mb, frame(Vector((sg * TX, y, R)), X), R + 0.07, R + 0.17, -W / 2 - 0.04, W / 2 + 0.04, "M_Trim",
                  segs=14, a0=0, a1=180)
-    a, b = Vector((0, -5.25, 1.45)), Vector((0, -4.55, 2.15))   # linha central da face inclinada
+    a, b = Vector((0, -5.25, 1.45)), Vector((0, -4.55, zr))   # linha central da face inclinada
     n = (b - a).cross(X).normalized()
     n = -n if n.y > 0 else n
     fw = frame((a + b) / 2 + n * 0.005, n)
@@ -686,10 +813,10 @@ def build_caminhao():
         m.lamp((sg * 0.75, -5.255, 1.05), (0, -1, 0), 0.34, 0.1)
         cyl(mb, (sg * 0.55, -5.42, 0.75), (sg * 0.55, -5.55, 0.75), 0.05, "M_Joint", n=8)
     m.strip((0, -5.255, 1.05), (0, -1, 0), 0.7, 0.05)
-    solar(mb, (0, -3.7, 2.32), 1.9, 1.4, nx=3, ny=2)
+    solar(mb, (0, -3.7, zr + 0.17), 1.9, 1.4, nx=3, ny=2)
     for x in (-0.8, 0.8):
-        cyl(mb, (x, -3.7, 2.18), (x, -3.7, 2.28), 0.04, "M_Joint", n=8)
-    antenna(mb, (1.0, -3.0, 2.15), 0.7)
+        cyl(mb, (x, -3.7, zr + 0.03), (x, -3.7, zr + 0.13), 0.04, "M_Joint", n=8)
+    antenna(mb, (1.0, -3.0, zr), 0.7)
     # plataforma
     zd = 1.55
     blk(mb, -1.3, 1.3, -2.8, 4.85, 1.38, zd, "M_Dark")
@@ -872,8 +999,6 @@ def build_poste_recarga():
 
 
 PIECES = {
-    "robo_auxiliar_braco": build_robo_braco,
-    "robo_auxiliar_limpeza": build_robo_limpeza,
     "rover_aberto": build_rover_aberto,
     "rover_minerador": build_rover_minerador,
     "rover_pressurizado": build_rover_pressurizado,
@@ -881,7 +1006,7 @@ PIECES = {
     "trator_terraplanagem": build_trator,
     "poste_recarga": build_poste_recarga,
 }
-BUDGET = {"robo_auxiliar_braco": 6000, "robo_auxiliar_limpeza": 6000, "rover_aberto": 25000,
+BUDGET = {"rover_aberto": 25000,
           "rover_minerador": 25000, "rover_pressurizado": 25000, "caminhao_carga": 25000,
           "trator_terraplanagem": 20000, "poste_recarga": 3000}
 

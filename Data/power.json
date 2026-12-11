@@ -1,0 +1,72 @@
+// PROVISÓRIO — energia (D34, design/energia.md). 20 ticks = 1 s. Potência em W, energia em Wh (inteiros, D5).
+// Sol: dayTicks de luz (o painel segue uma parábola: 0 ao nascer, pico ao meio-dia, 0 ao pôr) + nightTicks de noite.
+//   24000 + 12000 = 20 min de dia + 10 min de noite = 1 sol de 30 min. startTick = em que ponto do sol o jogo começa
+//   (contado a partir do nascer do Sol; 3000 = 2,5 min depois).
+// entries (id do catálogo, buildings.json):
+//   group      = prioridade quando falta energia: Life (vida) → Recharge (recarga) → Production (produção).
+//   loadW      = consumo. A câmara de ar só gasta durante o ciclo; o poste de recarga gasta o que os veículos puxam;
+//                a estação do traje, a recarga do traje pendurado (suit.json chargeW).
+//   peakW      = geração do painel ao meio-dia. O rastreador rende ~35% a mais (ponytail: mesma curva × peakW maior;
+//                curva própria do rastreador quando o visual pedir).
+//   storeWh / maxW = bateria: capacidade e potência máxima de carga/descarga. Começa vazia.
+//   startRtgW  = RTG embutido só na peça que já vem no início (MOXIE, D34).
+//   Rede (D40/D42, definitivo): só as PEÇAS DA BASE conduzem sozinhas. baseM = do centro da peça até o encaixe mais
+//                longe (Socket_* do modelo, já na escala 1,6 do jogo); duas peças da base com os centros a até
+//                baseM + baseM + 1 m (plano X/Z) estão encaixadas e se ligam. Móveis (categoria "Móveis") com o centro
+//                dentro do baseM de uma peça da base recebem energia dela. Fundações, paredes e pisos NÃO conduzem:
+//                máquinas, postes, painéis, baterias e a própria base (para chegar na rede) só por CABO (ConnectCable).
+//                Peças sem entrada aqui não entram em rede nenhuma.
+//   socket     = tem tomada (padrão true). Corredores, hubs e anteparas conduzem mas não têm tomada (false).
+//   cableM     = alcance do cabo saindo desta tomada (0 = cable.maxM); vale o maior das duas pontas (o poste estica).
+//   maxCables  = cabos nesta tomada (0 = cable.maxPerSocket).
+// cable (D40): item gasto (1 a cada mmPerItem do comprimento, centro a centro, arredondado pra cima: 25 m = 50 cabos),
+//   maxM = alcance padrão entre duas tomadas, maxPerSocket = cabos por tomada padrão.
+// idlePercent = % do loadW que a máquina parada (sem entrada ou com a saída cheia) ainda gasta (Caio 11/12).
+// robots (Caio 11/12): bateria própria; gastam workW trabalhando e andando; com a carga em lowPercent vão sozinhos ao
+//   poste de recarga (ou garagem) mais perto, puxam chargeW (grupo Recharge do poste) e voltam ao posto.
+//   speedMm = mm por tick (30 = 0,6 m/s). 300 Wh / 1200 W = 15 min de trabalho; recarga 300 / 3000 W = 6 min.
+{
+  "dayTicks": 24000,
+  "nightTicks": 12000,
+  "startTick": 3000,
+  "idlePercent": 10,
+  "cable": { "item": "power_cable", "maxM": 25, "mmPerItem": 500, "maxPerSocket": 4 },
+  "robots": [
+    { "id": "robot_multi",   "capacityWh": 400, "workW": 1500, "chargeW": 3000, "lowPercent": 20, "speedMm": 30, "chargeRangeM": 3 }
+  ],
+  "entries": [
+    { "id": "solar_panel",      "peakW": 3000 },
+    { "id": "solar_tracker",    "peakW": 4050 },
+    { "id": "battery",          "storeWh": 10000, "maxW": 15000 },
+    { "id": "power_pole",       "cableM": 50, "maxCables": 10 },
+
+    { "id": "base_module",      "group": "Life", "loadW": 3000, "baseM": 7.2 },
+    { "id": "airlock",          "group": "Life", "loadW": 2000, "baseM": 2.4 },
+    { "id": "garage",           "group": "Life", "loadW": 1000, "baseM": 10.3 },
+    { "id": "corridor_short",   "baseM": 2.4, "socket": false },
+    { "id": "corridor_long",    "baseM": 4.8, "socket": false },
+    { "id": "corridor_windows", "baseM": 4.8, "socket": false },
+    { "id": "corridor_ramp",    "baseM": 5.2, "socket": false },
+    { "id": "hub_l",            "baseM": 3.9, "socket": false },
+    { "id": "hub_t",            "baseM": 3.9, "socket": false },
+    { "id": "hub_x",            "baseM": 3.9, "socket": false },
+    { "id": "bulkhead",         "baseM": 0.5, "socket": false },
+    { "id": "moxie",            "group": "Life", "loadW": 4000, "startRtgW": 4000 },
+    { "id": "command_computer", "group": "Life", "loadW": 500 },
+    { "id": "wall_terminal",    "group": "Life", "loadW": 100 },
+    { "id": "hydroponics",      "group": "Life", "loadW": 1500 },
+    { "id": "landing_pad",      "group": "Life", "loadW": 500 },
+
+    { "id": "suit_station",     "group": "Recharge" },
+    { "id": "charging_post",    "group": "Recharge" },
+
+    { "id": "Miner",            "group": "Production", "loadW": 6000 },
+    { "id": "moisture_extractor", "group": "Production", "loadW": 8000 },
+    { "id": "moisture_extractor_dome", "group": "Production", "loadW": 8000 },
+    { "id": "Smelter",          "group": "Production", "loadW": 15000 },
+    { "id": "fabricator",       "group": "Production", "loadW": 10000 },
+    { "id": "assembler",        "group": "Production", "loadW": 12000 },
+    { "id": "sabatier",         "group": "Production", "loadW": 30000 },
+    { "id": "lab_bench",        "group": "Production", "loadW": 2000 }
+  ]
+}

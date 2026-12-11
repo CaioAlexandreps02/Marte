@@ -1,0 +1,427 @@
+Reading prompt from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.175.0
+--------
+workdir: C:\Caio\Jogo Marte\design\energia-v1
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2659d-a630-7f22-b700-960578d5d00e
+--------
+user
+You are generating CONCEPT IMAGES for a Mars colony game (first person, semi-realistic stylized like Subnautica / Planet Crafter). Use your image generation tool and save PNGs with the exact names below in the current folder, 1536x1024. No text, no logos, no UI, no red anywhere (red is reserved for alarms).
+
+Approved visual language (attached): ref_base.jpg = base made of ROUND opaque modules (faceted beige/white roofs, not glass) joined by tube corridors with yellow-orange rings, cyan status lights. ref_patio.jpg / ref_maquinas_3d.jpg = factory machines on 4x4 m concrete foundations, off-white/light-grey worn metal, yellow-orange accents, cyan screens/status lights, thin item tubes. ref_poste.jpg = the approved power pole (keep it exactly like this). Mars terrain: caramel/ochre/rust ground, butterscotch sky.
+
+NEW PIECES (energy system):
+1. FIXED SOLAR PANEL — simple and cheap: one large tilted dark-blue photovoltaic panel (~3 x 4 m) on a rigid A-frame metal stand with self-levelling legs, same off-white metal and yellow-orange accents, small cyan status light and a cable junction box. Fits a 4x4 m foundation.
+2. SOLAR TRACKER PANEL — slightly more advanced, visibly a step above the fixed one but the same family: the panel sits on a single motorized pivot mast with a gear head so it can turn and tilt to follow the Sun; small actuator arm, slightly larger panel, same palette. Fits a 4x4 m foundation.
+3. BATTERY — a chunky industrial energy storage unit (~2 x 2 x 2.5 m), off-white panelled cabinet with cooling fins, yellow-orange corner guards, a vertical cyan charge-level light strip (shows how full it is), cable ports. Several can sit side by side.
+
+Images:
+- en_01_folha.png — clean product sheet: fixed panel, solar tracker and battery side by side on foundations, plus the power pole from ref_poste for scale, neutral Mars ground, daylight, a small astronaut for scale.
+- en_02_campo_dia.png — the base by day (round modules + corridors) with a field of fixed panels and a few trackers turned toward the Sun, a row of 4 batteries, cables running between power poles to a small factory (machines on foundations).
+- en_03_por_do_sol.png — same place at sunset (Mars sunset is BLUE around the Sun): trackers all turned low toward the horizon, battery light strips full and bright cyan, base lights turning on.
+- en_04_noite.png — same place at night: panels idle and dark, batteries discharging (light strips half full), base and factory lit, an astronaut checking a battery.
+- en_05_tempestade.png — dust storm: dim brown light, dust settling on the panels, a small helper robot brushing a panel clean.
+After finishing, list the files saved. Do not write other files.
+
+2026-12-11T14:59:25.477503Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer resource_metadata=\"https://mcp.facebook.com/.well-known/oauth-protected-resource/ads\", scope=\"ads_management ads_read catalog_management business_management pages_show_list pages_manage_ads facebook_branded_content_ads_brand instagram_basic instagram_branded_content_ads_brand ads_mcp_management\"" })
+2026-12-11T14:59:25.477274Z  WARN codex_mcp_startup: MCP server unavailable server_name="mcp_meta_ads" reason="authentication required; sign in to the MCP server"
+codex
+I’m using the imagegen skill to create the five concepts, with a shared base layout for the day, sunset, night, and dust-storm scenes.
+exec
+"C:\\Users\\User\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command "Get-Content -LiteralPath 'C:/Users/User/.codex/skills/.system/imagegen/SKILL.md'" in C:\Caio\Jogo Marte\design\energia-v1
+ succeeded in 918ms:
+---
+name: "imagegen"
+description: "Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, illustrations, textures, sprites, mockups, or transparent-background cutouts. Use when Codex should create a brand-new image, transform an existing image, or derive visual variants from references, and the output should be a bitmap asset rather than repo-native code or vector. Do not use when the task is better handled by editing existing SVG/vector/code-native assets, extending an established icon or logo system, or building the visual directly in HTML/CSS/canvas."
+---
+
+# Image Generation Skill
+
+Generates or edits images for the current project (for example website assets, game assets, UI mockups, product mockups, wireframes, logo design, photorealistic images, or infographics).
+
+## Top-level modes and rules
+
+This skill has exactly two top-level modes:
+
+- **Default built-in tool mode (preferred):** built-in `image_gen` tool for image generation, editing, and transparent-image requests. Does not require `OPENAI_API_KEY`.
+- **Fallback CLI mode:** `scripts/image_gen.py` CLI. Use when the user explicitly asks for or confirms the CLI/API/model path. Requires `OPENAI_API_KEY`.
+
+Within CLI fallback, the CLI exposes three subcommands:
+
+- `generate`
+- `edit`
+- `generate-batch`
+
+Rules:
+- Use the built-in `image_gen` tool by default for normal image generation and editing requests.
+- Do not switch to CLI fallback for ordinary quality, size, or file-path control.
+- For transparent images, ask built-in `image_gen` for a transparent background and preserve the generated alpha.
+- Never silently switch from built-in `image_gen` or CLI `gpt-image-2` to CLI `gpt-image-1.5`; ask the user first unless they explicitly requested `gpt-image-1.5`.
+- The word `batch` by itself does not mean CLI fallback. If the user asks for many assets or says to batch-generate assets without explicitly asking for CLI/API/model controls, stay on the built-in path and issue one built-in call per requested asset or variant.
+- If the built-in tool fails or is unavailable, tell the user the CLI fallback exists and that it requires `OPENAI_API_KEY`. Proceed only if the user explicitly asks for that fallback.
+- If the user explicitly asks for CLI mode, use the bundled `scripts/image_gen.py` workflow. Do not create one-off SDK runners.
+- Never modify `scripts/image_gen.py`. If something is missing, ask the user before doing anything else.
+
+Built-in save-path policy:
+- In built-in tool mode, Codex saves generated images under `$CODEX_HOME/*` by default.
+- Do not describe or rely on OS temp as the default built-in destination.
+- Do not describe or rely on a destination-path argument (if any) on the built-in `image_gen` tool. If a specific location is needed, generate first and then move or copy the selected output from `$CODEX_HOME/generated_images/...`.
+- Save-path precedence in built-in mode:
+  1. If the user names a destination, move or copy the selected output there.
+  2. If the image is meant for the current project, move or copy the final selected image into the workspace before finishing.
+  3. If the image is only for preview or brainstorming, render it inline; the underlying file can remain at the default `$CODEX_HOME/*` path.
+- Never leave a project-referenced asset only at the default `$CODEX_HOME/*` path.
+- Do not overwrite an existing asset unless the user explicitly asked for replacement; otherwise create a sibling versioned filename such as `hero-v2.png` or `item-icon-edited.png`.
+
+Shared prompt guidance for both modes lives in `references/prompting.md` and `references/sample-prompts.md`.
+
+Fallback-only docs/resources for CLI mode:
+- `references/cli.md`
+- `references/image-api.md`
+- `references/codex-network.md`
+- `scripts/image_gen.py`
+
+## When to use
+- Generate a new image (concept art, product shot, cover, website hero)
+- Generate a new image using one or more reference images for style, composition, or mood
+- Edit an existing image (inpainting, lighting or weather transformations, background replacement, object removal, compositing, transparent background)
+- Produce many assets or variants for one task
+
+## When not to use
+- Extending or matching an existing SVG/vector icon set, logo system, or illustration library inside the repo
+- Creating simple shapes, diagrams, wireframes, or icons that are better produced directly in SVG, HTML/CSS, or canvas
+- Making a small project-local asset edit when the source file already exists in an editable native format
+- Any task where the user clearly wants deterministic code-native output instead of a generated bitmap
+
+## Decision tree
+
+Think about two separate questions:
+
+1. **Intent:** is this a new image or an edit of an existing image?
+2. **Execution strategy:** is this one asset or many assets/variants?
+
+Intent:
+- If the user wants to modify an existing image while preserving parts of it, treat the request as **edit**.
+- If the user provides images only as references for style, composition, mood, or subject guidance, treat the request as **generate**.
+- If the user provides no images, treat the request as **generate**.
+
+Built-in edit semantics:
+- Built-in edit mode is for images already visible in the conversation context, such as attached images or images generated earlier in the thread.
+- If the user wants to edit a local image file with the built-in tool, first load it with built-in `view_image` tool so the image is visible in the conversation context, then proceed with the built-in edit flow.
+- Do not promise arbitrary filesystem-path editing through the built-in tool.
+- If a local file still needs direct file-path control, masks, or other explicit CLI-only parameters, use the explicit CLI fallback only when the user asks for it.
+- For edits, preserve invariants aggressively and save non-destructively by default.
+
+Execution strategy:
+- In the built-in default path, produce many assets or variants by issuing one `image_gen` call per requested asset or variant.
+- In the CLI fallback path, use the CLI `generate-batch` subcommand only when the user explicitly chose CLI mode and needs many prompts/assets.
+- For many distinct assets, do not use `n` as a substitute for separate prompts. `n` is for variants of one prompt; distinct assets need distinct built-in calls or distinct CLI `generate-batch` jobs.
+
+Assume the user wants a new image unless they clearly ask to change an existing one.
+
+## Workflow
+1. Decide the top-level mode: built-in by default, including transparent-output requests; fallback CLI only if explicitly requested or confirmed.
+2. Decide the intent: `generate` or `edit`.
+3. Decide whether the output is preview-only or meant to be consumed by the current project.
+4. Decide the execution strategy: single asset vs repeated built-in calls vs CLI `generate-batch`.
+5. Collect inputs up front: prompt(s), exact text (verbatim), constraints/avoid list, and any input images.
+6. For every input image, label its role explicitly:
+   - reference image
+   - edit target
+   - supporting insert/style/compositing input
+7. If the edit target is only on the local filesystem and you are staying on the built-in path, inspect it with `view_image` first so the image is available in conversation context.
+8. If the user asked for a photo, illustration, sprite, product image, banner, or other explicitly raster-style asset, use `image_gen` rather than substituting SVG/HTML/CSS placeholders. If the request is for an icon, logo, or UI graphic that should match existing repo-native SVG/vector/code assets, prefer editing those directly instead.
+9. Augment the prompt based on specificity:
+   - If the user's prompt is already specific and detailed, normalize it into a clear spec without adding creative requirements.
+   - If the user's prompt is generic, add tasteful augmentation only when it materially improves output quality.
+10. Use the built-in `image_gen` tool by default.
+11. For transparent-output requests, ask built-in `image_gen` for a transparent background and preserve the generated alpha channel.
+12. Inspect outputs and validate: subject, style, composition, text accuracy, and invariants/avoid items.
+13. Iterate with a single targeted change, then re-check.
+14. For preview-only work, render the image inline; the underlying file may remain at the default `$CODEX_HOME/generated_images/...` path.
+15. For project-bound work, move or copy the selected artifact into the workspace and update any consuming code or references. Never leave a project-referenced asset only at the default `$CODEX_HOME/generated_images/...` path.
+16. For batches or multi-asset requests, persist every requested deliverable final in the workspace unless the user explicitly asked to keep outputs preview-only. Discarded variants do not need to be kept unless requested.
+17. If the user explicitly chooses or confirms the CLI fallback, then use the fallback-only docs for model, quality, size, `input_fidelity`, masks, output format, output paths, and network setup.
+18. Always report the final saved path(s) for any workspace-bound asset(s), plus the final prompt or prompt set and whether the built-in tool or fallback CLI mode was used.
+
+## Transparent image requests
+
+Ask built-in `image_gen` for a genuinely transparent background and preserve its alpha.
+
+## Prompt augmentation
+
+Reformat user prompts into a structured, production-oriented spec. Make the user's goal clearer and more actionable, but do not blindly add detail.
+
+Treat this as prompt-shaping guidance, not a closed schema. Use only the lines that help, and add a short extra labeled line when it materially improves clarity.
+
+### Specificity policy
+
+Use the user's prompt specificity to decide how much augmentation is appropriate:
+
+- If the prompt is already specific and detailed, preserve that specificity and only normalize/structure it.
+- If the prompt is generic, you may add tasteful augmentation when it will materially improve the result.
+
+Allowed augmentations:
+- composition or framing hints
+- polish level or intended-use hints
+- practical layout guidance
+- reasonable scene concreteness that supports the stated request
+
+Not allowed augmentations:
+- extra characters or objects that are not implied by the request
+- brand names, slogans, palettes, or narrative beats that are not implied
+- arbitrary side-specific placement unless the surrounding layout supports it
+
+## Use-case taxonomy (exact slugs)
+
+Classify each request into one of these buckets and keep the slug consistent across prompts and references.
+
+Generate:
+- photorealistic-natural â€” candid/editorial lifestyle scenes with real texture and natural lighting.
+- product-mockup â€” product/packaging shots, catalog imagery, merch concepts.
+- ui-mockup â€” app/web interface mockups and wireframes; specify the desired fidelity.
+- infographic-diagram â€” diagrams/infographics with structured layout and text.
+- scientific-educational â€” classroom explainers, scientific diagrams, and learning visuals with required labels and accuracy constraints.
+- ads-marketing â€” campaign concepts and ad creatives with audience, brand position, scene, and exact tagline/copy.
+- productivity-visual â€” slide, chart, workflow, and data-heavy business visuals.
+- logo-brand â€” logo/mark exploration, vector-friendly.
+- illustration-story â€” comics, childrenâ€™s book art, narrative scenes.
+- stylized-concept â€” style-driven concept art, 3D/stylized renders.
+- historical-scene â€” period-accurate/world-knowledge scenes.
+
+Edit:
+- text-localization â€” translate/replace in-image text, preserve layout.
+- identity-preserve â€” try-on, person-in-scene; lock face/body/pose.
+- precise-object-edit â€” remove/replace a specific element (including interior swaps).
+- lighting-weather â€” time-of-day/season/atmosphere changes only.
+- background-extraction â€” transparent background / clean cutout. Ask built-in `image_gen` for actual transparency.
+- style-transfer â€” apply reference style while changing subject/scene.
+- compositing â€” multi-image insert/merge with matched lighting/perspective.
+- sketch-to-render â€” drawing/line art to photoreal render.
+
+## Shared prompt schema
+
+Use the following labeled spec as shared prompt scaffolding for both top-level modes:
+
+```text
+Use case: <taxonomy slug>
+Asset type: <where the asset will be used>
+Primary request: <user's main prompt>
+Input images: <Image 1: role; Image 2: role> (optional)
+Scene/backdrop: <environment>
+Subject: <main subject>
+Style/medium: <photo/illustration/3D/etc>
+Composition/framing: <wide/close/top-down; placement>
+Lighting/mood: <lighting + mood>
+Color palette: <palette notes>
+Materials/textures: <surface details>
+Text (verbatim): "<exact text>"
+Constraints: <must keep/must avoid>
+Avoid: <negative constraints>
+```
+
+Notes:
+- `Asset type` and `Input images` are prompt scaffolding, not dedicated CLI flags.
+- `Scene/backdrop` refers to the visual setting. It is not the same as the fallback CLI `background` parameter, which controls output transparency behavior.
+- Fallback-only execution notes such as `Quality:`, `Input fidelity:`, masks, output format, and output paths belong in the CLI path only. Do not treat them as built-in `image_gen` tool arguments.
+
+Augmentation rules:
+- Keep it short.
+- Add only the details needed to improve the prompt materially.
+- For edits, explicitly list invariants (`change only X; keep Y unchanged`).
+- If any critical detail is missing and blocks success, ask a question; otherwise proceed.
+
+## Examples
+
+### Generation example (hero image)
+```text
+Use case: product-mockup
+Asset type: landing page hero
+Primary request: a minimal hero image of a ceramic coffee mug
+Style/medium: clean product photography
+Composition/framing: wide composition with usable negative space for page copy if needed
+Lighting/mood: soft studio lighting
+Constraints: no logos, no text, no watermark
+```
+
+### Edit example (invariants)
+```text
+Use case: precise-object-edit
+Asset type: product photo background replacement
+Primary request: replace only the background with a warm sunset gradient
+Constraints: change only the background; keep the product and its edges unchanged; no text; no watermark
+```
+
+## Prompting best practices
+- Structure prompt as scene/backdrop -> subject -> details -> constraints.
+- Include intended use (ad, UI mock, infographic) to set the mode and polish level.
+- Use camera/composition language for photorealism.
+- Only use SVG/vector stand-ins when the user explicitly asked for vector output or a non-image placeholder.
+- Quote exact text and specify typography + placement.
+- For tricky words, spell them letter-by-letter and require verbatim rendering.
+- For multi-image inputs, reference images by index and describe how they should be used.
+- For edits, repeat invariants every iteration to reduce drift.
+- Iterate with single-change follow-ups.
+- If the prompt is generic, add only the extra detail that will materially help.
+- If the prompt is already detailed, normalize it instead of expanding it.
+- For CLI fallback only, see `references/cli.md` and `references/image-api.md` for model, `quality`, `input_fidelity`, masks, output format, and output-path guidance.
+- For transparent images, ask built-in `image_gen` for actual transparency and preserve its alpha.
+
+More principles shared by both modes: `references/prompting.md`.
+Copy/paste specs shared by both modes: `references/sample-prompts.md`.
+
+## Guidance by asset type
+Asset-type templates (website assets, game assets, wireframes, logo) are consolidated in `references/sample-prompts.md`.
+
+## gpt-image-2 guidance for CLI fallback
+
+The fallback CLI defaults to `gpt-image-2`.
+
+- Use `gpt-image-2` for new CLI/API workflows unless the user confirms a different model.
+- CLI `gpt-image-2` does not support `background=transparent`; ask before using `gpt-image-1.5` unless the user explicitly requested that model.
+- `gpt-image-2` always uses high fidelity for image inputs; do not set `input_fidelity` with this model.
+- `gpt-image-2` supports `quality` values `low`, `medium`, `high`, and `auto`.
+- Use `quality low` for fast drafts, thumbnails, and quick iterations. Use `medium`, `high`, or `auto` for final assets, dense text, diagrams, identity-sensitive edits, or high-resolution outputs.
+- Square images are typically fastest to generate. Use `1024x1024` for fast square drafts.
+- If the user asks for 4K-style output, use `3840x2160` for landscape or `2160x3840` for portrait.
+- `gpt-image-2` size may be `auto` or `WIDTHxHEIGHT` if all constraints hold: max edge `<= 3840px`, both edges multiples of `16px`, long-to-short ratio `<= 3:1`, total pixels between `655,360` and `8,294,400`.
+
+Popular `gpt-image-2` sizes:
+- `1024x1024` square
+- `1536x1024` landscape
+- `1024x1536` portrait
+- `2048x2048` 2K square
+- `2048x1152` 2K landscape
+- `3840x2160` 4K landscape
+- `2160x3840` 4K portrait
+- `auto`
+
+## Fallback CLI mode only
+
+### Temp and output conventions
+These conventions apply only to the CLI fallback. They do not describe built-in `image_gen` output behavior.
+- Use `tmp/imagegen/` for intermediate files (for example JSONL batches); delete them when done.
+- Write final artifacts under `output/imagegen/`.
+- Use `--out` or `--out-dir` to control output paths; keep filenames stable and descriptive.
+
+### Dependencies
+Prefer `uv` for dependency management in this repo.
+
+Required Python package:
+```bash
+uv pip install openai
+```
+
+Optional for image inspection and downscaling:
+```bash
+uv pip install pillow
+```
+
+Portability note:
+- If you are using the installed skill outside this repo, install dependencies into that environment with its package manager.
+- In uv-managed environments, `uv pip install ...` remains the preferred path.
+
+### Environment
+- `OPENAI_API_KEY` must be set for live API calls.
+- Do not ask the user for `OPENAI_API_KEY` when using the built-in `image_gen` tool.
+- Never ask the user to paste the full key in chat. Ask them to set it locally and confirm when ready.
+
+If the key is missing, give the user these steps:
+1. Create an API key in the OpenAI platform UI: https://platform.openai.com/api-keys
+2. Set `OPENAI_API_KEY` as an environment variable in their system.
+3. Offer to guide them through setting the environment variable for their OS/shell if needed.
+
+If installation is not possible in this environment, tell the user which dependency is missing and how to install it into their active environment.
+
+### Script-mode notes
+- CLI commands + examples: `references/cli.md`
+- API parameter quick reference: `references/image-api.md`
+- Network approvals / sandbox settings for CLI mode: `references/codex-network.md`
+
+## Reference map
+- `references/prompting.md`: shared prompting principles for both modes.
+- `references/sample-prompts.md`: shared copy/paste prompt recipes for both modes.
+- `references/cli.md`: fallback-only CLI usage via `scripts/image_gen.py`.
+- `references/image-api.md`: fallback-only API/CLI parameter reference.
+- `references/codex-network.md`: fallback-only network/sandbox troubleshooting for CLI mode.
+- `scripts/image_gen.py`: fallback-only CLI implementation. Use only when the user explicitly chooses or confirms CLI mode.
+
+exec
+"C:\\Users\\User\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command 'Get-ChildItem -Force -Name' in C:\Caio\Jogo Marte\design\energia-v1
+ succeeded in 342ms:
+codex_log.txt
+prompt.txt
+ref_base.jpg
+ref_maquinas_3d.jpg
+ref_patio.jpg
+ref_poste.jpg
+
+codex
+The product sheet and daylight scene are ready. I’ll use the daylight image as the reference for the remaining three scenes so the equipment and layout stay recognizable.
+exec
+"C:\\Users\\User\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe" -Command '$ErrorActionPreference = '"'Stop'
+"'$assets = @(
+@{ Source = '"'C:\\Users\\User\\.codex\\generated_images\\01a2659d-a630-7f22-b700-960578d5d00e\\exec-ea02422f-e5a5-4357-92c4-763732b0eb2c.png'; Name = 'en_01_folha.png' }
+@{ Source = 'C:\\Users\\User\\.codex\\generated_images\\01a2659d-a630-7f22-b700-960578d5d00e\\exec-8badae0a-98ca-43f8-9f0c-da29aa7d67db.png'; Name = 'en_02_campo_dia.png' }
+@{ Source = 'C:\\Users\\User\\.codex\\generated_images\\01a2659d-a630-7f22-b700-960578d5d00e\\exec-83dd09ba-0b34-4b9f-a06c-00bf5e2e77c1.png'; Name = 'en_03_por_do_sol.png' }
+@{ Source = 'C:\\Users\\User\\.codex\\generated_images\\01a2659d-a630-7f22-b700-960578d5d00e\\exec-f94209ff-dae7-4352-9c29-3448f880f647.png'; Name = 'en_04_noite.png' }
+@{ Source = 'C:\\Users\\User\\.codex\\generated_images\\01a2659d-a630-7f22-b700-960578d5d00e\\exec-02d94de1-5756-465e-ae51-be6f06efb259.png'; Name = 'en_05_tempestade.png' }
+)
+foreach ("'$asset in $assets) {
+  if (Test-Path -LiteralPath $asset.Name) { throw "Destination already exists: $($asset.Name)" }
+  $bytes = [System.IO.File]::ReadAllBytes($asset.Source)
+  $signature = [BitConverter]::ToString($bytes, 0, 8)
+  $width = [System.Net.IPAddress]::NetworkToHostOrder([BitConverter]::ToInt32($bytes, 16))
+  $height = [System.Net.IPAddress]::NetworkToHostOrder([BitConverter]::ToInt32($bytes, 20))
+  if ($signature -ne '"'89-50-4E-47-0D-0A-1A-0A' -or "'$width -ne 1536 -or $height -ne 1024) { throw "Unexpected image format or size: $($asset.Name)" }
+}
+foreach ($asset in $assets) {
+  $destination = Join-Path (Get-Location) $asset.Name
+  [System.IO.File]::Copy($asset.Source, $destination)
+  $sourceHash = (Get-FileHash -LiteralPath $asset.Source).Hash
+  $savedHash = (Get-FileHash -LiteralPath $destination).Hash
+  if ($sourceHash -ne $savedHash) { throw "Copy verification failed: $($asset.Name)" }
+  Get-Item -LiteralPath $destination | Select-Object Name,Length
+}' in C:\Caio\Jogo Marte\design\energia-v1
+ succeeded in 891ms:
+
+Name                  Length
+----                  ------
+en_01_folha.png      2435939
+en_02_campo_dia.png  3239611
+en_03_por_do_sol.png 2859826
+en_04_noite.png      2778271
+en_05_tempestade.png 2773972
+
+
+
+codex
+Saved and verified five 1536 × 1024 PNGs in the current folder.
+
+- [en_01_folha.png](<C:/Caio/Jogo Marte/design/energia-v1/en_01_folha.png>) — Equipment sheet with the fixed panel, tracker, battery, power pole, and astronaut for scale
+- [en_02_campo_dia.png](<C:/Caio/Jogo Marte/design/energia-v1/en_02_campo_dia.png>) — Daylight view of the colony, solar field, four batteries, and factory
+- [en_03_por_do_sol.png](<C:/Caio/Jogo Marte/design/energia-v1/en_03_por_do_sol.png>) — Blue Martian sunset with tilted trackers and full battery indicators
+- [en_04_noite.png](<C:/Caio/Jogo Marte/design/energia-v1/en_04_noite.png>) — Night view with half-full battery indicators and an astronaut checking a cabinet
+- [en_05_tempestade.png](<C:/Caio/Jogo Marte/design/energia-v1/en_05_tempestade.png>) — Dust storm with a helper robot brushing a fixed panel
+
+I used the built-in image generator and based the sunset, night, and dust-storm scenes on the daylight image to keep the viewpoint and layout consistent.
+tokens used
+69.505
+Saved and verified five 1536 × 1024 PNGs in the current folder.
+
+- [en_01_folha.png](<C:/Caio/Jogo Marte/design/energia-v1/en_01_folha.png>) — Equipment sheet with the fixed panel, tracker, battery, power pole, and astronaut for scale
+- [en_02_campo_dia.png](<C:/Caio/Jogo Marte/design/energia-v1/en_02_campo_dia.png>) — Daylight view of the colony, solar field, four batteries, and factory
+- [en_03_por_do_sol.png](<C:/Caio/Jogo Marte/design/energia-v1/en_03_por_do_sol.png>) — Blue Martian sunset with tilted trackers and full battery indicators
+- [en_04_noite.png](<C:/Caio/Jogo Marte/design/energia-v1/en_04_noite.png>) — Night view with half-full battery indicators and an astronaut checking a cabinet
+- [en_05_tempestade.png](<C:/Caio/Jogo Marte/design/energia-v1/en_05_tempestade.png>) — Dust storm with a helper robot brushing a fixed panel
+
+I used the built-in image generator and based the sunset, night, and dust-storm scenes on the daylight image to keep the viewpoint and layout consistent.

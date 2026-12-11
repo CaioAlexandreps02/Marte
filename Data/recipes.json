@@ -1,6 +1,24 @@
-// PROVISÓRIO — receitas do Forno (base v0). ticks: 20 ticks = 1 s.
-// smelt_iron: 1 minério -> 1 lingote em 2 s (30/min). make_concrete: 2 solo -> 1 concreto em 4 s (15/min).
+// PROVISÓRIO — receitas das máquinas (base v0 + D36). ticks: 20 ticks = 1 s, com energia cheia (D34: 70% da energia
+// = 70% da velocidade). input "" com inputCount 0 = não gasta item (o ar/CO₂ é automático, D31).
+// Forno: smelt_iron 1 minério -> 1 lingote em 2 s (30/min); smelt_copper igual com o cobre (D40). make_concrete: 2 basalto -> 1 concreto em 4 s (15/min).
+// Montadora (D36, provisórias, mesmas proporções do Fabricador): placa 2 lingotes em 2 s (30/min, gasta 60 lingotes/min
+// = 2 fornos), viga 3 lingotes em 4 s (15/min), tubo 2 lingotes em 3 s (20/min). Cabo (D40): 1 lingote de cobre -> 8
+// cabos (4 m) em 2 s (240/min).
+// Fluidos (D31/D35; o cano ainda não existe: a produção fica no estoque interno da máquina):
+// umidade 1 água a cada 10 s (6/min, "ritmo moderado"), MOXIE 1 oxigênio a cada 5 s (12/min),
+// reator de metano 2 água -> 1 metano em 5 s (ponytail: falta o oxigênio como segundo produto, D31).
 [
   { "id": "smelt_iron",    "input": "iron_ore",     "inputCount": 1, "output": "iron_ingot", "outputCount": 1, "ticks": 40 },
-  { "id": "make_concrete", "input": "martian_soil", "inputCount": 2, "output": "concrete",   "outputCount": 1, "ticks": 80 }
+  { "id": "make_concrete", "input": "basalt",       "inputCount": 2, "output": "concrete",   "outputCount": 1, "ticks": 80 },
+  { "id": "smelt_copper",  "input": "copper_ore",   "inputCount": 1, "output": "copper_ingot", "outputCount": 1, "ticks": 40 },
+  { "id": "sinter_soil",   "input": "martian_soil", "inputCount": 2, "output": "martian_brick", "outputCount": 1, "ticks": 80 },
+
+  { "id": "assemble_plate", "input": "iron_ingot", "inputCount": 2, "output": "iron_plate", "outputCount": 1, "ticks": 40 },
+  { "id": "assemble_beam",  "input": "iron_ingot", "inputCount": 3, "output": "iron_beam",  "outputCount": 1, "ticks": 80 },
+  { "id": "assemble_pipe",  "input": "iron_ingot", "inputCount": 2, "output": "iron_pipe",  "outputCount": 1, "ticks": 60 },
+  { "id": "assemble_cable", "input": "copper_ingot", "inputCount": 1, "output": "power_cable", "outputCount": 8, "ticks": 40 },
+
+  { "id": "extract_moisture", "input": "",      "inputCount": 0, "output": "water",   "outputCount": 1, "ticks": 200 },
+  { "id": "moxie_oxygen",     "input": "",      "inputCount": 0, "output": "oxygen",  "outputCount": 1, "ticks": 100 },
+  { "id": "sabatier_methane", "input": "water", "inputCount": 2, "output": "methane", "outputCount": 1, "ticks": 100 }
 ]

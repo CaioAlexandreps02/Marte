@@ -11,7 +11,9 @@ namespace Marte.Game
     // the chosen model follows the crosshair on the ground, green when the inventory has the cost, red when not.
     // Mouse wheel rotates 15° (hold Alt: 1°). Modular pieces snap their connection points (Socket_A.., D21) to the
     // nearest free point of a built piece; hold Ctrl to place freely. Left click builds (PlaceStructure, pays the
-    // cost) and stays in the mode; right click or Esc leaves. Outside the mode, X dismantles the aimed structure.
+    // cost) and stays in the mode; right click or Esc leaves. Outside the mode, X dismantles the aimed structure, E opens
+    // the panel of an aimed machine (D36) and picks up an aimed pile on the ground. Tube ends (Socket_A/B) also snap to the
+    // machines' ports (In_N/Out_N, positions from Data/buildings.json so they match what the simulation links).
     public class BuildMode : MonoBehaviour
     {
         [SerializeField] SimulationHost host;
@@ -25,6 +27,8 @@ namespace Marte.Game
         [SerializeField] float doorReach = 5f;
 
         public static bool IsActive { get; private set; }
+        /// <summary>Plan being placed (null outside build mode). The suit toolbar (ToolBar, D40) remembers the last one.</summary>
+        public BuildingDef Current => def;
 
         BuildingDef def;
         GameObject ghost;
@@ -53,7 +57,9 @@ namespace Marte.Game
             Instantiate(prefab, ghost.transform, false);
             ghost.transform.localScale = Vector3.one * (float)building.Scale;
             foreach (var c in ghost.GetComponentsInChildren<Collider>()) DestroyImmediate(c);
-            foreach (var t in ghost.GetComponentsInChildren<Transform>()) if (BuildModels.IsConnector(t.name)) ghostSockets.Add(t);
+            BuildModels.SyncPorts(ghost, building);
+            foreach (var t in ghost.GetComponentsInChildren<Transform>())
+                if (BuildModels.IsConnector(t.name) || BuildModels.IsPort(t.name)) ghostSockets.Add(t);
             yaw = cameraTransform.eulerAngles.y;
             IsActive = true;
         }
@@ -73,7 +79,7 @@ namespace Marte.Game
             var keyboard = Keyboard.current;
             var mouse = Mouse.current;
             if (keyboard == null || mouse == null || host == null || host.World == null) return;
-            bool playing = controller == null || controller.InputEnabled;
+            bool playing = controller == null || (controller.InputEnabled && controller.enabled);   // not while driving
 
             if (keyboard.f3Key.wasPressedThisFrame) host.Apply(Command.SetFreeBuild(!host.World.FreeBuild));
             if (!IsActive)
@@ -146,9 +152,14 @@ namespace Marte.Game
                 if (piece == null || (piece.transform.position - aim).sqrMagnitude > 900f) continue;   // only pieces within 30 m
                 foreach (var t in piece.GetComponentsInChildren<Transform>())
                 {
-                    if (!BuildModels.IsConnector(t.name)) continue;
+                    bool port = BuildModels.IsPort(t.name);
+                    if (!port && !BuildModels.IsConnector(t.name)) continue;
                     foreach (var g in ghostSockets)
                     {
+                        // A machine port only takes a tube end (Socket_A/B); ports never snap to each other or to
+                        // foundation/module sockets.
+                        bool ghostPort = BuildModels.IsPort(g.name);
+                        if ((port || ghostPort) && (port == ghostPort || !IsTubeEnd(port ? g.name : t.name))) continue;
                         float d = Vector3.Distance(Flat(t.position), Flat(g.position));
                         if (d < bestDist) { bestDist = d; best = t; bestPiece = piece.transform; mine = g; }
                     }
@@ -156,8 +167,8 @@ namespace Marte.Game
             }
             if (best == null) return false;
 
-            Vector3 targetOut = Flat(best.position - bestPiece.position);
-            Vector3 mineOut = Flat(mine.position - ghost.transform.position);
+            Vector3 targetOut = Flat(BuildModels.Outward(best, bestPiece));
+            Vector3 mineOut = Flat(BuildModels.Outward(mine, ghost.transform));
             if (targetOut.sqrMagnitude < 1e-4f || mineOut.sqrMagnitude < 1e-4f) return false;
             float turn = Vector3.SignedAngle(mineOut, -targetOut, Vector3.up);
             ghost.transform.rotation = Quaternion.AngleAxis(turn, Vector3.up) * ghost.transform.rotation;
@@ -166,6 +177,7 @@ namespace Marte.Game
         }
 
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+        static bool IsTubeEnd(string name) => name == "Socket_A" || name == "Socket_B";
 
         // ---------------------------------------------------------------- dismantling
 
@@ -176,11 +188,20 @@ namespace Marte.Game
             StructureView aimed = null;
             Door door = null;
             AirlockView panelOf = null;
+            bool bench = false;   // D39: the garage's MechanicBench object (garagem.py)
             if (Physics.Raycast(cameraTransform.position, cameraTransform.forward, out var hit, dismantleReach, ~0, QueryTriggerInteraction.Ignore))
             {
+                var pile = hit.collider.GetComponentInParent<DropView>();
+                if (pile != null)
+                {
+                    SetLabel($"Pilha no chão: {pile.Summary} — E: pegar");
+                    if (keyboard.eKey.wasPressedThisFrame && RoverView.Claimed == null) host.Apply(Command.PickUpDrop(host.LocalPlayerId, pile.Id));
+                    return;
+                }
                 aimed = hit.collider.GetComponentInParent<StructureView>();
                 if (hit.distance <= doorReach)
                 {
+                    bench = hit.collider.transform.name.StartsWith("MechanicBench");
                     door = hit.collider.GetComponent<Door>();
                     var view = hit.collider.GetComponentInParent<AirlockView>();
                     if (view != null && hit.collider.transform == view.Panel) panelOf = view;
@@ -190,6 +211,13 @@ namespace Marte.Game
             var st = host.World.GetStructure(aimed.Id);
             if (st == null) { SetLabel(""); return; }
             string name = host.Data.CatalogById[st.Def].Name;
+            if (bench && st.Def == "garage")
+            {
+                SetLabel("Bancada de mecânico — E: vida dos veículos");
+                if (keyboard.eKey.wasPressedThisFrame && RoverView.Claimed == null && VehiclePanel.Instance != null)
+                    VehiclePanel.Instance.OpenBench(st.Id);
+                return;
+            }
             if (panelOf != null)
             {
                 bool cycling = st.Air == AirlockState.Depressurizing || st.Air == AirlockState.Cleaning || st.Air == AirlockState.Pressurizing;
@@ -211,7 +239,11 @@ namespace Marte.Game
                 if (mouse.rightButton.wasPressedThisFrame) door.Request();
                 return;
             }
-            SetLabel($"{name} — X: desmontar (o material volta)");
+            bool panel = MachinePanel.CanOpen(host.Data, st.Def);
+            SetLabel(panel ? $"{name} — E: painel · X: desmontar (o que estiver dentro cai no chão)" : $"{name} — X: desmontar (o material volta)");
+            // E is shared with vehicles (RoverView.Claimed) and the garage: the rover's offer wins.
+            if (panel && keyboard.eKey.wasPressedThisFrame && RoverView.Claimed == null && MachinePanel.Instance != null)
+                MachinePanel.Instance.Open(st.Id);
             if (keyboard.xKey.wasPressedThisFrame) host.Apply(Command.RemoveStructure(host.LocalPlayerId, st.Id));
         }
 
@@ -234,7 +266,7 @@ namespace Marte.Game
         }
 
         // Transparent URP Unlit material for the hologram.
-        static Material Hologram(Color color)
+        public static Material Hologram(Color color)
         {
             var m = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
             m.SetFloat("_Surface", 1f);
